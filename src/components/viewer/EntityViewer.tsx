@@ -118,6 +118,22 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
             if (org.coreTenets?.trim()) items.push({ id: 'section-tenets', label: 'Tenets & Creed', icon: Scroll });
             if (org.factionAssets?.trim()) items.push({ id: 'section-assets', label: 'Assets & Strongholds', icon: Castle });
             if (org.traditions?.trim()) items.push({ id: 'section-traditions', label: 'Traditions', icon: BookOpen });
+        } else if (entity.type === 'item') {
+            const item = entity as any;
+            items.push({
+                id: 'section-specifics',
+                label: `${TYPE_LABELS[entity.type as EntityType] || entity.type} Vitals`,
+                icon: Compass
+            });
+            if (item.features?.trim()) items.push({ id: 'section-features', label: 'Notable Features', icon: Sparkles });
+        } else if (entity.type === 'ability') {
+            const abl = entity as any;
+            items.push({
+                id: 'section-specifics',
+                label: `${TYPE_LABELS[entity.type as EntityType] || entity.type} Vitals`,
+                icon: Compass
+            });
+            if (abl.traits?.trim()) items.push({ id: 'section-traits', label: 'Traits & Effects', icon: Sparkles });
         } else {
             items.push({
                 id: 'section-specifics',

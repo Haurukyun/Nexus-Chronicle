@@ -2,9 +2,14 @@ import React from 'react';
 import { Ability, WorldEntity, EntityType } from '../../../types';
 import { FormInput, SmartSelect, FormToggle } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
-import { GroupRoleGroup } from '../GroupRoleGroup';
-import { Anchor, Gem, Globe, Info, Scroll, Sparkles, Tent, Zap } from 'lucide-react';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import {
+    Anchor, Gem, Globe, Info, Scroll, Sparkles, Tent, Zap,
+    BookOpen, Clock, Target, Layers
+} from 'lucide-react';
 
 interface Props {
     entity: Ability;
@@ -13,10 +18,38 @@ interface Props {
     onCreateNew: (type: EntityType, search: string, open: boolean) => string | void;
 }
 
+const SCHOOL_OPTIONS = [
+    'Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation',
+    'Illusion', 'Necromancy', 'Transmutation', 'Universal',
+    'Blood Magic', 'Nature / Druidic', 'Psychic', 'Shadow', 'Time', 'Void',
+    'Combat', 'Support', 'Utility', 'Passive', 'Racial',
+];
+const CASTING_TIME_OPTIONS = [
+    '1 Action', 'Bonus Action', 'Reaction', '1 Minute', '10 Minutes',
+    '1 Hour', '8 Hours', '24 Hours', 'Instantaneous', 'Passive', 'Varies',
+];
+const RANGE_OPTIONS = [
+    'Self', 'Touch', '5 ft', '10 ft', '30 ft', '60 ft', '90 ft', '120 ft',
+    '150 ft', '300 ft', '1 mile', 'Sight', 'Unlimited', 'Varies',
+];
+const DURATION_OPTIONS = [
+    'Instantaneous', '1 Round', '1 Minute', '10 Minutes', '1 Hour',
+    '8 Hours', '24 Hours', '7 Days', 'Until Dispelled', 'Concentration',
+    'Concentration, up to 1 min', 'Concentration, up to 10 min',
+    'Concentration, up to 1 hr', 'Permanent', 'Varies',
+];
+const TRAIT_SUGGESTIONS = [
+    'Requires line of sight', 'Requires verbal component', 'Requires somatic component',
+    'Requires material component', 'Can be overcharged', 'Has a recharge condition',
+    'Scales with caster level', 'Affects an area', 'Persistent effect', 'Reversible',
+    'Leaves a visible mark', 'Causes side effects on failure', 'Charges multiple targets',
+];
+
 export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
     const { layoutMode, themeId } = useTheme();
     const isWiki = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
+    const customSuggestions = useWorldStore(state => state.world.customSuggestions || {});
 
     const textareaClass = isRoyal
         ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
@@ -27,8 +60,87 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
         isRoyal ? 'text-[#451a03] font-serif font-bold' : isWiki ? 'text-[#854d0e] font-black' : 'text-slate-500 font-black'
     }`;
+
+    const ChipRow = ({ label, options, value, onChange }: {
+        label: string; options: string[]; value: string; onChange: (v: string) => void;
+    }) => (
+        <div className="lg:col-span-3">
+            <label className={labelClass}>{label}</label>
+            <div className="flex flex-wrap gap-1.5 mt-1">
+                {options.map(opt => {
+                    const active = value === opt;
+                    return (
+                        <button
+                            key={opt}
+                            type="button"
+                            onClick={() => onChange(active ? '' : opt)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                                active
+                                    ? isRoyal
+                                        ? 'bg-[#70121e] text-[#fff8e7] border-[#c8a96e]'
+                                        : 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40'
+                                    : isRoyal
+                                        ? 'bg-[#fbf8ef] text-[#2b1810]/70 border-[#c8a96e]/40 hover:border-[#c8a96e]'
+                                        : 'bg-slate-700/40 text-slate-400 border-slate-600/40 hover:border-slate-500'
+                            }`}
+                        >
+                            {opt}
+                        </button>
+                    );
+                })}
+            </div>
+            <input
+                type="text"
+                className={`mt-2 w-full max-w-xs text-xs rounded-lg px-3 py-1.5 border outline-none ${
+                    isRoyal
+                        ? 'bg-[#fbf8ef] border-[#c8a96e]/40 text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
+                        : 'bg-slate-800/40 border-slate-600 text-inherit focus:ring-1 focus:ring-yellow-500'
+                }`}
+                placeholder="Custom value…"
+                value={value}
+                onChange={e => onChange(e.target.value)}
+            />
+        </div>
+    );
+
     return (
         <>
+            {/* ── Spell / Skill Profile ────────────────────────────────── */}
+            <EditorGroup title="Spell / Skill Profile" icon={BookOpen}>
+                <ChipRow
+                    label="School / Discipline"
+                    options={SCHOOL_OPTIONS}
+                    value={entity.spellSchool || ''}
+                    onChange={v => onUpdate({ ...entity, spellSchool: v })}
+                />
+                <div className="lg:col-span-3">
+                    <FormInput
+                        label="Required Components (e.g. V, S, M — gold dust worth 50 gp)"
+                        value={entity.spellComponents || ''}
+                        onChange={v => onUpdate({ ...entity, spellComponents: v })}
+                    />
+                </div>
+                <ChipRow
+                    label="Casting Time / Activation"
+                    options={CASTING_TIME_OPTIONS}
+                    value={entity.castingTime || ''}
+                    onChange={v => onUpdate({ ...entity, castingTime: v })}
+                />
+                <ChipRow
+                    label="Range"
+                    options={RANGE_OPTIONS}
+                    value={entity.spellRange || ''}
+                    onChange={v => onUpdate({ ...entity, spellRange: v })}
+                />
+                <ChipRow
+                    label="Duration"
+                    options={DURATION_OPTIONS}
+                    value={entity.spellDuration || ''}
+                    onChange={v => onUpdate({ ...entity, spellDuration: v })}
+                />
+            </EditorGroup>
+
+            {/* ── Stats ───────────────────────────────────────────────── */}
             <EditorGroup title="Stats" icon={Zap}>
                 <FormInput label="Stats/Attributes required" value={entity.statsListRequired || ""} onChange={(v: string) => onUpdate({ ...entity, statsListRequired: v })} />
                 <FormInput label="Stats/Attributes provided" value={entity.statsListProvided || ""} onChange={(v: string) => onUpdate({ ...entity, statsListProvided: v })} />
@@ -44,16 +156,25 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
                 <SmartSelect label="Spells connected to Events" ids={entity.pairedEventSpells || []} type="event" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEventSpells: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Organizations/Other groups" ids={entity.pairedOtherGroupsSkills || []} type="organization" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedOtherGroupsSkills: ids })} onCreate={onCreateNew} />
             </EditorGroup>
-            <EditorGroup title="Traits" icon={Sparkles}>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Unique/Defining Features</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.traits || ''} onChange={e => onUpdate({ ...entity, traits: e.target.value })} />
-                </div>
+
+            {/* ── Traits (now a TraitListEditor) ──────────────────────── */}
+            <EditorGroup title="Traits & Effects" icon={Sparkles}>
+                <TraitListEditor
+                    label="Unique / Defining Features & Effects"
+                    value={entity.traits || ''}
+                    onChange={v => onUpdate({ ...entity, traits: v })}
+                    suggestions={mergeSuggestions(TRAIT_SUGGESTIONS, customSuggestions['ability'])}
+                    gridSpan={12}
+                />
             </EditorGroup>
+
+            {/* ── Basic ───────────────────────────────────────────────── */}
             <EditorGroup title="Basic" icon={Info}>
                 <FormInput label="Type" value={entity.typeSkill || ""} onChange={(v: string) => onUpdate({ ...entity, typeSkill: v })} />
                 <SmartSelect label="Connected to Myths/Legends/Stories" ids={entity.pairedMyths || []} type="myth" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedMyths: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
+            {/* ── Possessions ─────────────────────────────────────────── */}
             <EditorGroup title="Possessions" icon={Gem}>
                 <SmartSelect label="Commonly used with Items" ids={entity.pairedItemsCommon || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedItemsCommon: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Required Items" ids={entity.pairedItemsRequire || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedItemsRequire: ids })} onCreate={onCreateNew} />
@@ -61,6 +182,8 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
                 <SmartSelect label="Required Resources/Materials" ids={entity.pairedResourcesRequire || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedResourcesRequire: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Created Resources/Materials" ids={entity.pairedResourcesCreate || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedResourcesCreate: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
+            {/* ── Connections ─────────────────────────────────────────── */}
             <EditorGroup title="Connections" icon={Globe}>
                 <SmartSelect label="Commonly used by Occupations/Classes" ids={entity.pairedConnectedProfessions || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedProfessions: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Causing following Boons" ids={entity.pairedConditionsPositive || []} type="condition" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConditionsPositive: ids })} onCreate={onCreateNew} />
@@ -68,16 +191,20 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
                 <SmartSelect label="Causing following Other conditions" ids={entity.pairedConditionsOther || []} type="condition" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConditionsOther: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} type="note" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedNotes: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
+            {/* ── Traditions ──────────────────────────────────────────── */}
             <EditorGroup title="Traditions" icon={Tent}>
                 <SmartSelect label="Connected to Cultures/Art" ids={entity.relatedCultures || []} type="culture" all={allEntities} onChange={(ids) => onUpdate({ ...entity, relatedCultures: ids })} onCreate={onCreateNew} />
                 <div className="lg:col-span-3">
-                    <label className={labelClass}>Traditions & customs connected to the Skill/Spell/other</label>
+                    <label className={labelClass}>Traditions &amp; customs connected to the Skill/Spell/other</label>
                     <textarea className={`${textareaClass} h-32`} value={entity.traditions || ''} onChange={e => onUpdate({ ...entity, traditions: e.target.value })} />
                 </div>
             </EditorGroup>
+
+            {/* ── Details ─────────────────────────────────────────────── */}
             <EditorGroup title="Details" icon={Scroll}>
                 <div className="lg:col-span-3">
-                    <label className={labelClass}>Description & History</label>
+                    <label className={labelClass}>Description &amp; History</label>
                     <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
                 </div>
                 <div className="lg:col-span-3">
@@ -85,6 +212,8 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
                     <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
                 </div>
             </EditorGroup>
+
+            {/* ── Governance ──────────────────────────────────────────── */}
             <EditorGroup title="Governance" icon={Anchor}>
                 <SmartSelect label="Connected to Ideologies/Political groups" ids={entity.pairedPoliticalGroupsSkills || []} type="political" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedPoliticalGroupsSkills: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Teachings/Religious groups" ids={entity.pairedReligiousGroupsSkills || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedReligiousGroupsSkills: ids })} onCreate={onCreateNew} />

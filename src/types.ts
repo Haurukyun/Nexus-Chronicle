@@ -389,7 +389,7 @@ export interface Item extends BaseEntity {
   type: 'item';
   pairedMagic?: string[]; // Capable of utilizing Spells/Magic
   pairedCurrencies?: string[]; // Connected to Currencies
-  features?: string; // Prominent features
+  features?: string; // Prominent features (TraitList JSON)
   pairedItems?: string[]; // Related to other Items
   relatedCultures?: string[]; // Connected to Cultures/Art
   pairedEvents?: string[]; // Involved in Events
@@ -420,6 +420,11 @@ export interface Item extends BaseEntity {
   pairedConnectedMagicGroups?: string[]; // Connected to Schools of Magic/Magical groups
   pairedConnectedTechGroups?: string[]; // Connected to Sciences/Technological groups
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  // ── Polish additions ──────────────────────────────────────────────────────
+  itemRarity?: string; // Rarity tier (Common/Uncommon/Rare/Very Rare/Legendary/Artifact/Unique/etc.)
+  itemType?: string; // Item category (Weapon/Armour/Wondrous/Tool/Consumable/Artifact/etc.)
+  attunementRequired?: boolean; // Requires attunement?
+  attunementNotes?: string; // Attunement notes (who can attune, special conditions)
 }
 
 export interface Language extends BaseEntity {
@@ -896,9 +901,15 @@ export interface Ability extends BaseEntity {
   type: 'ability';
   statsListRequired?: string; // Stats/Attributes required
   statsListProvided?: string; // Stats/Attributes provided
-  traits?: string; // Unique/Defining Features
+  traits?: string; // Unique/Defining Features (TraitList JSON)
   levelSkill?: string; // Complexity to use
   typeSkill?: string; // Type
+  // ── Polish additions ──────────────────────────────────────────────────────
+  spellSchool?: string; // School of magic / discipline (Evocation/Illusion/Abjuration/etc.)
+  spellComponents?: string; // Required components (V/S/M — material listed)
+  castingTime?: string; // Casting time (1 Action / Bonus Action / 1 minute / etc.)
+  spellRange?: string; // Range (Self / Touch / 30 ft / 1 mile / etc.)
+  spellDuration?: string; // Duration (Instantaneous / 1 hour / Concentration up to 10 min / etc.)
   pairedSkills?: string[]; // Related Skills/Spells/Other
   prerequisiteSkills?: string[]; // Prerequisites Skills/Spells/Other
   postrequisiteSkills?: string[]; // Required by Skills/Spells/Other

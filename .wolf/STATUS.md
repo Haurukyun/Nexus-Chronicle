@@ -6,11 +6,18 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-28 (18:53)
+> Last updated: 2026-11-28 (21:35)
 
 ---
 
 ## ✅ Done
+
+- **feat: Item & Spell Specifics Polish (`types.ts`, `ItemSpecifics.tsx`, `ItemSpecificsViewer.tsx`, `AbilitySpecifics.tsx`, `AbilitySpecificsViewer.tsx`, `EntityViewer.tsx`, `mairimashitaWorld.ts`) (2026-11-28)**:
+  - Extended `Item` with `itemRarity`, `itemType`, `attunementRequired`, `attunementNotes` and `Ability` with `spellSchool`, `spellComponents`, `castingTime`, `spellRange`, `spellDuration`.
+  - Added compact chip selectors in `ItemSpecifics.tsx` & `AbilitySpecifics.tsx` and converted `features` / `traits` textareas to `TraitListEditor`.
+  - Added themed vitals/profile chip headers and structured `ViewerSectionCard` lists in `ItemSpecificsViewer.tsx` & `AbilitySpecificsViewer.tsx`, plus quick-jump nav rail entries in `EntityViewer.tsx`.
+  - Populated all items and abilities in `mairimashitaWorld.ts` with canonical values and structured traits/features.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: populate full canonical lore & folder/file hierarchy in Mairimashita! Iruma-kun realm (`mairimashitaWorld.ts`) (2026-11-28)**:
   - Populated every existing entity across all 21 categories with canonical *Mairimashita! Iruma-kun* manga, fanbook, and wiki details (profiles, ranks, bloodline magic, relational notes, custom attributes, spoilers, skills/spells, location defenses/hazards/landmarks/climate, faction hierarchy/tenets/assets, species traits, resource physical properties, and currency details).
@@ -503,22 +510,18 @@ budget_tokens: 1000
 
 ## 🚀 Next Quest
 
-**Goal:** _Phase P5 — Sheet & Viewer Consistency Pass (Option 1)_
+**Goal:** _Phase P5 — Session Codex & Campaign Play Tools (Option 2)_
 
-### 🔴 Active: Option 1 — Sheet & Viewer Consistency Pass
+### ✅ Completed: Option 1 — Sheet & Viewer Consistency Pass
 - [x] **EntityViewer Read-Mode Quick-Jump Rail:** Built collapsible sticky category nav rail on desktop and floating compass navigator on mobile/tablet with dynamic category indexing and Royal Codex auto-tab activation.
 - [x] **Location Specifics Polish:** Defenses, hazards, notable landmarks, climate notes as structured bullet lists with notes (like TraitListEditor).
 - [x] **Organization/Faction Specifics Polish:** Hierarchy ranks, assets, tenet lists as structured fields.
-- [x] **Full 5-sided Pennant & Shield Vector Contours (`CharacterStatBlock.tsx`, `ViewerSectionCard.tsx`)**:
-  - Replaced clipped CSS rectangular borders on the main CharacterStatBlock pennant container with an SVG dual gold polygon contour (`vectorEffect="non-scaling-stroke"`), fully restoring the angled bottom edges with zero border loss or pixelation.
-- [x] **Viewer header buttons overlap & attribute score contour (`ViewerHeaders.tsx`, `CharacterStatBlock.tsx`, `ViewerSectionCard.tsx`)**:
-  - In `ViewerHeaders.tsx`, switched `RoyalHeader`, `WikiHeader`, and `CodexHeader` from `md:flex-row` to `lg:flex-row`, stacking the title and action buttons on viewports below 1024px so the action buttons no longer overlap the title text on compact windows. Added `min-w-0 [overflow-wrap:anywhere] break-words` to `h1`.
-  - In `CharacterStatBlock.tsx`, replaced clipped rectangular CSS borders on the 6 Attribute Score shield badges with an SVG `<polygon>` contour with `vectorEffect="non-scaling-stroke"`, fully drawing all 5 perimeter edges (including the bottom chevron slopes) with dual gold borders.
-  - In `ViewerSectionCard.tsx`, added the same SVG 5-sided shield contour to the letter shield badge.
-- [x] **Dropdown z-index / card overflow / editor buttons (`8207a39`)**: Nav dropdown panels now float cleanly above Tier 2 dossier tabs and page content. Cards (`ViewerSectionCard`) have `w-full min-w-0 max-w-full` and responsive padding. Vital Records / Inventory grids collapse at `md` breakpoint only. Editor header buttons wrap at `md`, labels shorten on `<sm`.
-- **Item & Spell Specifics Polish:** Attunement/components, spell school, rarity tier as compact chips.
+- [x] **Full 5-sided Pennant & Shield Vector Contours (`CharacterStatBlock.tsx`, `ViewerSectionCard.tsx`)**
+- [x] **Viewer header buttons overlap & attribute score contour (`ViewerHeaders.tsx`, `CharacterStatBlock.tsx`, `ViewerSectionCard.tsx`)**
+- [x] **Dropdown z-index / card overflow / editor buttons (`8207a39`)**
+- [x] **Item & Spell Specifics Polish:** Attunement/components, spell school, rarity tier, range, duration, and casting time as compact chips, plus structured `TraitListEditor` features/traits.
 
-### 🟡 Queued: Option 2 — Session Codex & Campaign Play Tools
+### 🔴 Active: Option 2 — Session Codex & Campaign Play Tools
 - **Session Recap Handout Export:** Clean printable/PDF session chronicle per session (title, date, attending characters, summary, notes). Like the lineage tree export — standalone HTML, no app chrome.
 - **Timeline & Event Auto-Sync:** 1-click "Record as Chronos Event" inside a session log block to pin it onto the timeline ruler automatically.
 - **Attendance, XP & Loot Log:** Per-session block: attending character checkboxes, milestone/XP awarded, acquired items linked to Codex entries.
