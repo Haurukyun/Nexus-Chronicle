@@ -6,11 +6,16 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-28 (17:36)
+> Last updated: 2026-11-28 (18:53)
 
 ---
 
 ## ✅ Done
+
+- **feat: populate full canonical lore & folder/file hierarchy in Mairimashita! Iruma-kun realm (`mairimashitaWorld.ts`) (2026-11-28)**:
+  - Populated every existing entity across all 21 categories with canonical *Mairimashita! Iruma-kun* manga, fanbook, and wiki details (profiles, ranks, bloodline magic, relational notes, custom attributes, spoilers, skills/spells, location defenses/hazards/landmarks/climate, faction hierarchy/tenets/assets, species traits, resource physical properties, and currency details).
+  - Organized Characters, Locations, Events, and Organizations with user-style folder (`isCategory: true, categorySwitch: true`) and nested file (`parentId`) hierarchies (`Babyls Students & Misfits`, `Babyls Faculty & Archdemons`, `Babyls Academy Grounds`, `Netherworld Landmarks & Estates`, `Academic Years 666–667`, `Babyls Classes & Battlers`).
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **fix: remove special-case Iruma realm buttons & forced rehydration (`OptionsView.tsx`, `RealmSwitcher.tsx`, `useWorldStore.ts`) (2026-11-28)**:
   - Removed the dedicated `Load Iruma-kun Realm` button and `handleLoadMairimashitaWorld` from `OptionsView.tsx` and the fallback loader button from `RealmSwitcher.tsx`.
