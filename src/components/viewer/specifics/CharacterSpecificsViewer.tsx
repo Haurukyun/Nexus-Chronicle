@@ -246,7 +246,7 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                                 <li key={idx} className="flex items-start gap-2 text-base font-serif leading-relaxed">
                                     <span className={`${isRoyal ? 'text-[#70121e]' : 'text-amber-500'} select-none shrink-0 font-bold`}>•</span>
                                     <div className="flex-1 min-w-0 break-words">
-                                        <strong className="font-bold">{item.name}</strong>
+                                        <span>{item.name}</span>
                                         {item.note && (
                                             <span className={`italic text-sm ml-2 ${isRoyal ? 'text-[#5c2a12]/85' : 'opacity-75'}`}>
                                                 — {item.note}
