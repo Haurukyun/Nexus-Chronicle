@@ -1,7 +1,10 @@
 import React from 'react';
 import { Currency, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
-import { useTheme } from '../../../theme';
+import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Currency;
@@ -10,46 +13,56 @@ interface Props {
     backlinks?: any;
 }
 
-export const CurrencySpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate, backlinks }) => {
-    const { t } = useTheme();
+export const CurrencySpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate }) => {
+    const world = useWorldStore(state => state.world);
+    const hideEmpty = shouldHideEmptyFields(world, entity);
+    const show = (key: string) => isFieldVisible(world, 'currency', key);
+
+    const hasEconomy = hasAnyContent(entity.priceCurrencies, entity.madeFromResources, entity.pairedItems);
+    const hasTraits = show('traits') && hasAnyContent(entity.traits);
+    const hasLinks = hasAnyContent(entity.pairedLocations, entity.usedByRaces, entity.pairedConnectedNotes);
+    const hasGovernance = hasAnyContent(entity.usedInPoliticalGroups, entity.usedInOtherGroups);
+
     return (
-        <div className="space-y-8">
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Inventory & Resources</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <FieldRow label="Exchange rates to other Currencies" value={entity.priceCurrencies} />
-                    <FieldRow label="Made from Resources/Materials" value={entity.madeFromResources} />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Items" ids={entity.pairedItems || []} all={allEntities} onNav={onNavigate} />
+        <div className="space-y-6">
+            {(!hideEmpty || hasEconomy) && hasEconomy && (
+                <ViewerSectionCard id="section-economy" title="Value, Materials & Exchange">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        <FieldRow label="Exchange Rates" value={entity.priceCurrencies} />
+                        <FieldRow label="Made From Resources" value={entity.madeFromResources} />
                     </div>
-                </div>
-            </div>
-            {entity.traits && (
-                <div className={`${t.card.panel} p-10 rounded-[2rem] mb-12`}>
-                    <h3 className={`text-2xl font-serif font-bold ${t.colors.textHeading} mb-6 tracking-tight`}>Defining Features/Traits</h3>
-                    <p className={`${t.typography.body} whitespace-pre-wrap`}>{entity.traits}</p>
-                </div>
+                    {hasAnyContent(entity.pairedItems) && (
+                        <div className="mt-4 border-t border-current/10 pt-4">
+                            <LinksDisplay label="Connected Items" ids={entity.pairedItems || []} all={allEntities} onNav={onNavigate} />
+                        </div>
+                    )}
+                </ViewerSectionCard>
             )}
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <FieldRow label="Description & History" value={entity.description} fullWidth />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+
+            {hasTraits && (
+                <ViewerSectionCard id="section-traits" title="Minting & Defining Features">
+                    <BulletListDisplay raw={entity.traits} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasLinks) && hasLinks && (
+                <ViewerSectionCard id="section-links" title="Circulation & Connections">
+                    <div className="space-y-3">
                         <LinksDisplay label="Used in Locations" ids={entity.pairedLocations || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Used by Races" ids={entity.usedByRaces || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Used by Species" ids={entity.usedByRaces || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Lore Notes" ids={entity.pairedConnectedNotes || []} all={allEntities} onNav={onNavigate} />
                     </div>
-                </div>
-            </div>
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Governance</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Used by Ideologies/Political groups" ids={entity.usedInPoliticalGroups || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Used by Organizations/Other groups" ids={entity.usedInOtherGroups || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasGovernance) && hasGovernance && (
+                <ViewerSectionCard id="section-governance" title="Issuing & Governing Groups">
+                    <div className="space-y-3">
+                        <LinksDisplay label="Used by Political Groups" ids={entity.usedInPoliticalGroups || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Used by Organizations" ids={entity.usedInOtherGroups || []} all={allEntities} onNav={onNavigate} />
                     </div>
-                </div>
-            </div>
+                </ViewerSectionCard>
+            )}
         </div>
     );
 };

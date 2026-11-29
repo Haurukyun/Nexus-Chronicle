@@ -3,6 +3,7 @@ import { Occupation, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
 import { useTheme } from '../../../theme';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Occupation;
@@ -49,6 +50,11 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                 </ViewerSectionCard>
             )}
 
+            {hasAnyContent(
+                entity.pairedUsedSkills, entity.statsList,
+                entity.pairedConnectedSkills, entity.pairedMyths,
+                entity.localLanguages, entity.relatedCultures
+            ) && (
             <ViewerSectionCard title="Stats & Knowledge">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
                     <FieldRow label="Commonly used Skills / Spells" value={entity.pairedUsedSkills} />
@@ -61,7 +67,12 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                     </div>
                 </div>
             </ViewerSectionCard>
+            )}
 
+            {hasAnyContent(
+                entity.pairedUsedItems, entity.usedResources,
+                entity.producedResources, entity.pairedConnectedItems
+            ) && (
             <ViewerSectionCard title="Inventory & Resources">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
                     <FieldRow label="Commonly used Items" value={entity.pairedUsedItems} />
@@ -72,7 +83,13 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                     <LinksDisplay label="Connected Items" ids={entity.pairedConnectedItems || []} all={allEntities} onNav={onNavigate} />
                 </div>
             </ViewerSectionCard>
+            )}
 
+            {hasAnyContent(
+                entity.pairedConnectedPolGroups, entity.pairedConnectedReligiousGroups,
+                entity.pairedConnectedOtherGroups, entity.pairedConnectedMagicGroups,
+                entity.pairedConnectedTechGroups
+            ) && (
             <ViewerSectionCard title="Governance & Groups">
                 <div className="space-y-3">
                     <LinksDisplay label="Political Groups / Ideologies" ids={entity.pairedConnectedPolGroups || []} all={allEntities} onNav={onNavigate} />
@@ -82,6 +99,7 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                     <LinksDisplay label="Sciences / Technological Groups" ids={entity.pairedConnectedTechGroups || []} all={allEntities} onNav={onNavigate} />
                 </div>
             </ViewerSectionCard>
+            )}
         </div>
     );
 };

@@ -2,11 +2,12 @@ import React from 'react';
 import { Location, WorldEntity, EntityType } from '../../../types';
 import { EditorGroup } from '../EditorGroup';
 import { GroupRoleGroup } from '../GroupRoleGroup';
-import { FormInput, SmartSelect } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { TraitListEditor } from '../TraitListEditor';
 import { Info, MapPin, Calendar, Hourglass, Sparkles, Anchor, Users, Maximize, MessageSquare, Coins, Home, Pickaxe, Gem, Tent, UserCircle, User, Leaf, Globe, Compass, Crosshair, Trash2, Navigation, Shield, AlertTriangle, Landmark, CloudRain } from 'lucide-react';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { useTheme } from '../../../theme';
 
 interface Props {
@@ -17,8 +18,10 @@ interface Props {
 }
 
 export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, onUpdate, onCreateNew }) => {
-    const mapImage = useWorldStore(state => state.world.mapImage);
-    const customSuggestions = useWorldStore(state => state.world.customSuggestions) || {};
+    const world = useWorldStore(state => state.world);
+    const mapImage = world.mapImage;
+    const customSuggestions = world.customSuggestions || {};
+    const showField = (key: string) => isFieldVisible(world, 'location', key);
     const { layoutMode, themeId } = useTheme();
     const isWikiMode = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
@@ -206,10 +209,14 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                 <FormInput label="Date of end" icon={Hourglass} value={loc.dateOfEnd || ""} onChange={(v: string) => onUpdate({ ...loc, dateOfEnd: v })} gridSpan={6} />
 
                 <div className="col-span-12">
-                    <label className={labelClass + ' flex items-center gap-2'}>
-                        <Sparkles size={12} className="opacity-60" /> Unusual features/Traits
-                    </label>
-                    <textarea className={`${textareaClass} h-32`} value={loc.unusualFeatures || ""} onChange={e => onUpdate({ ...loc, unusualFeatures: e.target.value })} />
+                    <TraitListEditor
+                        label="Unusual features / Traits"
+                        value={loc.unusualFeatures || ""}
+                        onChange={(v) => onUpdate({ ...loc, unusualFeatures: v })}
+                        suggestions={mergeSuggestions(['Floating Spires', 'Perpetual Twilight', 'Subterranean Vaults', 'Mana-Rich Soil', 'Shifting Corridors', 'Ancient Runes'], customSuggestions['location'])}
+                        placeholder="Add an unusual feature..."
+                        suggestionCategory="location"
+                    />
                 </div>
 
                 <FormInput label="Location type" icon={Anchor} value={loc.locationType || ""} options={['Settlement', 'Dungeon', 'Empire', 'Wilderness', 'Holy Ground', 'Ruins', 'Planar Overlay']} onChange={(v: string) => onUpdate({ ...loc, locationType: v })} gridSpan={4} />
@@ -227,17 +234,20 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
             </EditorGroup>
 
             <EditorGroup title="Traditions & Customs" icon={Tent}>
-                <div className="lg:col-span-3 space-y-2">
-                    <div className={`w-full p-4 rounded-xl border border-dashed text-[10px] font-bold uppercase opacity-40 text-center ${isRoyal ? 'border-[#c8a96e]/40 text-[#451a03]' : isWikiMode ? 'border-black/20' : 'border-white/20'}`}>
-                        📜 Local Customs, Rituals & Cultural Nuances
-                    </div>
-                    <textarea className={`${textareaClass} h-64 px-6 py-5 text-lg leading-relaxed`}
-                        placeholder="Describe the heartbeat of this place..."
-                        value={loc.traditionsAndCustoms || ""} onChange={e => onUpdate({ ...loc, traditionsAndCustoms: e.target.value })} />
+                <div className="col-span-12 space-y-2">
+                    <MarkdownEditor
+                        value={loc.traditionsAndCustoms || ""}
+                        onChange={(v) => onUpdate({ ...loc, traditionsAndCustoms: v })}
+                        allEntities={allEntities}
+                        minHeight="h-48"
+                        placeholder="Local customs, rituals, school anthems, and [[Entity]] links..."
+                    />
                 </div>
             </EditorGroup>
 
+            {(showField('defenses') || showField('hazards') || showField('notableLandmarks') || showField('climateNotes')) && (
             <EditorGroup title="Defenses, Hazards & Landmarks" icon={Shield}>
+                {showField('defenses') && (
                 <TraitListEditor
                     label="Defenses & Fortifications"
                     value={loc.defenses || ''}
@@ -247,6 +257,8 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                     gridSpan={6}
                     suggestionCategory="location"
                 />
+                )}
+                {showField('hazards') && (
                 <TraitListEditor
                     label="Hazards & Dangers"
                     value={loc.hazards || ''}
@@ -256,6 +268,8 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                     gridSpan={6}
                     suggestionCategory="location"
                 />
+                )}
+                {showField('notableLandmarks') && (
                 <TraitListEditor
                     label="Notable Landmarks"
                     value={loc.notableLandmarks || ''}
@@ -265,6 +279,8 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                     gridSpan={6}
                     suggestionCategory="location"
                 />
+                )}
+                {showField('climateNotes') && (
                 <TraitListEditor
                     label="Climate & Weather Notes"
                     value={loc.climateNotes || ''}
@@ -274,7 +290,9 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                     gridSpan={6}
                     suggestionCategory="location"
                 />
+                )}
             </EditorGroup>
+            )}
 
             <EditorGroup title="Resident information" icon={UserCircle}>
                 <SmartSelect label="Originated from" icon={User} ids={loc.originatedCharacterIds || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, originatedCharacterIds: ids })} onCreate={onCreateNew} gridSpan={4} />

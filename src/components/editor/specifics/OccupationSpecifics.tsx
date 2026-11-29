@@ -1,9 +1,12 @@
 import React from 'react';
 import { Occupation, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
-import { GroupRoleGroup } from '../GroupRoleGroup';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Anchor, Gem, Globe, Info, Scroll, Sparkles, Tent, Zap } from 'lucide-react';
 
 interface Props {
@@ -14,69 +17,93 @@ interface Props {
 }
 
 export const OccupationSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
-    const { layoutMode, themeId } = useTheme();
-    const isWiki = layoutMode === 'wiki';
+    const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
-
-    const textareaClass = isRoyal
-        ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
-        : isWiki
-            ? 'w-full bg-white border border-[#d4c8af] rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm'
-            : 'w-full bg-slate-800/40 border border-slate-700 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm';
+    const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
+    const show = (key: string) => isFieldVisible(world, 'occupation', key);
 
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
-        isRoyal ? 'text-[#451a03] font-serif font-bold' : isWiki ? 'text-[#854d0e] font-black' : 'text-slate-500 font-black'
+        isRoyal ? 'text-[#451a03] font-serif font-bold' : 'text-slate-500 font-black opacity-75'
     }`;
+
     return (
         <>
             <EditorGroup title="Details" icon={Scroll}>
-                <FormInput label="Titles & Ranks" value={entity.titles || ""} onChange={(v: string) => onUpdate({ ...entity, titles: v })} />
+                <FormInput label="Titles & Ranks" value={entity.titles || ''} onChange={(v: string) => onUpdate({ ...entity, titles: v })} />
                 <SmartSelect label="Common Species/Races/Flora/Fauna" ids={entity.commonRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...entity, commonRaces: ids })} onCreate={onCreateNew} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Description & History</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
-                </div>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
-                </div>
-            </EditorGroup>
-            <EditorGroup title="Traits" icon={Sparkles}>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Prominent features</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.features || ''} onChange={e => onUpdate({ ...entity, features: e.target.value })} />
+                <div className="col-span-12 space-y-1.5">
+                    <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Secret guild duties, hidden perks, or plot hooks..."
+                    />
                 </div>
             </EditorGroup>
+
+            {show('features') && (
+                <EditorGroup title="Traits & Features" icon={Sparkles}>
+                    <div className="col-span-12">
+                        <TraitListEditor
+                            label="Prominent Features"
+                            value={entity.features || ''}
+                            onChange={val => onUpdate({ ...entity, features: val })}
+                            placeholder="Add hallmark or privilege of this occupation..."
+                            suggestionCategory="occupation"
+                            suggestions={mergeSuggestions(['Licensed Authority', 'Guild Crest', 'Uniformed', 'High Social Standing', 'Hazardous Duty'], customSuggestions['occupation'])}
+                        />
+                    </div>
+                </EditorGroup>
+            )}
+
             <EditorGroup title="Basic" icon={Info}>
-                <FormInput label="Occupation/Class type" value={entity.professionType || ""} onChange={(v: string) => onUpdate({ ...entity, professionType: v })} />
+                <FormInput label="Occupation/Class type" value={entity.professionType || ''} onChange={(v: string) => onUpdate({ ...entity, professionType: v })} />
                 <SmartSelect label="Connected to Myths/Legends/Stories" ids={entity.pairedMyths || []} type="myth" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedMyths: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Languages" ids={entity.localLanguages || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localLanguages: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
             <EditorGroup title="Connections" icon={Globe}>
                 <SmartSelect label="Related Occupations/Classes" ids={entity.relatedProfessions || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, relatedProfessions: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Characters of the Occupation/Class" ids={entity.pairedCharacter || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedCharacter: ids })} onCreate={onCreateNew} />
+                <SmartSelect label="Characters of the Occupation/Class" ids={entity.pairedCharacter || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedCharacter: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} type="note" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedNotes: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Locations/Geography" ids={entity.connectedLocations || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...entity, connectedLocations: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Organizations/Other groups" ids={entity.pairedConnectedOtherGroups || []} type="organization" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedOtherGroups: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
             <EditorGroup title="Traditions" icon={Tent}>
                 <SmartSelect label="Connected to Cultures/Art" ids={entity.relatedCultures || []} type="culture" all={allEntities} onChange={(ids) => onUpdate({ ...entity, relatedCultures: ids })} onCreate={onCreateNew} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Traditions & customs connected to the item</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.traditions || ''} onChange={e => onUpdate({ ...entity, traditions: e.target.value })} />
-                </div>
+                {show('traditions') && (
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Traditions & Customs</label>
+                        <MarkdownEditor
+                            value={entity.traditions || ''}
+                            onChange={v => onUpdate({ ...entity, traditions: v })}
+                            allEntities={allEntities}
+                            minHeight="h-36"
+                            placeholder="Oaths, initiation rites, and guild customs..."
+                        />
+                    </div>
+                )}
             </EditorGroup>
+
             <EditorGroup title="Stats" icon={Zap}>
-                <FormInput label="Commonly used Skills/Spells/Other" value={entity.pairedUsedSkills || ""} onChange={(v: string) => onUpdate({ ...entity, pairedUsedSkills: v })} />
-                <FormInput label="Stats/Attributes" value={entity.statsList || ""} onChange={(v: string) => onUpdate({ ...entity, statsList: v })} />
+                <FormInput label="Commonly used Skills/Spells/Other" value={entity.pairedUsedSkills || ''} onChange={(v: string) => onUpdate({ ...entity, pairedUsedSkills: v })} />
+                {show('statsList') && (
+                    <FormInput label="Stats/Attributes" value={entity.statsList || ''} onChange={(v: string) => onUpdate({ ...entity, statsList: v })} />
+                )}
                 <SmartSelect label="Connected to Skills/Spells/Other" ids={entity.pairedConnectedSkills || []} type="ability" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedSkills: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
             <EditorGroup title="Possessions" icon={Gem}>
-                <FormInput label="Commonly used Items" value={entity.pairedUsedItems || ""} onChange={(v: string) => onUpdate({ ...entity, pairedUsedItems: v })} />
+                <FormInput label="Commonly used Items" value={entity.pairedUsedItems || ''} onChange={(v: string) => onUpdate({ ...entity, pairedUsedItems: v })} />
                 <SmartSelect label="Used Resources/Materials" ids={entity.usedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, usedResources: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Produced Resources/Materials" ids={entity.producedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, producedResources: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Items" ids={entity.pairedConnectedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedItems: ids })} onCreate={onCreateNew} />
             </EditorGroup>
+
             <EditorGroup title="Governance" icon={Anchor}>
                 <SmartSelect label="Connected to Ideologies/Political groups" ids={entity.pairedConnectedPolGroups || []} type="political" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedPolGroups: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Teachings/Religious groups" ids={entity.pairedConnectedReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedReligiousGroups: ids })} onCreate={onCreateNew} />

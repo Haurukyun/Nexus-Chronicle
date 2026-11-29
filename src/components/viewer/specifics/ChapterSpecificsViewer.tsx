@@ -1,7 +1,9 @@
 import React from 'react';
 import { Chapter, WorldEntity } from '../../../types';
-import { FieldRow, LinksDisplay } from '../../ui';
-import { useTheme } from '../../../theme';
+import { LinksDisplay, MarkdownRenderer } from '../../ui';
+import { ViewerSectionCard } from '../ViewerSectionCard';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Chapter;
@@ -10,19 +12,27 @@ interface Props {
     backlinks?: any;
 }
 
-export const ChapterSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate, backlinks }) => {
-    const { t } = useTheme();
+export const ChapterSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate }) => {
+    const world = useWorldStore(state => state.world);
+    const hideEmpty = shouldHideEmptyFields(world, entity);
+    const show = (key: string) => isFieldVisible(world, 'chapter', key);
+
+    const hasContent = show('content') && hasAnyContent(entity.content);
+    const hasLinks = hasAnyContent(entity.pairedConnectedNotes);
+
     return (
-        <div className="space-y-8">
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <FieldRow label="Chapter content" value={entity.content} />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} all={allEntities} onNav={onNavigate} />
-                    </div>
-                </div>
-            </div>
+        <div className="space-y-6">
+            {hasContent && (
+                <ViewerSectionCard id="section-profile" title="Chapter Manuscript">
+                    <MarkdownRenderer content={entity.content!} allEntities={allEntities} onNavigate={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasLinks) && hasLinks && (
+                <ViewerSectionCard id="section-links" title="Connected Lore Notes">
+                    <LinksDisplay label="Connected Lore Notes" ids={entity.pairedConnectedNotes || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
         </div>
     );
 };

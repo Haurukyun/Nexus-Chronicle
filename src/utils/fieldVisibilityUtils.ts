@@ -54,6 +54,66 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'coreTenets', label: 'Sacred Dogma & Commandments' },
         { key: 'factionAssets', label: 'Holy Relics, Shrines & Temples' },
     ],
+    species: [
+        { key: 'strengths', label: 'Strengths & Advantages' },
+        { key: 'weaknesses', label: 'Weaknesses & Vulnerabilities' },
+        { key: 'traits', label: 'Biological & Cultural Traits' },
+        { key: 'traditions', label: 'Traditions & Customs' },
+        { key: 'statsList', label: 'Stats & Attributes' },
+    ],
+    culture: [
+        { key: 'traits', label: 'Cultural Traits & Hallmarks' },
+        { key: 'traditions', label: 'Traditions & Customs' },
+    ],
+    event: [
+        { key: 'traditions', label: 'Commemorations & Traditions' },
+    ],
+    occupation: [
+        { key: 'features', label: 'Prominent Features' },
+        { key: 'traditions', label: 'Traditions & Customs' },
+        { key: 'statsList', label: 'Stats & Attributes' },
+    ],
+    condition: [
+        { key: 'features', label: 'Symptoms & Features' },
+        { key: 'traditions', label: 'Lore & Traditions' },
+        { key: 'statsList', label: 'Stat Modifiers' },
+    ],
+    resource: [
+        { key: 'features', label: 'Physical Properties & Features' },
+        { key: 'traditions', label: 'Traditions & Uses' },
+        { key: 'statsList', label: 'Properties & Value' },
+    ],
+    language: [
+        { key: 'languageFamily', label: 'Language Family' },
+        { key: 'traditions', label: 'Traditions & Script Lore' },
+    ],
+    currency: [
+        { key: 'traits', label: 'Minting & Physical Traits' },
+        { key: 'traditions', label: 'Economic Traditions' },
+    ],
+    magic: [
+        { key: 'traditions', label: 'Traditions & Teachings' },
+    ],
+    science: [
+        { key: 'traditions', label: 'Scientific Traditions' },
+    ],
+    tech: [
+        { key: 'traditions', label: 'Engineering & Usage Notes' },
+    ],
+    ability: [
+        { key: 'traits', label: 'Traits & Effects' },
+        { key: 'traditions', label: 'Lore & Origins' },
+        { key: 'statsList', label: 'Stat Modifiers & Scaling' },
+    ],
+    chapter: [
+        { key: 'content', label: 'Chapter Prose' },
+    ],
+    note: [
+        { key: 'notes', label: 'Detailed Notes' },
+    ],
+    myth: [
+        { key: 'traditions', label: 'Cultural Retellings & Traditions' },
+    ],
 };
 
 /**
@@ -97,6 +157,13 @@ export function isFieldValueEmpty(val: any): boolean {
         return keys.every(k => isFieldValueEmpty(val[k]));
     }
     return false;
+}
+
+/**
+ * Returns true if at least one of the provided field values or link arrays is non-empty.
+ */
+export function hasAnyContent(...values: any[]): boolean {
+    return values.some(v => !isFieldValueEmpty(v));
 }
 
 /**

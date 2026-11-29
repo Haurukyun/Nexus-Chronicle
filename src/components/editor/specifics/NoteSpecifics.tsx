@@ -1,9 +1,11 @@
 import React from 'react';
 import { Note, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
-import { GroupRoleGroup } from '../GroupRoleGroup';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Anchor, Gem, Globe, Info, Scroll, Tent, Zap } from 'lucide-react';
 
 interface Props {
@@ -14,34 +16,52 @@ interface Props {
 }
 
 export const NoteSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
-    const { layoutMode, themeId } = useTheme();
-    const isWiki = layoutMode === 'wiki';
+    const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
+    const world = useWorldStore(state => state.world);
+    const show = (key: string) => isFieldVisible(world, 'note', key);
 
-    const textareaClass = isRoyal
-        ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
-        : isWiki
-            ? 'w-full bg-white border border-[#d4c8af] rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm'
-            : 'w-full bg-slate-800/40 border border-slate-700 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm';
+    const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${isRoyal ? 'text-[#451a03] font-serif font-bold' : 'text-slate-500 font-black opacity-75'
+        }`;
 
-    const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
-        isRoyal ? 'text-[#451a03] font-serif font-bold' : isWiki ? 'text-[#854d0e] font-black' : 'text-slate-500 font-black'
-    }`;
     return (
         <>
-            <EditorGroup title="Details" icon={Scroll}>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Note list</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.notes || ''} onChange={e => onUpdate({ ...entity, notes: e.target.value })} />
-                </div>
-                <FormInput label="Free-form notes" value={entity.textNote || ""} onChange={(v: string) => onUpdate({ ...entity, textNote: v })} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
-                </div>
-            </EditorGroup>
+            {show('notes') && (
+                <EditorGroup title="Note Content" icon={Scroll}>
+                    <div className="col-span-12">
+                        <TraitListEditor
+                            label="Bullet Notes"
+                            value={entity.notes || ''}
+                            onChange={val => onUpdate({ ...entity, notes: val })}
+                            placeholder="Add key bullet point..."
+                            suggestionCategory="note"
+                            suggestions={[]}
+                        />
+                    </div>
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Free-Form Notes</label>
+                        <MarkdownEditor
+                            value={entity.textNote || ''}
+                            onChange={v => onUpdate({ ...entity, textNote: v })}
+                            allEntities={allEntities}
+                            minHeight="h-48"
+                            placeholder="Detailed lore notes, world rules, and [[Entity]] links..."
+                        />
+                    </div>
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                        <MarkdownEditor
+                            value={entity.spoilerNotes || ''}
+                            onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                            allEntities={allEntities}
+                            minHeight="h-36"
+                            placeholder="DM-only spoilers or hidden lore..."
+                        />
+                    </div>
+                </EditorGroup>
+            )}
             <EditorGroup title="Connections" icon={Globe}>
-                <SmartSelect label="Connected to Chapters" ids={entity.pairedConnectedChapters || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedChapters: ids })} onCreate={onCreateNew} />
+                <SmartSelect label="Connected to Chapters" ids={entity.pairedConnectedChapters || []} type="chapter" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedChapters: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNote || []} type="note" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedNote: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Characters" ids={entity.pairedConnectedCharacter || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedCharacter: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Locations/Geography" ids={entity.pairedConnectedLocation || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedLocation: ids })} onCreate={onCreateNew} />
@@ -70,7 +90,7 @@ export const NoteSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
             <EditorGroup title="Possessions" icon={Gem}>
                 <SmartSelect label="Connected to Items" ids={entity.pairedConnectedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedItems: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Resources/Materials" ids={entity.pairedConnectedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedResources: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Connected to Currencies" ids={entity.localCurrencies || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localCurrencies: ids })} onCreate={onCreateNew} />
+                <SmartSelect label="Connected to Currencies" ids={entity.localCurrencies || []} type="currency" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localCurrencies: ids })} onCreate={onCreateNew} />
             </EditorGroup>
         </>
     );

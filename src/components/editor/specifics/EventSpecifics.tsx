@@ -1,6 +1,6 @@
 import React from 'react';
 import { Event, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle, FantasyDatePicker } from '../../ui';
+import { FormInput, SmartSelect, FormToggle, FantasyDatePicker, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
 import { useTheme } from '../../../theme';
 import { GroupRoleGroup } from '../GroupRoleGroup';
@@ -90,13 +90,15 @@ export const EventSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate,
             </EditorGroup>
             <EditorGroup title="Details" icon={Scroll}>
                 <FormInput label="Amount of participants" value={entity.participants || ""} onChange={(v: string) => onUpdate({ ...entity, participants: v })} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Description & History</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
-                </div>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
+                <div className="col-span-12 space-y-1.5">
+                    <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Hidden conspirators, true causes, or secret aftermath..."
+                    />
                 </div>
             </EditorGroup>
             <EditorGroup title="Connections" icon={Globe}>

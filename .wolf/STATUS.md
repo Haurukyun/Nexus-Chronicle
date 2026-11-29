@@ -6,11 +6,17 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (03:07)
+> Last updated: 2026-11-29 (03:46)
 
 ---
 
 ## ✅ Done
+
+- **feat: Phase 1 — MarkdownEditor/TraitListEditor upgrades, field visibility guards & empty-card hiding across specifics (`src/components/editor/specifics/*`, `src/components/viewer/specifics/*`, `BulletListDisplay.tsx`, `traitListUtils.ts`, `fieldVisibilityUtils.ts`) (2026-11-29)**:
+  - Replaced raw `<textarea>` elements with `MarkdownEditor` (long-form prose/traditions/spoiler notes) and `TraitListEditor` (structured trait/feature lists) across all 19 non-character editor specifics, wired with `useWorldStore` and `isFieldVisible` (`show()`) guards.
+  - Fixed `SmartSelect` `type` mismatches (`chapter`, `currency`) and removed invalid `themeId` props on `TraitListEditor`.
+  - Wrapped empty sections with `hasAnyContent` / `isFieldVisible` guards across all viewer specifics, fixed `MarkdownRenderer` `allEntities` prop across 10 viewers, and removed invalid `Currency.traditions` reference from `CurrencySpecificsViewer.tsx`.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **fix: occupation viewer layout, single-item CSV trait splitting & empty inventory hiding (`OccupationSpecificsViewer.tsx`, `CharacterSpecificsViewer.tsx`) (2026-11-29)**:
   - Restructured `OccupationSpecificsViewer.tsx` with `ViewerSectionCard` sections, full-width description block above the 2-col vitals grid, and fixed `"Traditions & customs connected to the item"` copy-paste typo.

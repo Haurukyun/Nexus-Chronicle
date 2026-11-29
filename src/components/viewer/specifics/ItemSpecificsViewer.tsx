@@ -4,6 +4,7 @@ import { FieldRow, LinksDisplay } from '../../ui';
 import { useTheme } from '../../../theme';
 import { Sparkles, Lock } from 'lucide-react';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Item;
@@ -145,6 +146,10 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
             )}
 
             {/* ── Governance ──────────────────────────────────────────── */}
+            {hasAnyContent(
+                entity.pairedMagic, entity.pairedConnectedPolGroups, entity.pairedConnectedOtherGroups,
+                entity.pairedConnectedRelGroups, entity.pairedConnectedMagicGroups, entity.pairedConnectedTechGroups
+            ) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Governance</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -158,8 +163,13 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
 
             {/* ── Inventory & Resources ───────────────────────────────── */}
+            {hasAnyContent(
+                entity.priceInCurrencies, entity.pairedCurrencies, entity.pairedItems,
+                entity.pairedResourcesMade, entity.pairedResourcesProduced
+            ) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Inventory &amp; Resources</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -172,14 +182,16 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
 
             {/* ── Traditions ──────────────────────────────────────────── */}
             {entity.traditions && (
                 <div className={`${t.card.panel} p-10 rounded-[2rem] mb-12`}>
-                    <h3 className={`text-2xl font-serif font-bold ${t.colors.textHeading} mb-6 tracking-tight`}>Traditions &amp; customs connected to the item</h3>
+                    <h3 className={`text-2xl font-serif font-bold ${t.colors.textHeading} mb-6 tracking-tight`}>Traditions &amp; Lore</h3>
                     <p className={`${t.typography.body} whitespace-pre-wrap`}>{entity.traditions}</p>
                 </div>
             )}
+            {hasAnyContent(entity.relatedCultures) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Traditions &amp; Customs</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -188,8 +200,10 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
 
             {/* ── Interpersonal Web ───────────────────────────────────── */}
+            {hasAnyContent(entity.pairedEvents) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Interpersonal Web</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -198,8 +212,10 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
 
             {/* ── Vital Records ───────────────────────────────────────── */}
+            {hasAnyContent(entity.pairedMyths, entity.pairedSkillsUsing) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Vital Records</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -209,13 +225,18 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
 
             {/* ── Connections ─────────────────────────────────────────── */}
+            {hasAnyContent(
+                entity.pairedConditionsPositive, entity.pairedConditionsNegative, entity.pairedConditionsOther,
+                entity.pairedConditionsAfflicting, entity.pairedConnectedNotes, entity.pairedConnectedCharacter,
+                entity.pairedConnectedLocations, entity.pairedConnectedRaces, entity.pairedConnectedProfessions
+            ) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <FieldRow label="Description & History" value={entity.description} fullWidth />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+                    <div className="col-span-full mt-2 space-y-4">
                         <LinksDisplay label="Causing Boons" ids={entity.pairedConditionsPositive || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Causing Afflictions" ids={entity.pairedConditionsNegative || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Causing Other conditions" ids={entity.pairedConditionsOther || []} all={allEntities} onNav={onNavigate} />
@@ -228,8 +249,13 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
 
             {/* ── Stats & Knowledge ───────────────────────────────────── */}
+            {hasAnyContent(
+                entity.statsListRequired, entity.statsList,
+                entity.pairedSkillsCommon, entity.pairedSkillsCreate, entity.pairedSkillsRequire
+            ) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Stats &amp; Knowledge</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -242,6 +268,7 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                     </div>
                 </div>
             </div>
+            )}
         </div>
     );
 };

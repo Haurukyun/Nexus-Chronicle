@@ -1,11 +1,12 @@
 import React from 'react';
 import { Item, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { FormInput, SmartSelect, FormToggle, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
 import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import {
     Anchor, Gem, Globe, Info, Scroll, Sparkles, Tent, Zap,
     Star, Package, Lock
@@ -34,7 +35,9 @@ export const ItemSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
     const { layoutMode, themeId } = useTheme();
     const isWiki = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
-    const customSuggestions = useWorldStore(state => state.world.customSuggestions) || {};
+    const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
+    const show = (key: string) => isFieldVisible(world, 'item', key);
 
     const textareaClass = isRoyal
         ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
@@ -167,10 +170,18 @@ export const ItemSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
             {/* ── Traditions ──────────────────────────────────────────── */}
             <EditorGroup title="Traditions" icon={Tent}>
                 <SmartSelect label="Connected to Cultures/Art" ids={entity.relatedCultures || []} type="culture" all={allEntities} onChange={(ids) => onUpdate({ ...entity, relatedCultures: ids })} onCreate={onCreateNew} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Traditions &amp; customs connected to the item</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.traditions || ''} onChange={e => onUpdate({ ...entity, traditions: e.target.value })} />
-                </div>
+                {show('traditions') && (
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Traditions &amp; Lore</label>
+                        <MarkdownEditor
+                            value={entity.traditions || ''}
+                            onChange={v => onUpdate({ ...entity, traditions: v })}
+                            allEntities={allEntities}
+                            minHeight="h-36"
+                            placeholder="Rituals, forging customs, or cultural legends..."
+                        />
+                    </div>
+                )}
             </EditorGroup>
 
             {/* ── Connections ─────────────────────────────────────────── */}
@@ -195,14 +206,16 @@ export const ItemSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
             </EditorGroup>
 
             {/* ── Details ─────────────────────────────────────────────── */}
-            <EditorGroup title="Details" icon={Scroll}>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Description &amp; History</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
-                </div>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
+            <EditorGroup title="Secrets & Spoiling Lore" icon={Scroll}>
+                <div className="col-span-12 space-y-1.5">
+                    <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Hidden curses, true owners, or secret activation commands..."
+                    />
                 </div>
             </EditorGroup>
 

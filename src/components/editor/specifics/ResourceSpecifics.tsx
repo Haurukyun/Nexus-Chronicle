@@ -1,9 +1,12 @@
 import React from 'react';
 import { Resource, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
-import { GroupRoleGroup } from '../GroupRoleGroup';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Anchor, Gem, Globe, Info, Scroll, Sparkles, Tent, Zap } from 'lucide-react';
 
 interface Props {
@@ -14,32 +17,37 @@ interface Props {
 }
 
 export const ResourceSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
-    const { layoutMode, themeId } = useTheme();
-    const isWiki = layoutMode === 'wiki';
+    const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
-
-    const textareaClass = isRoyal
-        ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
-        : isWiki
-            ? 'w-full bg-white border border-[#d4c8af] rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm'
-            : 'w-full bg-slate-800/40 border border-slate-700 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm';
+    const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
+    const show = (key: string) => isFieldVisible(world, 'resource', key);
 
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
-        isRoyal ? 'text-[#451a03] font-serif font-bold' : isWiki ? 'text-[#854d0e] font-black' : 'text-slate-500 font-black'
+        isRoyal ? 'text-[#451a03] font-serif font-bold' : 'text-slate-500 font-black opacity-75'
     }`;
+
     return (
         <>
-            <EditorGroup title="Traits" icon={Sparkles}>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Prominent features</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.features || ''} onChange={e => onUpdate({ ...entity, features: e.target.value })} />
-                </div>
-                <FormInput label="Density" value={entity.density || ""} onChange={(v: string) => onUpdate({ ...entity, density: v })} />
-                <FormInput label="Hardness" value={entity.hardness || ""} onChange={(v: string) => onUpdate({ ...entity, hardness: v })} />
-                <FormInput label="Rarity" value={entity.rarity || ""} onChange={(v: string) => onUpdate({ ...entity, rarity: v })} />
+            <EditorGroup title="Traits & Physical Properties" icon={Sparkles}>
+                {show('features') && (
+                    <div className="col-span-12">
+                        <TraitListEditor
+                            label="Physical Properties & Features"
+                            value={entity.features || ''}
+                            onChange={val => onUpdate({ ...entity, features: val })}
+                            placeholder="Add physical or arcane property..."
+                            suggestionCategory="resource"
+                            suggestions={mergeSuggestions(['Mana Conductive', 'Flammable', 'Self-Healing', 'Corrosion Resistant', 'Bioluminescent', 'Volatile'], customSuggestions['resource'])}
+                        />
+                    </div>
+                )}
+                <FormInput label="Density" value={entity.density || ''} onChange={(v: string) => onUpdate({ ...entity, density: v })} />
+                <FormInput label="Hardness" value={entity.hardness || ''} onChange={(v: string) => onUpdate({ ...entity, hardness: v })} />
+                <FormInput label="Rarity" value={entity.rarity || ''} onChange={(v: string) => onUpdate({ ...entity, rarity: v })} />
             </EditorGroup>
             <EditorGroup title="Possessions" icon={Gem}>
-                <FormInput label="Price in Currencies" value={entity.priceCurrencies || ""} onChange={(v: string) => onUpdate({ ...entity, priceCurrencies: v })} />
+                <FormInput label="Price in Currencies" value={entity.priceCurrencies || ''} onChange={(v: string) => onUpdate({ ...entity, priceCurrencies: v })} />
                 <SmartSelect label="Related Resources/Materials" ids={entity.relatedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, relatedResources: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Made into Resources/Materials" ids={entity.madeIntoResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, madeIntoResources: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Created from Resources/Materials" ids={entity.madeFromResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, madeFromResources: ids })} onCreate={onCreateNew} />
@@ -48,12 +56,14 @@ export const ResourceSpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
                 <SmartSelect label="Used by Species/Races/Flora/Fauna" ids={entity.pairedUsedResourcesRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedUsedResourcesRaces: ids })} onCreate={onCreateNew} />
             </EditorGroup>
             <EditorGroup title="Basic" icon={Info}>
-                <FormInput label="Found in biomes" value={entity.biomeType || ""} onChange={(v: string) => onUpdate({ ...entity, biomeType: v })} />
-                <FormInput label="Resources/Materials type" value={entity.resourceType || ""} onChange={(v: string) => onUpdate({ ...entity, resourceType: v })} />
+                <FormInput label="Found in biomes" value={entity.biomeType || ''} onChange={(v: string) => onUpdate({ ...entity, biomeType: v })} />
+                <FormInput label="Resources/Materials type" value={entity.resourceType || ''} onChange={(v: string) => onUpdate({ ...entity, resourceType: v })} />
                 <SmartSelect label="Connected to Myths/Legends/Stories" ids={entity.pairedMyths || []} type="myth" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedMyths: ids })} onCreate={onCreateNew} />
             </EditorGroup>
             <EditorGroup title="Stats" icon={Zap}>
-                <FormInput label="Other material physical properties" value={entity.otherStats || ""} onChange={(v: string) => onUpdate({ ...entity, otherStats: v })} />
+                {show('statsList') && (
+                    <FormInput label="Other material physical properties" value={entity.otherStats || ''} onChange={(v: string) => onUpdate({ ...entity, otherStats: v })} />
+                )}
                 <SmartSelect label="Required by Skills/Spells/Other" ids={entity.pairedResourcesRequire || []} type="ability" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedResourcesRequire: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Created by Skills/Spells/Other" ids={entity.pairedResourcesCreate || []} type="ability" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedResourcesCreate: ids })} onCreate={onCreateNew} />
             </EditorGroup>
@@ -70,21 +80,31 @@ export const ResourceSpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
             </EditorGroup>
             <EditorGroup title="Traditions" icon={Tent}>
                 <SmartSelect label="Connected to Cultures/Art" ids={entity.relatedCultures || []} type="culture" all={allEntities} onChange={(ids) => onUpdate({ ...entity, relatedCultures: ids })} onCreate={onCreateNew} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Traditions & customs connected to the item</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.traditions || ''} onChange={e => onUpdate({ ...entity, traditions: e.target.value })} />
-                </div>
+                {show('traditions') && (
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Traditions & Uses</label>
+                        <MarkdownEditor
+                            value={entity.traditions || ''}
+                            onChange={v => onUpdate({ ...entity, traditions: v })}
+                            allEntities={allEntities}
+                            minHeight="h-36"
+                            placeholder="Harvesting rituals, crafting folklore, or cultural significance..."
+                        />
+                    </div>
+                )}
             </EditorGroup>
             <EditorGroup title="Details" icon={Scroll}>
                 <SmartSelect label="Used by Occupations/Classes" ids={entity.usedProfessions || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, usedProfessions: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Produced by Occupations/Classes" ids={entity.producedProfessions || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, producedProfessions: ids })} onCreate={onCreateNew} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Description & History</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
-                </div>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
+                <div className="col-span-12 space-y-1.5">
+                    <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Hidden deposits, side-effects, or smuggling lore..."
+                    />
                 </div>
             </EditorGroup>
             <EditorGroup title="Governance" icon={Anchor}>

@@ -1,9 +1,10 @@
 import React from 'react';
 import { Language, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
 import { useTheme } from '../../../theme';
-import { GroupRoleGroup } from '../GroupRoleGroup';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Anchor, Globe, Info, Scroll } from 'lucide-react';
 
 interface Props {
@@ -14,39 +15,47 @@ interface Props {
 }
 
 export const LanguageSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
-    const { layoutMode, themeId } = useTheme();
-    const isWiki = layoutMode === 'wiki';
+    const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
-
-    const textareaClass = isRoyal
-        ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
-        : isWiki
-            ? 'w-full bg-white border border-[#d4c8af] rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm'
-            : 'w-full bg-slate-800/40 border border-slate-700 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm';
+    const world = useWorldStore(state => state.world);
+    const show = (key: string) => isFieldVisible(world, 'language', key);
 
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
-        isRoyal ? 'text-[#451a03] font-serif font-bold' : isWiki ? 'text-[#854d0e] font-black' : 'text-slate-500 font-black'
+        isRoyal ? 'text-[#451a03] font-serif font-bold' : 'text-slate-500 font-black opacity-75'
     }`;
+
     return (
         <>
             <EditorGroup title="Basic" icon={Info}>
-                <SmartSelect label="Language family" ids={entity.languageFamily || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, languageFamily: ids })} onCreate={onCreateNew} />
-                <FormInput label="Estimated speaker count" value={entity.speakerCount || ""} onChange={(v: string) => onUpdate({ ...entity, speakerCount: v })} />
+                {show('languageFamily') && (
+                    <SmartSelect label="Language family" ids={entity.languageFamily || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, languageFamily: ids })} onCreate={onCreateNew} />
+                )}
+                <FormInput label="Estimated speaker count" value={entity.speakerCount || ''} onChange={(v: string) => onUpdate({ ...entity, speakerCount: v })} />
                 <SmartSelect label="Predecessor Languages" ids={entity.predecessorLanguages || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, predecessorLanguages: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Evolved into Languages" ids={entity.followingLanguages || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, followingLanguages: ids })} onCreate={onCreateNew} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Traditions & Customs connected to the language</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.traditions || ''} onChange={e => onUpdate({ ...entity, traditions: e.target.value })} />
-                </div>
+                {show('traditions') && (
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Traditions & Script Lore</label>
+                        <MarkdownEditor
+                            value={entity.traditions || ''}
+                            onChange={v => onUpdate({ ...entity, traditions: v })}
+                            allEntities={allEntities}
+                            minHeight="h-36"
+                            placeholder="Script traditions, honorifics, taboos, or liturgical usage..."
+                        />
+                    </div>
+                )}
             </EditorGroup>
-            <EditorGroup title="Details" icon={Scroll}>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>History & Contemporary situation</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
-                </div>
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
+            <EditorGroup title="Secrets & Spoiling Lore" icon={Scroll}>
+                <div className="col-span-12 space-y-1.5">
+                    <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Cipher keys, forbidden dialects, or hidden meanings..."
+                    />
                 </div>
             </EditorGroup>
             <EditorGroup title="Connections" icon={Globe}>

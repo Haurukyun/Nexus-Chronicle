@@ -4,6 +4,7 @@ import { FieldRow, LinksDisplay } from '../../ui';
 import { useTheme } from '../../../theme';
 import { Crown, Scroll, Castle } from 'lucide-react';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: PoliticalGroup;
@@ -134,26 +135,35 @@ export const PoliticalGroupSpecificsViewer: React.FC<Props> = ({ entity, allEnti
                 </ViewerSectionCard>
             )}
 
+            {hasAnyContent(entity.creationTime, entity.endTIme, entity.population, entity.localLanguages, entity.pairedConnectedMyths) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Vital Records</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
                     <FieldRow label="Date of creation" value={entity.creationTime} />
                     <FieldRow label="Date of end" value={entity.endTIme} />
                     <FieldRow label="Member count" value={entity.population} />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Used Languages" ids={entity.localLanguages || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Myths, legends and stories" ids={entity.pairedConnectedMyths || []} all={allEntities} onNav={onNavigate} />
-                    </div>
+                    {hasAnyContent(entity.localLanguages, entity.pairedConnectedMyths) && (
+                        <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+                            <LinksDisplay label="Used Languages" ids={entity.localLanguages || []} all={allEntities} onNav={onNavigate} />
+                            <LinksDisplay label="Connected to Myths, legends and stories" ids={entity.pairedConnectedMyths || []} all={allEntities} onNav={onNavigate} />
+                        </div>
+                    )}
                 </div>
             </div>
+            )}
 
+            {hasAnyContent(
+                entity.followerName, entity.followers, entity.leadingCharacters,
+                entity.connectedRaces, entity.pairedConnectedNotes, entity.connectedLocations,
+                entity.connectedEvents, entity.pairedConnectionCharacter, entity.pairedBelongingCharacter,
+                entity.pairedConnectedProfessions, entity.pairedConditions
+            ) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
                     <FieldRow label="Name for members/followers" value={entity.followerName} />
                     <FieldRow label="Follower/Subject count" value={entity.followers} />
-                    <FieldRow label="Description & History" value={entity.description} fullWidth />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+                    <div className="col-span-full mt-2 space-y-4">
                         <LinksDisplay label="Leading Figures" ids={entity.leadingCharacters || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Common Species/Races/Flora/Fauna" ids={entity.connectedRaces || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} all={allEntities} onNav={onNavigate} />
@@ -166,17 +176,20 @@ export const PoliticalGroupSpecificsViewer: React.FC<Props> = ({ entity, allEnti
                     </div>
                 </div>
             </div>
+            )}
 
+            {hasAnyContent(entity.localCurrencies, entity.pairedConnectedResources, entity.pairedConnectedItems) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Inventory & Resources</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+                    <div className="col-span-full mt-2 space-y-4">
                         <LinksDisplay label="Used Currencies" ids={entity.localCurrencies || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Important Resources/Materials" ids={entity.pairedConnectedResources || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Connected to Items" ids={entity.pairedConnectedItems || []} all={allEntities} onNav={onNavigate} />
                     </div>
                 </div>
             </div>
+            )}
 
             {entity.traditions && (
                 <ViewerSectionCard id="section-traditions" title="Traditions & Customs">
@@ -184,6 +197,7 @@ export const PoliticalGroupSpecificsViewer: React.FC<Props> = ({ entity, allEnti
                 </ViewerSectionCard>
             )}
 
+            {hasAnyContent(entity.pairedConnectedCultures) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Cultural Connections</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -192,25 +206,30 @@ export const PoliticalGroupSpecificsViewer: React.FC<Props> = ({ entity, allEnti
                     </div>
                 </div>
             </div>
+            )}
 
+            {hasAnyContent(entity.pairedAllyCharacter, entity.pairedEnemyCharacter) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Interpersonal Web</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+                    <div className="col-span-full mt-2 space-y-4">
                         <LinksDisplay label="Prominent Allies" ids={entity.pairedAllyCharacter || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Prominent Enemies" ids={entity.pairedEnemyCharacter || []} all={allEntities} onNav={onNavigate} />
                     </div>
                 </div>
             </div>
+            )}
 
+            {hasAnyContent(entity.pairedSkills) && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Stats & Knowledge</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
+                    <div className="col-span-full mt-2 space-y-4">
                         <LinksDisplay label="Connected to Skills/Spells/Other" ids={entity.pairedSkills || []} all={allEntities} onNav={onNavigate} />
                     </div>
                 </div>
             </div>
+            )}
         </div>
     );
 };

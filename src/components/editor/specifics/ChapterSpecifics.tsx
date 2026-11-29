@@ -1,9 +1,10 @@
 import React from 'react';
 import { Chapter, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
 import { useTheme } from '../../../theme';
-
+import { useWorldStore } from '../../../store/useWorldStore';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Globe, Scroll } from 'lucide-react';
 
 interface Props {
@@ -14,29 +15,42 @@ interface Props {
 }
 
 export const ChapterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
-    const { layoutMode, themeId } = useTheme();
-    const isWiki = layoutMode === 'wiki';
+    const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
-
-    const textareaClass = isRoyal
-        ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
-        : isWiki
-            ? 'w-full bg-white border border-[#d4c8af] rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm'
-            : 'w-full bg-slate-800/40 border border-slate-700 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-sm';
+    const world = useWorldStore(state => state.world);
+    const show = (key: string) => isFieldVisible(world, 'chapter', key);
 
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
-        isRoyal ? 'text-[#451a03] font-serif font-bold' : isWiki ? 'text-[#854d0e] font-black' : 'text-slate-500 font-black'
+        isRoyal ? 'text-[#451a03] font-serif font-bold' : 'text-slate-500 font-black opacity-75'
     }`;
+
     return (
         <>
             <EditorGroup title="Connections" icon={Globe}>
                 <SmartSelect label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} type="note" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedNotes: ids })} onCreate={onCreateNew} />
             </EditorGroup>
-            <EditorGroup title="Details" icon={Scroll}>
-                <FormInput label="Chapter content" value={entity.content || ""} onChange={(v: string) => onUpdate({ ...entity, content: v })} />
-                <div className="lg:col-span-3">
-                    <label className={labelClass}>Secrets/Spoilers/DM notes</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
+            <EditorGroup title="Chapter Manuscript" icon={Scroll}>
+                {show('content') && (
+                    <div className="col-span-12 space-y-1.5">
+                        <label className={labelClass}>Chapter Content</label>
+                        <MarkdownEditor
+                            value={entity.content || ''}
+                            onChange={v => onUpdate({ ...entity, content: v })}
+                            allEntities={allEntities}
+                            minHeight="h-64"
+                            placeholder="Write chapter scenes, dialogue, and [[Entity]] links..."
+                        />
+                    </div>
+                )}
+                <div className="col-span-12 space-y-1.5">
+                    <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Foreshadowing, hidden motivations, or outline notes..."
+                    />
                 </div>
             </EditorGroup>
         </>

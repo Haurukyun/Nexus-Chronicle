@@ -1,13 +1,13 @@
 import React from 'react';
 import { Organization, WorldEntity, EntityType } from '../../../types';
-import { FormInput, SmartSelect, FormToggle } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
 import { useTheme } from '../../../theme';
-import { GroupRoleGroup } from '../GroupRoleGroup';
 import { Anchor, Gem, Globe, Info, Scroll, Tent, Zap, Crown } from 'lucide-react';
 import { TraitListEditor } from '../TraitListEditor';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Organization;
@@ -20,7 +20,9 @@ export const OrganizationSpecifics: React.FC<Props> = ({ entity, allEntities, on
     const { layoutMode, themeId } = useTheme();
     const isWiki = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
-    const customSuggestions = useWorldStore(state => state.world.customSuggestions) || {};
+    const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
+    const show = (key: string) => isFieldVisible(world, 'organization', key);
 
     const textareaClass = isRoyal
         ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'
@@ -86,17 +88,21 @@ export const OrganizationSpecifics: React.FC<Props> = ({ entity, allEntities, on
             <EditorGroup title="Details & Spoilers" icon={Scroll}>
                 <FormInput label="Follower count" value={entity.followers || ""} onChange={(v: string) => onUpdate({ ...entity, followers: v })} gridSpan={4} />
                 <SmartSelect label="Leading Figures" ids={entity.leadingCharacters || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, leadingCharacters: ids })} onCreate={onCreateNew} gridSpan={8} />
-                <div className="col-span-6">
-                    <label className={labelClass}>Description & History</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.description || ''} onChange={e => onUpdate({ ...entity, description: e.target.value })} />
-                </div>
-                <div className="col-span-6">
+                <div className="col-span-12 space-y-1.5">
                     <label className={labelClass}>Secrets & Spoilers</label>
-                    <textarea className={`w-full ${isRoyal ? 'bg-[#fdf5f5] border-[#c8a96e]/60 text-[#70121e] font-serif shadow-inner' : (layoutMode === 'wiki') ? 'bg-[#fff5f5] border-rose-100 text-rose-900 shadow-sm' : 'bg-slate-900/40 border-rose-900/20 shadow-sm'} border rounded-xl px-4 py-3 h-32 outline-none resize-none text-sm`} value={entity.spoilerNotes || ''} onChange={e => onUpdate({ ...entity, spoilerNotes: e.target.value })} />
+                    <MarkdownEditor
+                        value={entity.spoilerNotes || ''}
+                        onChange={v => onUpdate({ ...entity, spoilerNotes: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Secret agendas, hidden leaders, or faction plots..."
+                    />
                 </div>
             </EditorGroup>
 
+            {(show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
             <EditorGroup title="Hierarchy, Doctrine & Assets" icon={Crown}>
+                {show('hierarchyRanks') && (
                 <TraitListEditor
                     label="Hierarchy & Leadership Ranks"
                     value={entity.hierarchyRanks || ''}
@@ -106,6 +112,8 @@ export const OrganizationSpecifics: React.FC<Props> = ({ entity, allEntities, on
                     gridSpan={6}
                     suggestionCategory="organization"
                 />
+                )}
+                {show('coreTenets') && (
                 <TraitListEditor
                     label="Core Tenets & Doctrine"
                     value={entity.coreTenets || ''}
@@ -115,6 +123,8 @@ export const OrganizationSpecifics: React.FC<Props> = ({ entity, allEntities, on
                     gridSpan={6}
                     suggestionCategory="organization"
                 />
+                )}
+                {show('factionAssets') && (
                 <TraitListEditor
                     label="Faction Assets & Strongholds"
                     value={entity.factionAssets || ''}
@@ -124,16 +134,24 @@ export const OrganizationSpecifics: React.FC<Props> = ({ entity, allEntities, on
                     gridSpan={12}
                     suggestionCategory="organization"
                 />
+                )}
             </EditorGroup>
+            )}
 
             <EditorGroup title="Possessions & Traditions" icon={Gem}>
-                <SmartSelect label="Currencies" ids={entity.localCurrencies || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localCurrencies: ids })} onCreate={onCreateNew} gridSpan={4} />
+                <SmartSelect label="Currencies" ids={entity.localCurrencies || []} type="currency" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localCurrencies: ids })} onCreate={onCreateNew} gridSpan={4} />
                 <SmartSelect label="Resources" ids={entity.pairedConnectedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedResources: ids })} onCreate={onCreateNew} gridSpan={4} />
                 <SmartSelect label="Items" ids={entity.pairedConnectedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedItems: ids })} onCreate={onCreateNew} gridSpan={4} />
 
-                <div className="col-span-12 mt-4">
+                <div className="col-span-12 mt-2 space-y-1.5">
                     <label className={labelClass}>Traditions & Customs</label>
-                    <textarea className={`${textareaClass} h-32`} value={entity.traditions || ''} onChange={e => onUpdate({ ...entity, traditions: e.target.value })} />
+                    <MarkdownEditor
+                        value={entity.traditions || ''}
+                        onChange={v => onUpdate({ ...entity, traditions: v })}
+                        allEntities={allEntities}
+                        minHeight="h-36"
+                        placeholder="Initiation rites, organizational traditions, and customs..."
+                    />
                 </div>
                 <SmartSelect label="Connected Cultures" ids={entity.pairedConnectedCultures || []} type="culture" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedCultures: ids })} onCreate={onCreateNew} gridSpan={6} />
                 <SmartSelect label="Connected Skills" ids={entity.pairedSkills || []} type="ability" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedSkills: ids })} onCreate={onCreateNew} gridSpan={6} />

@@ -1,7 +1,10 @@
 import React from 'react';
 import { Note, WorldEntity } from '../../../types';
-import { FieldRow, LinksDisplay } from '../../ui';
-import { useTheme } from '../../../theme';
+import { LinksDisplay, MarkdownRenderer } from '../../ui';
+import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Note;
@@ -10,74 +13,96 @@ interface Props {
     backlinks?: any;
 }
 
-export const NoteSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate, backlinks }) => {
-    const { t } = useTheme();
+export const NoteSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate }) => {
+    const world = useWorldStore(state => state.world);
+    const hideEmpty = shouldHideEmptyFields(world, entity);
+    const show = (key: string) => isFieldVisible(world, 'note', key);
+
+    const hasNotesBody = show('notes') && hasAnyContent(entity.notes, entity.textNote);
+    const hasLinks = hasAnyContent(
+        entity.pairedConnectedChapters, entity.pairedConnectedNote, entity.pairedConnectedCharacter,
+        entity.pairedConnectedLocation, entity.pairedConnectedEvents, entity.pairedConnectedRaces,
+        entity.pairedConnectedProfessions, entity.pairedConnectedConditions,
+        entity.pairedConnectedMyths, entity.localLanguages
+    );
+    const hasTraditions = hasAnyContent(entity.pairedConnectedCultures);
+    const hasGovernance = hasAnyContent(
+        entity.pairedConnectedPolGroups, entity.pairedConnectedOtherGroups,
+        entity.pairedConnectedRelGroups, entity.pairedConnectedMagicGroups, entity.pairedConnectedTechGroups
+    );
+    const hasMechanics = hasAnyContent(entity.pairedConnectedSkills);
+    const hasEconomy = hasAnyContent(entity.pairedConnectedItems, entity.pairedConnectedResources, entity.localCurrencies);
+
     return (
-        <div className="space-y-8">
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <FieldRow label="Note list" value={entity.notes} />
-                    <FieldRow label="Free-form notes" value={entity.textNote} />
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Chapters" ids={entity.pairedConnectedChapters || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNote || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Characters" ids={entity.pairedConnectedCharacter || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Locations/Geography" ids={entity.pairedConnectedLocation || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Events" ids={entity.pairedConnectedEvents || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Species/Races/Flora/Fauna" ids={entity.pairedConnectedRaces || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Occupations/Classes" ids={entity.pairedConnectedProfessions || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Afflictions/Boons/Conditions" ids={entity.pairedConnectedConditions || []} all={allEntities} onNav={onNavigate} />
+        <div className="space-y-6">
+            {hasNotesBody && (
+                <ViewerSectionCard id="section-profile" title="Chronicle Notes">
+                    <div className="space-y-4">
+                        {hasAnyContent(entity.notes) && (
+                            <div>
+                                <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-2">Bullet Notes</div>
+                                <BulletListDisplay raw={entity.notes} />
+                            </div>
+                        )}
+                        {hasAnyContent(entity.textNote) && (
+                            <div className={hasAnyContent(entity.notes) ? 'border-t border-current/10 pt-4' : ''}>
+                                <MarkdownRenderer content={entity.textNote!} allEntities={allEntities} onNavigate={onNavigate} />
+                            </div>
+                        )}
                     </div>
-                </div>
-            </div>
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Vital Records</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Myths/Legends/Stories" ids={entity.pairedConnectedMyths || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Languages" ids={entity.localLanguages || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasLinks) && hasLinks && (
+                <ViewerSectionCard id="section-links" title="Referenced Entities & Lore">
+                    <div className="space-y-3">
+                        <LinksDisplay label="Connected Chapters" ids={entity.pairedConnectedChapters || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Notes" ids={entity.pairedConnectedNote || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Characters" ids={entity.pairedConnectedCharacter || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Locations" ids={entity.pairedConnectedLocation || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Events" ids={entity.pairedConnectedEvents || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Species" ids={entity.pairedConnectedRaces || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Occupations" ids={entity.pairedConnectedProfessions || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Conditions" ids={entity.pairedConnectedConditions || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Myths & Legends" ids={entity.pairedConnectedMyths || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Languages" ids={entity.localLanguages || []} all={allEntities} onNav={onNavigate} />
                     </div>
-                </div>
-            </div>
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Traditions & Customs</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-2">
-                        <LinksDisplay label="Connected to Culture/Art" ids={entity.pairedConnectedCultures || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasTraditions) && hasTraditions && (
+                <ViewerSectionCard id="section-traditions" title="Cultures & Art">
+                    <LinksDisplay label="Connected Cultures / Art" ids={entity.pairedConnectedCultures || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasGovernance) && hasGovernance && (
+                <ViewerSectionCard id="section-governance" title="Factions & Teachings">
+                    <div className="space-y-3">
+                        <LinksDisplay label="Political Groups" ids={entity.pairedConnectedPolGroups || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Organizations" ids={entity.pairedConnectedOtherGroups || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Religious Groups" ids={entity.pairedConnectedRelGroups || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Magical Groups" ids={entity.pairedConnectedMagicGroups || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Scientific / Tech Groups" ids={entity.pairedConnectedTechGroups || []} all={allEntities} onNav={onNavigate} />
                     </div>
-                </div>
-            </div>
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Governance</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Ideologies/Political groups" ids={entity.pairedConnectedPolGroups || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Organizations/Other groups" ids={entity.pairedConnectedOtherGroups || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Teachings/Religious groups" ids={entity.pairedConnectedRelGroups || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Schools of Magic/Magical groups" ids={entity.pairedConnectedMagicGroups || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Sciences/Technological groups" ids={entity.pairedConnectedTechGroups || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasMechanics) && hasMechanics && (
+                <ViewerSectionCard id="section-mechanics" title="Skills & Spells">
+                    <LinksDisplay label="Connected Skills / Spells" ids={entity.pairedConnectedSkills || []} all={allEntities} onNav={onNavigate} />
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasEconomy) && hasEconomy && (
+                <ViewerSectionCard id="section-economy" title="Items, Resources & Currencies">
+                    <div className="space-y-3">
+                        <LinksDisplay label="Connected Items" ids={entity.pairedConnectedItems || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Resources" ids={entity.pairedConnectedResources || []} all={allEntities} onNav={onNavigate} />
+                        <LinksDisplay label="Connected Currencies" ids={entity.localCurrencies || []} all={allEntities} onNav={onNavigate} />
                     </div>
-                </div>
-            </div>
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Stats & Knowledge</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Skills/Spells/Other" ids={entity.pairedConnectedSkills || []} all={allEntities} onNav={onNavigate} />
-                    </div>
-                </div>
-            </div>
-            <div className={`${t.card.base} p-8 rounded-2xl`}>
-                <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Inventory & Resources</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
-                        <LinksDisplay label="Connected to Items" ids={entity.pairedConnectedItems || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Resources/Materials" ids={entity.pairedConnectedResources || []} all={allEntities} onNav={onNavigate} />
-                        <LinksDisplay label="Connected to Currencies" ids={entity.localCurrencies || []} all={allEntities} onNav={onNavigate} />
-                    </div>
-                </div>
-            </div>
+                </ViewerSectionCard>
+            )}
         </div>
     );
 };
