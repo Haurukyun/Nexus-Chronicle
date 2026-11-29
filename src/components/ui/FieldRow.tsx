@@ -2,7 +2,7 @@ import React from 'react';
 import { FieldRowProps } from '../../types';
 import { useTheme } from '../../theme';
 
-export const FieldRow = ({ label, value }: FieldRowProps) => {
+export const FieldRow = ({ label, value, fullWidth }: FieldRowProps) => {
     const { themeId, layoutMode } = useTheme();
 
     if (!value || (Array.isArray(value) && value.length === 0)) return null;
@@ -22,9 +22,9 @@ export const FieldRow = ({ label, value }: FieldRowProps) => {
     }
 
     return (
-        <div className={`py-2 border-b ${borderStyle} last:border-0 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4`}>
+        <div className={`${fullWidth ? 'col-span-full ' : ''}py-2 border-b ${borderStyle} last:border-0 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 min-w-0`}>
             <span className={`text-[10px] uppercase tracking-widest shrink-0 w-32 ${labelStyle}`}>{label}</span>
-            <span className={`text-sm ${valueStyle}`}>{value}</span>
+            <span className={`text-sm flex-1 min-w-0 break-words ${valueStyle}`}>{value}</span>
         </div>
     );
 };

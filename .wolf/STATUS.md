@@ -6,11 +6,19 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (01:51)
+> Last updated: 2026-11-29 (02:27)
 
 ---
 
 ## ✅ Done
+
+- **fix: @deprecated legacy aliases, TraitListEditor comma-splitting, FieldRow fullWidth & character enrichments (`types.ts`, `FieldRow.tsx`, `TraitListEditor.tsx`, `CharacterSpecifics.tsx`, `*SpecificsViewer.tsx`, `mairimashitaWorld.ts`) (2026-11-29)**:
+  - Marked legacy compatibility alias fields on `Character` and `Location` in `types.ts` with `@deprecated` JSDoc tags (preserving runtime compatibility).
+  - Updated `TraitListEditor.tsx` plain-text parser to split comma-separated strings into individual trait items, and converted all 6 characters' `personalityTraits` and `traits` in `mairimashitaWorld.ts` to structured JSON arrays.
+  - Added `fullWidth` prop and `flex-1 min-w-0 break-words` to `FieldRow.tsx`, and applied `fullWidth` to `Description & History` across all 15 `*SpecificsViewer.tsx` components so descriptions span the full card width instead of squeezing into a narrow half-column.
+  - Adjusted `CharacterSpecifics.tsx` Groups & Affiliations grid to `2xl:grid-cols-5` (using 3 columns at `lg`/`xl`) to prevent awkward mid-word wrapping.
+  - Populated `knownTech`, `pairedConnectedItems`, `pairedResources`, `pairedMagic`, `pairedTech`, and `Groups & Affiliations` links across all 6 characters in `mairimashitaWorld.ts`.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: fill remaining applicable cross-links, metadata & spoiler notes in `mairimashitaWorld.ts` (2026-11-29)**:
   - Populated applicable unused fields across Languages (`languageFamily`), Cultures (`pairedSkills`, `pairedItems`, `spoilerNotes`), Political/Religious/Organizations/Magic/Tech (`pairedAlly*`, `pairedConnected*`, `leadingCharacters`, `pairedSpells`, `connectedEvents`), Items & Abilities (`pairedCurrencies`, `pairedItemsCommon`, `pairedResourcesRequire`, `pairedConnectedNotes`), Occupations (`relatedProfessions`, `pairedConnectedItems`, `pairedConnectedMagicGroups`), Conditions, Resources, and Currencies (`pairedItems`, `spoilerNotes`).

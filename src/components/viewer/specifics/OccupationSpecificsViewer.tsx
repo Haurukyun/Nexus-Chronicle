@@ -18,7 +18,7 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
                     <FieldRow label="Titles & Ranks" value={entity.titles} />
-                    <FieldRow label="Description & History" value={entity.description} />
+                    <FieldRow label="Description & History" value={entity.description} fullWidth />
                     <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
                         <LinksDisplay label="Related Occupations/Classes" ids={entity.relatedProfessions || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Characters of the Occupation/Class" ids={[...new Set([...(entity.pairedCharacter || []), ...(backlinks?.practitioners || [])])]} all={allEntities} onNav={onNavigate} />

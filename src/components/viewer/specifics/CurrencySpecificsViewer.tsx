@@ -33,7 +33,7 @@ export const CurrencySpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Connections</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-                    <FieldRow label="Description & History" value={entity.description} />
+                    <FieldRow label="Description & History" value={entity.description} fullWidth />
                     <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
                         <LinksDisplay label="Used in Locations" ids={entity.pairedLocations || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Used by Races" ids={entity.usedByRaces || []} all={allEntities} onNav={onNavigate} />

@@ -26,7 +26,7 @@ export const ConditionSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     <FieldRow label="Duration" value={entity.duration} />
                     <FieldRow label="Ways of attaining" value={entity.meansOfAttaining} />
                     <FieldRow label="Ways of removing" value={entity.meansOfRemoving} />
-                    <FieldRow label="Description & History" value={entity.description} />
+                    <FieldRow label="Description & History" value={entity.description} fullWidth />
                     <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
                         <LinksDisplay label="Related Boons" ids={entity.pairedConnectedConditionsPositive || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Related Afflictions" ids={entity.pairedConnectedConditionsNegative || []} all={allEntities} onNav={onNavigate} />

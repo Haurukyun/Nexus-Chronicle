@@ -62,7 +62,7 @@ export const TechSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
                     <FieldRow label="Name for members/followers" value={entity.followerName} />
                     <FieldRow label="Follower/Subject count" value={entity.followers} />
-                    <FieldRow label="Description & History" value={entity.description} />
+                    <FieldRow label="Description & History" value={entity.description} fullWidth />
                     <div className="col-span-full mt-4 space-y-4 border-t border-slate-800/60 pt-4">
                         <LinksDisplay label="Leading Figures" ids={entity.leadingCharacters || []} all={allEntities} onNav={onNavigate} />
                         <LinksDisplay label="Connected to Afflictions/Boons/Conditions" ids={entity.pairedConditions || []} all={allEntities} onNav={onNavigate} />
