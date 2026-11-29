@@ -6,11 +6,17 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (06:51)
+> Last updated: 2026-11-29 (07:22)
 
 ---
 
 ## ✅ Done
+
+- **refactor: merge WikiInfobox into EntityQuickInfobox & remove WikiInfobox.tsx (`EntityQuickInfobox.tsx`, `EntityViewer.tsx`, `src/components/viewer/index.ts`, `WikiInfobox.tsx` deleted) (2026-11-29)**:
+  - Added `wiki` layout styling, `ExpandedImageModal` full-screen portrait preview, and location-only `Atlas` coordinate jump button to `EntityQuickInfobox.tsx`.
+  - Updated `EntityViewer.tsx` to use `EntityQuickInfobox` across all 4 themes (`royal-codex`, `wiki`, `sovereign`, `grand-voyager`) and removed the redundant `Geographic Vitals` block.
+  - Removed obsolete `WikiInfobox.tsx` and updated `src/components/viewer/index.ts` exports.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: non-character Quick Infobox sidebar, viewer deduplication & printable Character Sheet sync (`EntityQuickInfobox.tsx`, `EntityViewer.tsx`, `*SpecificsViewer.tsx`, `characterSheetUtils.ts`) (2026-11-29)**:
   - Created `EntityQuickInfobox.tsx` and wired it into `EntityViewer.tsx` for all non-character entities in Royal Codex and Sovereign/Grand Voyager, displaying portrait, type, hierarchy, tags, and entity-specific quick-glance vitals inside themed inset cards.

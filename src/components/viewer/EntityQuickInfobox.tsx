@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Maximize2, MapPin } from 'lucide-react';
 import { EntityType, WorldEntity } from '../../types';
 import { TYPE_LABELS } from '../../constants';
 import { NexusImage } from '../ui/NexusImage';
+import { ExpandedImageModal } from '../ui/ExpandedImageModal';
+import { useWorldStore } from '../../store/useWorldStore';
 
 interface EntityQuickInfoboxProps {
     entity: WorldEntity;
     parentEntity?: WorldEntity;
     themeId: string;
+    layoutMode?: string;
     onNavigate: (id: string) => void;
+    onFocusMap?: (id?: string) => void;
 }
 
 function getSpecificVitals(entity: WorldEntity): Array<{ label: string; value: string }> {
@@ -163,39 +168,62 @@ function getSpecificVitals(entity: WorldEntity): Array<{ label: string; value: s
     return rows.filter((r): r is { label: string; value: string } => Boolean(r.value && String(r.value).trim()));
 }
 
-export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, parentEntity, themeId, onNavigate }) => {
+export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, parentEntity, themeId, layoutMode, onNavigate, onFocusMap }) => {
     const isRoyal = themeId === 'royal-codex';
+    const isWiki = layoutMode === 'wiki' || themeId === 'wiki';
+    const [expandedImg, setExpandedImg] = useState<string | null>(null);
     const specificRows = getSpecificVitals(entity);
 
     const containerCls = isRoyal
         ? 'bg-gradient-to-b from-[#4a0d1b] via-[#300611] to-[#1b0207] text-[#fff8e7] border-2 border-[#c8a96e] rounded-2xl p-6 shadow-2xl space-y-4'
-        : 'bg-slate-900/50 backdrop-blur-md p-6 rounded-[2rem] border border-slate-800 h-fit sticky top-10 space-y-5 text-slate-200 shadow-2xl';
+        : isWiki
+            ? 'bg-[#fefce8] border-2 border-[#d4c8af] rounded shadow-md p-4 space-y-4 text-[#1a1a1a]'
+            : 'bg-slate-900/50 backdrop-blur-md p-6 rounded-[2rem] border border-slate-800 h-fit sticky top-10 space-y-5 text-slate-200 shadow-2xl';
 
     const insetCls = isRoyal
         ? 'bg-black/25 rounded-xl border border-[#c8a96e]/30 px-3.5 py-2 shadow-inner [&>*:last-child]:border-b-0'
-        : 'bg-slate-950/45 rounded-xl border border-slate-800/70 px-3.5 py-2 [&>*:last-child]:border-b-0';
+        : isWiki
+            ? 'bg-[#fdfcf0] rounded border border-[#d4c8af] px-3 py-1.5 [&>*:last-child]:border-b-0'
+            : 'bg-slate-950/45 rounded-xl border border-slate-800/70 px-3.5 py-2 [&>*:last-child]:border-b-0';
 
-    const rowBorder = isRoyal ? 'border-b border-[#c8a96e]/20' : 'border-b border-slate-800/70';
+    const rowBorder = isRoyal
+        ? 'border-b border-[#c8a96e]/20'
+        : isWiki
+            ? 'border-b border-[#d4c8af]/60'
+            : 'border-b border-slate-800/70';
     const labelCls = isRoyal
         ? 'text-[10px] font-serif font-bold uppercase tracking-wider text-[#c8a96e] shrink-0'
-        : 'text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0';
+        : isWiki
+            ? 'text-[10px] font-bold uppercase tracking-wider text-[#854d0e] shrink-0'
+            : 'text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0';
     const valCls = isRoyal
         ? 'text-xs text-[#fff8e7] font-medium text-right break-words min-w-0'
-        : 'text-xs text-slate-200 font-medium text-right break-words min-w-0';
+        : isWiki
+            ? 'text-xs text-[#1a1a1a] font-medium text-right break-words min-w-0'
+            : 'text-xs text-slate-200 font-medium text-right break-words min-w-0';
 
     return (
+        <>
         <div className={containerCls}>
             {entity.imageUri && (
-                <div className={`w-full aspect-square rounded-xl overflow-hidden shadow-xl border ${isRoyal ? 'border-[#c8a96e]/60' : 'border-slate-700/60'}`}>
+                <div className={`w-full aspect-square rounded-xl overflow-hidden shadow-xl border relative group ${isRoyal ? 'border-[#c8a96e]/60' : isWiki ? 'border-[#d4c8af]' : 'border-slate-700/60'}`}>
                     <NexusImage src={entity.imageUri} className="w-full h-full object-cover" containerClassName="w-full h-full" />
+                    <button
+                        type="button"
+                        onClick={() => setExpandedImg(entity.imageUri!)}
+                        className="absolute bottom-2 right-2 bg-black/50 hover:bg-black/70 text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        title="View full image"
+                    >
+                        <Maximize2 size={13} />
+                    </button>
                 </div>
             )}
 
-            <div className={`text-center border-b pb-3 ${isRoyal ? 'border-[#c8a96e]/30' : 'border-slate-800/70'}`}>
-                <span className={`text-[9px] font-black uppercase tracking-[0.25em] ${isRoyal ? 'text-[#e6c687]' : 'text-[#fef08a]'}`}>
+            <div className={`text-center border-b pb-3 ${isRoyal ? 'border-[#c8a96e]/30' : isWiki ? 'border-[#d4c8af] bg-[#fef9c3] -mx-4 -mt-4 px-4 pt-3 mb-2' : 'border-slate-800/70'}`}>
+                <span className={`text-[9px] font-black uppercase tracking-[0.25em] ${isRoyal ? 'text-[#e6c687]' : isWiki ? 'text-[#854d0e]' : 'text-[#fef08a]'}`}>
                     Record Vitals
                 </span>
-                <h3 className={`font-serif font-black text-base uppercase mt-1 break-words ${isRoyal ? 'text-[#fff8e7]' : 'text-white'}`}>
+                <h3 className={`font-serif font-black text-base uppercase mt-1 break-words ${isRoyal ? 'text-[#fff8e7]' : isWiki ? 'text-[#1a1a1a]' : 'text-white'}`}>
                     {entity.name}
                 </h3>
             </div>
@@ -219,7 +247,7 @@ export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, 
                         <button
                             type="button"
                             onClick={() => onNavigate(parentEntity.id)}
-                            className={`font-bold hover:underline text-right cursor-pointer text-xs ${isRoyal ? 'text-[#fef08a] hover:text-white' : 'text-amber-300 hover:text-amber-200'}`}
+                            className={`font-bold hover:underline text-right cursor-pointer text-xs ${isRoyal ? 'text-[#fef08a] hover:text-white' : isWiki ? 'text-[#7a200d]' : 'text-amber-300 hover:text-amber-200'}`}
                             title={`Navigate to ${parentEntity.name}`}
                         >
                             {parentEntity.name}
@@ -233,7 +261,30 @@ export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, 
                         <span className={`${valCls} opacity-85`}>{entity.tags.slice(0, 5).join(', ')}</span>
                     </div>
                 )}
+
+                {entity.type === 'location' && (
+                    <div className={`flex items-center justify-between gap-3 py-2 ${rowBorder}`}>
+                        <span className={labelCls}>Atlas</span>
+                        <button
+                            type="button"
+                            onClick={() => { useWorldStore.getState().focusMapLocation(entity.id); onFocusMap?.(entity.id); }}
+                            className={`inline-flex items-center gap-1 font-bold hover:underline cursor-pointer text-xs ${isRoyal ? 'text-[#fef08a] hover:text-white' : isWiki ? 'text-[#b91c1c]' : 'text-amber-300 hover:text-amber-200'}`}
+                        >
+                            <MapPin size={11} />
+                            {entity.coordinates ? `${Math.round(entity.coordinates.x)}%, ${Math.round(entity.coordinates.y)}%` : 'Uncharted'}
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
+        {expandedImg && (
+            <ExpandedImageModal
+                imageUri={expandedImg}
+                entityName={entity.name}
+                onClose={() => setExpandedImg(null)}
+                theme={isRoyal ? 'royal-codex' : isWiki ? 'wiki' : 'sovereign'}
+            />
+        )}
+        </>
     );
 };

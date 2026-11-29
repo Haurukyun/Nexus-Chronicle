@@ -9,7 +9,6 @@ import {
 import { CodexHeader, WikiHeader, RoyalHeader } from './ViewerHeaders';
 import { CharacterStatBlock } from './CharacterStatBlock';
 import { EntityQuickInfobox } from './EntityQuickInfobox';
-import { WikiInfobox } from './WikiInfobox';
 import { FieldRow, LinksDisplay, MarkdownRenderer } from '../ui';
 import { NexusImage } from '../ui/NexusImage';
 import { EntityViewerProps, Character, EntityType, Location, Organization } from '../../types';
@@ -533,7 +532,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         {showCharacterStatBlock ? (
                             <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
                         ) : (
-                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} onNavigate={onNavigate} />
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
                         )}
                     </>
                 ) : isWiki ? (
@@ -541,25 +540,14 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         {showCharacterStatBlock ? (
                             <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
                         ) : (
-                            <WikiInfobox entity={entity} allEntities={allEntities} onNavigate={onNavigate} onFocusMap={onFocusMap} />
-                        )}
-                        {isLoc && (
-                            <div className="p-4 bg-[#fcf5e9] border border-[#d4c8af]/60 rounded-sm">
-                                <h4 className="text-[10px] font-black text-[#854d0e] uppercase border-b border-[#d4c8af] pb-1 mb-3">Geographic Vitals</h4>
-                                <div className="space-y-3">
-                                    <FieldRow label="Type" value={loc.locationType} />
-                                    <FieldRow label="Demographics" value={loc.population} />
-                                    <FieldRow label="Manifested" value={loc.creationTime || (loc as any).dateOfCreation} />
-                                    <LinksDisplay label="Local Languages" ids={loc.pairedLanguages || (loc as any).localLanguageIds || []} all={allEntities} onNav={onNavigate} wikiStyle="inline" />
-                                </div>
-                            </div>
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
                         )}
                     </>
                 ) : (
                     <>
                         {showCharacterStatBlock && <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />}
                         {!showCharacterStatBlock && (
-                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} onNavigate={onNavigate} />
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
                         )}
 
                         {/* Custom Attributes */}
