@@ -6,11 +6,15 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (04:45)
+> Last updated: 2026-11-29 (04:56)
 
 ---
 
 ## ✅ Done
+
+- **feat: showcase Phase 2–4 fields in Mairimashita! Iruma-kun realm (`mairimashitaWorld.ts`) (2026-11-29)**:
+  - Populated new Phase 2–4 fields across Characters (`characterStatus`, `alignment`, `combatRole`, `firstAppearance`, `motivations`, `flawsAndFears`, `mannerisms`), Locations (`threatLevel`, `travelAndAccess`, `atmosphereNotes`, `governanceAndLaws`, `economyAndTrade`, `subLocations`), Organizations (`mottoOrCreed`, `uniformAndSymbols`, `fundingAndResources`, `publicVsSecretAgenda`, `entryRequirements`), Tech (`techTier`, `availability`, `powerSource`, `inventorOrOrigin`, `capabilities`, `limitationsAndFlaws`), Magic (`magicSource`, `castingMedium`, `coreLawsAndRules`, `costsAndBacklash`, `signatureTechniques`), Items/Abilities, Chapters/Notes/Myths, Events, Species, Languages, Cultures, Occupations, Conditions, Resources, and Currencies.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: unify EntityViewer Quick-Jump Navigation Rail across all 21 entity types (`EntityViewer.tsx`) (2026-11-29)**:
   - Indexed all new Phase 2/3/4 section IDs (`section-psychology`, `section-atmosphere`, `section-governance`, `section-economy`, `section-sublocations`, `section-identity`, `section-capabilities`, `section-laws`, `section-culture-details`, `section-career`, `section-traditions`) in `EntityViewer.tsx`.
