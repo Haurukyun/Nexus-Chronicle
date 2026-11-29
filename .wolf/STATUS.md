@@ -6,11 +6,15 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (04:37)
+> Last updated: 2026-11-29 (04:45)
 
 ---
 
 ## ✅ Done
+
+- **feat: unify EntityViewer Quick-Jump Navigation Rail across all 21 entity types (`EntityViewer.tsx`) (2026-11-29)**:
+  - Indexed all new Phase 2/3/4 section IDs (`section-psychology`, `section-atmosphere`, `section-governance`, `section-economy`, `section-sublocations`, `section-identity`, `section-capabilities`, `section-laws`, `section-culture-details`, `section-career`, `section-traditions`) in `EntityViewer.tsx`.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: Phase 4 — World Fabric upgrades & empty-card elimination (`CharacterSpecificsViewer.tsx`, `types.ts`, `fieldVisibilityUtils.ts`, remaining 11 `*Specifics*` editors & viewers) (2026-11-29)**:
   - **Empty Viewer Card Fix (`CharacterSpecificsViewer.tsx`)**: Unconditionally suppressed `Inventory & Conditions`, `Interpersonal Web`, and `Affiliations & Connections` when they have no resolved content/links (so blank boxes never render even when `hideEmpty` is false or linked IDs are missing).

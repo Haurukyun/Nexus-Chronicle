@@ -99,6 +99,10 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                 items.push({ id: 'section-features', label: 'Unique Features', icon: Sparkles });
             }
 
+            if (char.motivations?.trim() || char.flawsAndFears?.trim() || char.mannerisms?.trim()) {
+                items.push({ id: 'section-psychology', label: 'Motivations & Flaws', icon: BookOpen });
+            }
+
             items.push(
                 { id: 'section-inventory', label: 'Inventory & Gear', icon: Package },
                 { id: 'section-interpersonal', label: 'Kinship & Ties', icon: Heart },
@@ -106,6 +110,10 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
             );
         } else if (isLoc) {
             items.push({ id: 'section-specifics', label: 'Atlas Anchor & Vitals', icon: Compass });
+            if (loc.atmosphereNotes?.trim()) items.push({ id: 'section-atmosphere', label: 'Atmosphere', icon: Sparkles });
+            if (loc.governanceAndLaws?.trim()) items.push({ id: 'section-governance', label: 'Governance & Laws', icon: Anchor });
+            if (loc.economyAndTrade?.trim()) items.push({ id: 'section-economy', label: 'Economy & Trade', icon: Landmark });
+            if (loc.subLocations?.trim()) items.push({ id: 'section-sublocations', label: 'Sub-Locations', icon: Folder });
             if (loc.defenses?.trim()) items.push({ id: 'section-defenses', label: 'Defenses', icon: Shield });
             if (loc.hazards?.trim()) items.push({ id: 'section-hazards', label: 'Hazards', icon: AlertTriangle });
             if (loc.notableLandmarks?.trim()) items.push({ id: 'section-landmarks', label: 'Landmarks', icon: Landmark });
@@ -114,6 +122,9 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
         } else if (entity.type === 'organization' || entity.type === 'political' || entity.type === 'religious') {
             const org = entity as any;
             items.push({ id: 'section-specifics', label: 'Governance & Vitals', icon: Anchor });
+            if (org.mottoOrCreed?.trim() || org.uniformAndSymbols?.trim() || org.fundingAndResources?.trim() || org.publicVsSecretAgenda?.trim() || org.entryRequirements?.trim()) {
+                items.push({ id: 'section-identity', label: 'Identity & Agenda', icon: Shield });
+            }
             if (org.hierarchyRanks?.trim()) items.push({ id: 'section-hierarchy', label: 'Hierarchy', icon: Crown });
             if (org.coreTenets?.trim()) items.push({ id: 'section-tenets', label: 'Tenets & Creed', icon: Scroll });
             if (org.factionAssets?.trim()) items.push({ id: 'section-assets', label: 'Assets & Strongholds', icon: Castle });
@@ -135,11 +146,27 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
             });
             if (abl.traits?.trim()) items.push({ id: 'section-traits', label: 'Traits & Effects', icon: Sparkles });
         } else {
+            const ent = entity as any;
             items.push({
                 id: 'section-specifics',
                 label: `${TYPE_LABELS[entity.type as EntityType] || entity.type} Vitals`,
                 icon: Compass
             });
+            if (ent.capabilities?.trim() || ent.limitationsAndFlaws?.trim()) {
+                items.push({ id: 'section-capabilities', label: 'Capabilities & Limits', icon: Sparkles });
+            }
+            if (ent.coreLawsAndRules?.trim() || ent.costsAndBacklash?.trim() || ent.signatureTechniques?.trim()) {
+                items.push({ id: 'section-laws', label: 'Laws, Costs & Arts', icon: Sparkles });
+            }
+            if (ent.valuesAndTaboos?.trim() || ent.cuisineAndFestivals?.trim() || ent.fashionAndAttire?.trim() || ent.architectureStyle?.trim()) {
+                items.push({ id: 'section-culture-details', label: 'Values & Customs', icon: Sparkles });
+            }
+            if (ent.rankTiers?.trim() || ent.dailyDuties?.trim()) {
+                items.push({ id: 'section-career', label: 'Career & Duties', icon: Crown });
+            }
+            if (ent.traditions?.trim()) {
+                items.push({ id: 'section-traditions', label: 'Traditions', icon: BookOpen });
+            }
         }
 
         if (entity.spoilerNotes?.trim()) {
