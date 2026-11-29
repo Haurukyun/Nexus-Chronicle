@@ -6,11 +6,16 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (06:02)
+> Last updated: 2026-11-29 (06:36)
 
 ---
 
 ## ✅ Done
+
+- **fix: Royal Codex pennant border inset & Quick Intel card polish (`CharacterStatBlock.tsx`) (2026-11-29)**:
+  - Adjusted the dual gold SVG contour coordinates (`1.5,1` outer / `3.2,2.2` inner) and increased container padding (`px-7 pt-8 pb-14`) so the portrait frame and text sit cleanly inside the inner gold border with zero overlap or edge crowding.
+  - Wrapped `QuickIntelSection` in a themed inset container (`bg-black/25 rounded-xl border border-[#c8a96e]/30 px-4 py-2` in Royal Codex, matching inset cards in Sovereign/Voyager/Wiki) and suppressed the trailing row divider.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: unified Fandom-style Quick Intel sidebar & tightened Vital Records (`CharacterStatBlock.tsx`, `CharacterSpecificsViewer.tsx`, `EntityViewer.tsx`, `FieldRow.tsx`, `statBlockEngine.test.tsx`) (2026-11-29)**:
   - Added `QuickIntelSection` directly under the character portrait in `CharacterStatBlock.tsx` across all 4 themes (`Royal Codex`, `Wiki`, `Sovereign`, `Grand Voyager`), displaying `Status`, `Species`, `Occupation`, `Gender`, `Age`, `Height / Weight`, `Combat Rating`, `Combat Role`, `Alignment`, and `Debut` (automatically hiding blank fields).

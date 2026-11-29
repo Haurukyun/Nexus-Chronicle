@@ -86,8 +86,14 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
         const occupationLinks = renderQuickLinks(occupationIds, linkCls);
 
         return (
-            <div className={`${isWikiMode ? 'px-3 py-2 bg-[#fdfcf0] border-b border-[#d4c8af]' : 'mb-4 space-y-0.5'} text-xs`}>
-                <div className={`flex items-center justify-between gap-2 py-1.5 ${rowBorder}`}>
+            <div className={`${
+                isRoyal
+                    ? 'bg-black/25 rounded-xl border border-[#c8a96e]/30 px-4 py-2 mb-5 shadow-inner [&>*:last-child]:border-b-0'
+                    : isWikiMode
+                        ? 'px-3.5 py-2 bg-[#fdfcf0] border-b border-[#d4c8af] [&>*:last-child]:border-b-0'
+                        : 'bg-slate-950/45 rounded-xl border border-slate-800/70 px-3.5 py-2 [&>*:last-child]:border-b-0'
+            } text-xs`}>
+                <div className={`flex items-center justify-between gap-3 py-2 ${rowBorder}`}>
                     <span className={labelCls}>Status</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeCls}`}>
                         {statusText}
@@ -175,30 +181,30 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
         return (
             <>
                 <div 
-                    className="bg-gradient-to-b from-[#4a0d1b] via-[#300611] to-[#1b0207] rounded-t-2xl shadow-2xl p-5 pb-10 text-[#fff8e7] font-sans relative overflow-hidden"
+                    className="bg-gradient-to-b from-[#4a0d1b] via-[#300611] to-[#1b0207] rounded-t-2xl shadow-2xl px-7 pt-8 pb-14 text-[#fff8e7] font-sans relative overflow-hidden"
                     style={{ clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 24px), 50% 100%, 0 calc(100% - 24px))' }}
                 >
                     {/* Full 5-sided Pennant Vector Contour (Dual Gold Filigree Borders) */}
                     <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
                         <polygon
-                            points="2,2 98,2 98,96.5 50,99.2 2,96.5"
+                            points="1.5,1 98.5,1 98.5,97.2 50,99.4 1.5,97.2"
                             fill="none"
                             stroke="#c8a96e"
-                            strokeWidth="4"
+                            strokeWidth="3.5"
                             vectorEffect="non-scaling-stroke"
                         />
                         <polygon
-                            points="5,5 95,5 95,95 50,97.5 5,95"
+                            points="3.2,2.2 96.8,2.2 96.8,96 50,98.2 3.2,96"
                             fill="none"
                             stroke="#c8a96e"
-                            strokeOpacity="0.3"
+                            strokeOpacity="0.35"
                             strokeWidth="1"
                             vectorEffect="non-scaling-stroke"
                         />
                     </svg>
 
                     {/* Royal Portrait Frame */}
-                    <div className="relative w-full aspect-square rounded-2xl overflow-hidden border-2 border-[#c8a96e] bg-[#24050b] shadow-2xl mb-4 group">
+                    <div className="relative w-full aspect-square rounded-xl overflow-hidden border-2 border-[#c8a96e]/90 bg-[#24050b] shadow-2xl mb-5 group">
                         {char.imageUri ? (
                             <NexusImage
                                 src={char.imageUri}
