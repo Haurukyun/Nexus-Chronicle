@@ -49,7 +49,7 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
     const { layoutMode, themeId } = useTheme();
     const isWiki = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
-    const customSuggestions = useWorldStore(state => state.world.customSuggestions || {});
+    const customSuggestions = useWorldStore(state => state.world.customSuggestions) || {};
 
     const textareaClass = isRoyal
         ? 'w-full bg-[#fbf8ef] border border-[#c8a96e]/60 rounded-xl px-4 py-3 outline-none resize-none text-sm shadow-inner text-[#2b1810] font-serif focus:ring-1 focus:ring-[#70121e]'

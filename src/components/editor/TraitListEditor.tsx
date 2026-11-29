@@ -55,10 +55,12 @@ export const TraitListEditor: React.FC<TraitListEditorProps> = ({
                 }).filter(i => i.name.trim());
             }
         } catch {
-            // Legacy plain text parser (supports bullet lines or comma-separated lists)
+            // Legacy plain text parser (supports bullet lines, semicolon, or comma-separated lists)
             const rawLines = value.includes('\n')
                 ? value.split('\n')
-                : value.split(',');
+                : value.includes(';')
+                    ? value.split(';')
+                    : value.split(',');
             return rawLines
                 .map(line => line.trim())
                 .filter(Boolean)

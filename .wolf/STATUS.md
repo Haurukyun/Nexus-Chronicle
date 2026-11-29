@@ -6,11 +6,16 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (02:27)
+> Last updated: 2026-11-29 (02:35)
 
 ---
 
 ## ✅ Done
+
+- **fix: resolve Zustand selector infinite loop & plain-text trait list rendering (`LocationSpecifics.tsx`, `ItemSpecifics.tsx`, `AbilitySpecifics.tsx`, `OrganizationSpecifics.tsx`, `PoliticalGroupSpecifics.tsx`, `ReligionSpecifics.tsx`, `CharacterSpecificsViewer.tsx`, `TraitListEditor.tsx`) (2026-11-29)**:
+  - Fixed `Maximum update depth exceeded` crash in Edit mode (observed on `Babyls Demon School`) caused by `useWorldStore(state => state.world.customSuggestions || {})` returning a fresh `{}` reference on every render when `customSuggestions` is undefined. Moved fallback outside selector across all 6 `*Specifics.tsx` editors.
+  - Updated `CharacterSpecificsViewer.tsx` and `TraitListEditor.tsx` so plain-text `personalityTraits` / `traits` separated by newlines, semicolons, or commas render as structured bullet lists rather than a single paragraph.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **fix: @deprecated legacy aliases, TraitListEditor comma-splitting, FieldRow fullWidth & character enrichments (`types.ts`, `FieldRow.tsx`, `TraitListEditor.tsx`, `CharacterSpecifics.tsx`, `*SpecificsViewer.tsx`, `mairimashitaWorld.ts`) (2026-11-29)**:
   - Marked legacy compatibility alias fields on `Character` and `Location` in `types.ts` with `@deprecated` JSDoc tags (preserving runtime compatibility).

@@ -18,7 +18,7 @@ interface Props {
 
 export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, onUpdate, onCreateNew }) => {
     const mapImage = useWorldStore(state => state.world.mapImage);
-    const customSuggestions = useWorldStore(state => state.world.customSuggestions || {});
+    const customSuggestions = useWorldStore(state => state.world.customSuggestions) || {};
     const { layoutMode, themeId } = useTheme();
     const isWikiMode = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';

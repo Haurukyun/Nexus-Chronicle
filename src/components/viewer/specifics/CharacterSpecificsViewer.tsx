@@ -210,73 +210,71 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
             </ViewerSectionCard>
 
 
-            {show('personalityTraits') && entity.personalityTraits && (!hideEmpty || !isFieldValueEmpty(entity.personalityTraits)) && (
-                <ViewerSectionCard id="section-traits" title="Traits & Characteristics">
-                    {(() => {
-                        try {
-                            const parsed = JSON.parse(entity.personalityTraits);
-                            if (Array.isArray(parsed) && parsed.length > 0) {
-                                return (
-                                    <ul className="space-y-2">
-                                        {parsed.map((item: any, idx: number) => {
-                                            const name = typeof item === 'string' ? item : item.name || item.title;
-                                            const note = typeof item === 'object' ? item.note : null;
-                                            return (
-                                                <li key={idx} className="flex items-start gap-2 text-base font-serif leading-relaxed">
-                                                    <span className={`${isRoyal ? 'text-[#70121e]' : 'text-amber-500'} select-none shrink-0 font-bold`}>•</span>
-                                                    <div className="flex-1">
-                                                        <strong className="font-bold">{name}</strong>
-                                                        {note && (
-                                                            <span className={`italic text-sm ml-2 ${isRoyal ? 'text-[#5c2a12]/85' : 'opacity-75'}`}>
-                                                                — {note}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                );
-                            }
-                        } catch {}
-                        return <p className="whitespace-pre-wrap leading-relaxed font-serif text-base">{entity.personalityTraits}</p>;
-                    })()}
-                </ViewerSectionCard>
-            )}
+            {(() => {
+                const parseItems = (raw: string) => {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            return parsed.map((item: any) => ({
+                                name: typeof item === 'string' ? item : (item.name || item.title || ''),
+                                note: typeof item === 'object' ? (item.note || null) : null,
+                            })).filter(i => i.name.trim());
+                        }
+                    } catch {
+                        // Fall back to plain-text splitting on newlines, semicolons, or commas
+                    }
+                    const parts = raw.includes('\n')
+                        ? raw.split('\n')
+                        : raw.includes(';')
+                            ? raw.split(';')
+                            : raw.split(',');
+                    return parts
+                        .map(s => s.trim().replace(/^[•\-\*]\s*/, '').replace(/\.$/, ''))
+                        .filter(Boolean)
+                        .map(line => {
+                            const split = line.split(/:\s*(.+)/);
+                            return { name: split[0]?.trim() || line, note: split[1]?.trim() || null };
+                        });
+                };
 
-            {show('traits') && entity.traits && (!hideEmpty || !isFieldValueEmpty(entity.traits)) && (
-                <ViewerSectionCard id="section-features" title="Unique / Unusual Features">
-                    {(() => {
-                        try {
-                            const parsed = JSON.parse(entity.traits);
-                            if (Array.isArray(parsed) && parsed.length > 0) {
-                                return (
-                                    <ul className="space-y-2">
-                                        {parsed.map((item: any, idx: number) => {
-                                            const name = typeof item === 'string' ? item : item.name || item.title;
-                                            const note = typeof item === 'object' ? item.note : null;
-                                            return (
-                                                <li key={idx} className="flex items-start gap-2 text-base font-serif leading-relaxed">
-                                                    <span className={`${isRoyal ? 'text-[#70121e]' : 'text-amber-500'} select-none shrink-0 font-bold`}>•</span>
-                                                    <div className="flex-1">
-                                                        <strong className="font-bold">{name}</strong>
-                                                        {note && (
-                                                            <span className={`italic text-sm ml-2 ${isRoyal ? 'text-[#5c2a12]/85' : 'opacity-75'}`}>
-                                                                — {note}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                );
-                            }
-                        } catch {}
-                        return <p className="whitespace-pre-wrap leading-relaxed font-serif text-base">{entity.traits}</p>;
-                    })()}
-                </ViewerSectionCard>
-            )}
+                const renderBullets = (raw: string) => {
+                    const list = parseItems(raw);
+                    if (list.length === 0) return null;
+                    return (
+                        <ul className="space-y-2">
+                            {list.map((item, idx) => (
+                                <li key={idx} className="flex items-start gap-2 text-base font-serif leading-relaxed">
+                                    <span className={`${isRoyal ? 'text-[#70121e]' : 'text-amber-500'} select-none shrink-0 font-bold`}>•</span>
+                                    <div className="flex-1 min-w-0 break-words">
+                                        <strong className="font-bold">{item.name}</strong>
+                                        {item.note && (
+                                            <span className={`italic text-sm ml-2 ${isRoyal ? 'text-[#5c2a12]/85' : 'opacity-75'}`}>
+                                                — {item.note}
+                                            </span>
+                                        )}
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    );
+                };
+
+                return (
+                    <>
+                        {show('personalityTraits') && entity.personalityTraits && (!hideEmpty || !isFieldValueEmpty(entity.personalityTraits)) && (
+                            <ViewerSectionCard id="section-traits" title="Traits & Characteristics">
+                                {renderBullets(entity.personalityTraits)}
+                            </ViewerSectionCard>
+                        )}
+
+                        {show('traits') && entity.traits && (!hideEmpty || !isFieldValueEmpty(entity.traits)) && (
+                            <ViewerSectionCard id="section-features" title="Unique / Unusual Features">
+                                {renderBullets(entity.traits)}
+                            </ViewerSectionCard>
+                        )}
+                    </>
+                );
+            })()}
             
             <ViewerSectionCard id="section-inventory" title="Inventory & Conditions">
                 {isRoyal ? (
