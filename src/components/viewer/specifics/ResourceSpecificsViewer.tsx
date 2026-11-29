@@ -18,7 +18,7 @@ export const ResourceSpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
     const hideEmpty = shouldHideEmptyFields(world, entity);
     const show = (key: string) => isFieldVisible(world, 'resource', key);
 
-    const hasProfile = hasAnyContent(entity.resourceType, entity.biomeType, entity.density, entity.hardness, entity.rarity, entity.pairedMyths);
+    const hasProfile = hasAnyContent(entity.resourceType, entity.biomeType, entity.density, entity.hardness, entity.rarity, entity.harvestMethod, entity.refinementProcess, entity.volatilityOrShelfLife, entity.substitutes, entity.pairedMyths);
     const hasFeatures = show('features') && hasAnyContent(entity.features);
     const hasTraditions = (show('traditions') && hasAnyContent(entity.traditions)) || hasAnyContent(entity.relatedCultures);
     const hasMechanics = (show('statsList') && hasAnyContent(entity.otherStats)) || hasAnyContent(entity.pairedResourcesRequire, entity.pairedResourcesCreate);
@@ -47,6 +47,14 @@ export const ResourceSpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
                         <FieldRow label="Rarity" value={entity.rarity} />
                         <FieldRow label="Density" value={entity.density} />
                         <FieldRow label="Hardness" value={entity.hardness} />
+                        {show('harvestMethod') && (
+                            <>
+                                <FieldRow label="Harvest / Extraction Method" value={entity.harvestMethod} />
+                                <FieldRow label="Refinement Process" value={entity.refinementProcess} />
+                                <FieldRow label="Volatility / Shelf Life" value={entity.volatilityOrShelfLife} />
+                                <FieldRow label="Substitutes / Equivalents" value={entity.substitutes} />
+                            </>
+                        )}
                     </div>
                     {hasAnyContent(entity.pairedMyths) && (
                         <div className="mt-4 border-t border-current/10 pt-4">

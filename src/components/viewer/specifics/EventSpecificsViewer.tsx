@@ -3,10 +3,11 @@ import { History, CalendarDays } from 'lucide-react';
 import { Event, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
 import { useTheme } from '../../../theme';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { extractYear, findEraForYear } from '../../../utils/timelineUtils';
-import { hasAnyContent, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
+import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Event;
@@ -22,6 +23,7 @@ export const EventSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
     const calendar = world.timelineCalendar;
     const eras = world.timelineEras;
     const hideEmpty = shouldHideEmptyFields(world, entity);
+    const show = (key: string) => isFieldVisible(world, 'event', key);
 
     const isWiki = themeId === 'wiki';
     const isRoyal = themeId === 'royal-codex';
@@ -49,7 +51,7 @@ export const EventSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
         ? 'bg-red-700 border-red-700 text-white hover:bg-red-800 hover:scale-105 active:scale-95 shadow-sm'
         : 'bg-[#fef08a]/20 border-[#fef08a]/50 text-[#fef08a] hover:bg-[#fef08a]/35 hover:scale-105 active:scale-95 shadow-[0_0_14px_rgba(254,240,138,0.25)]';
 
-    const hasProfile = hasAnyContent(entity.eventType, entity.startDate, entity.endDate, entity.participants, entity.pairedMyths);
+    const hasProfile = hasAnyContent(entity.eventType, entity.startDate, entity.endDate, entity.participants, entity.pairedMyths, entity.catalyst, entity.outcome, entity.casualtiesAndImpact, entity.keyBeats);
     const hasLinks = hasAnyContent(
         entity.pairedCharacter, entity.pairedLocations, entity.pairedEvents,
         entity.pairedConnectedNotes, entity.pairedConditionsPositive,
@@ -126,7 +128,20 @@ export const EventSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
                         <FieldRow label="Participants" value={entity.participants} />
                         <FieldRow label="Start Date" value={entity.startDate} />
                         <FieldRow label="End Date" value={entity.endDate} />
+                        {show('catalyst') && (
+                            <>
+                                <FieldRow label="Inciting Catalyst" value={entity.catalyst} />
+                                <FieldRow label="Outcome / Resolution" value={entity.outcome} />
+                                <FieldRow label="Casualties & Aftermath" value={entity.casualtiesAndImpact} fullWidth />
+                            </>
+                        )}
                     </div>
+                    {show('catalyst') && hasAnyContent(entity.keyBeats) && (
+                        <div className="mt-4 border-t border-current/10 pt-4">
+                            <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Key Turning Points / Scene Beats</h4>
+                            <BulletListDisplay raw={entity.keyBeats} />
+                        </div>
+                    )}
                     {hasAnyContent(entity.pairedMyths) && (
                         <div className="mt-4 border-t border-current/10 pt-4">
                             <LinksDisplay label="Connected Myths & Legends" ids={entity.pairedMyths || []} all={allEntities} onNav={onNavigate} />

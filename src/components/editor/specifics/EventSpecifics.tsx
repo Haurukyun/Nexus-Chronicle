@@ -2,10 +2,13 @@ import React from 'react';
 import { Event, WorldEntity, EntityType } from '../../../types';
 import { FormInput, SmartSelect, FormToggle, FantasyDatePicker, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
 import { GroupRoleGroup } from '../GroupRoleGroup';
 import { Anchor, Gem, Globe, Info, Scroll, Tent, Zap, Calendar, Sparkles } from 'lucide-react';
 import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
+import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Event;
@@ -26,8 +29,11 @@ const EVENT_PALETTE = [
 
 export const EventSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
     const { layoutMode, themeId } = useTheme();
-    const calendar = useWorldStore(state => state.world.timelineCalendar);
-    const customPresets = useWorldStore(state => state.world.customCalendarPresets);
+    const world = useWorldStore(state => state.world);
+    const calendar = world.timelineCalendar;
+    const customPresets = world.customCalendarPresets;
+    const customSuggestions = world.customSuggestions || {};
+    const show = (key: string) => isFieldVisible(world, 'event', key);
     const isWiki = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
 
@@ -42,8 +48,25 @@ export const EventSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate,
     }`;
     return (
         <>
+            {show('catalyst') && (
+                <EditorGroup title="Catalyst, Key Beats & Outcome" icon={Sparkles}>
+                    <FormInput label="Inciting Catalyst" value={entity.catalyst || ''} placeholder="What sparked this event..." onChange={(v: string) => onUpdate({ ...entity, catalyst: v })} gridSpan={6} />
+                    <FormInput label="Outcome / Resolution" value={entity.outcome || ''} placeholder="Who prevailed or what changed..." onChange={(v: string) => onUpdate({ ...entity, outcome: v })} gridSpan={6} />
+                    <FormInput label="Casualties & Aftermath" value={entity.casualtiesAndImpact || ''} placeholder="Losses, territorial shifts, long-term fallout..." onChange={(v: string) => onUpdate({ ...entity, casualtiesAndImpact: v })} gridSpan={12} />
+                    <TraitListEditor
+                        label="Key Turning Points / Scene Beats"
+                        value={entity.keyBeats || ''}
+                        onChange={val => onUpdate({ ...entity, keyBeats: val })}
+                        placeholder="Add major beat or turning point..."
+                        gridSpan={12}
+                        suggestionCategory="event"
+                        suggestions={mergeSuggestions(['Ambush at Dawn', 'Betrayal', 'Reinforcements Arrive', 'Treaty Signed', 'Artifact Activated'], customSuggestions['event'])}
+                    />
+                </EditorGroup>
+            )}
+
             <EditorGroup title="Basic" icon={Info}>
-                <FormInput label="Event type" value={entity.eventType || ""} onChange={(v: string) => onUpdate({ ...entity, eventType: v })} gridSpan={6} />
+                <FormInput label="Event type" value={entity.eventType || ""} options={['Battle', 'Ceremony', 'Festival', 'Disaster', 'Treaty', 'Infiltration', 'Discovery', 'Assassination', 'Coronation']} onChange={(v: string) => onUpdate({ ...entity, eventType: v })} gridSpan={6} />
 
                 <div className="col-span-12 lg:col-span-6 space-y-1.5 flex flex-col justify-center">
                     <label className={labelClass}>Timeline Color</label>

@@ -54,6 +54,33 @@ export const CultureSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
                 <SmartSelect label="Connected to Myths, legends and stories" ids={entity.pairedOtherMyths || []} type="myth" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedOtherMyths: ids })} onCreate={onCreateNew} />
             </EditorGroup>
 
+            {show('valuesAndTaboos') && (
+                <EditorGroup title="Values, Fashion, Cuisine & Architecture" icon={Sparkles}>
+                    <TraitListEditor
+                        label="Core Values & Taboos"
+                        value={entity.valuesAndTaboos || ''}
+                        onChange={val => onUpdate({ ...entity, valuesAndTaboos: val })}
+                        placeholder="Add value, honor code, or strict taboo..."
+                        gridSpan={6}
+                        suggestionCategory="culture"
+                        suggestions={mergeSuggestions(['Hospitality Sacred', 'Oathbound Honor', 'Ancestor Reverence', 'Taboo Against Necromancy', 'Meritocratic Ambition'], customSuggestions['culture'])}
+                    />
+                    <TraitListEditor
+                        label="Cuisine & Festivals"
+                        value={entity.cuisineAndFestivals || ''}
+                        onChange={val => onUpdate({ ...entity, cuisineAndFestivals: val })}
+                        placeholder="Add signature dish, drink, or holiday..."
+                        gridSpan={6}
+                        suggestionCategory="culture"
+                        suggestions={mergeSuggestions(['Spiced Wyvern Roast', 'Solstice Lantern Festival', 'Harvest Feast', 'Moonwine', 'Founding Day'], customSuggestions['culture'])}
+                    />
+                    <FormInput label="Fashion & Attire" value={entity.fashionAndAttire || ''} placeholder="Silk robes, clan tartans, brass goggles, rank badges..." onChange={(v: string) => onUpdate({ ...entity, fashionAndAttire: v })} gridSpan={6} />
+                    <FormInput label="Architecture Style" value={entity.architectureStyle || ''} placeholder="Gothic spires, timber longhouses, basalt domes..." onChange={(v: string) => onUpdate({ ...entity, architectureStyle: v })} gridSpan={6} />
+                    <FormInput label="Naming Conventions" value={entity.namingConventions || ''} placeholder="Patronymics, clan-first, earned epithets..." onChange={(v: string) => onUpdate({ ...entity, namingConventions: v })} gridSpan={6} />
+                    <FormInput label="Rites of Passage" value={entity.ritesOfPassage || ''} placeholder="Coming-of-age trial, marriage vows, funerary pyre..." onChange={(v: string) => onUpdate({ ...entity, ritesOfPassage: v })} gridSpan={6} />
+                </EditorGroup>
+            )}
+
             {show('traits') && (
                 <EditorGroup title="Traits" icon={Sparkles}>
                     <div className="col-span-12">

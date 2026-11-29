@@ -19,6 +19,10 @@ export const CultureSpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
     const show = (key: string) => isFieldVisible(world, 'culture', key);
 
     const hasProfile = hasAnyContent(entity.typeCulture, entity.population, entity.creationTime, entity.endTIme, entity.pairedOtherMyths);
+    const hasCultureDetails = show('valuesAndTaboos') && hasAnyContent(
+        entity.valuesAndTaboos, entity.cuisineAndFestivals, entity.fashionAndAttire,
+        entity.architectureStyle, entity.namingConventions, entity.ritesOfPassage
+    );
     const hasTraits = show('traits') && hasAnyContent(entity.traits);
     const hasTraditions = (show('traditions') && hasAnyContent(entity.traditions)) || hasAnyContent(entity.succedingCultures, entity.preceedingCultures);
     const hasLinks = hasAnyContent(
@@ -53,6 +57,33 @@ export const CultureSpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
             {hasTraits && (
                 <ViewerSectionCard id="section-traits" title="Unique & Defining Features">
                     <BulletListDisplay raw={entity.traits} />
+                </ViewerSectionCard>
+            )}
+
+            {hasCultureDetails && (
+                <ViewerSectionCard id="section-culture-details" title="Values, Fashion, Cuisine & Architecture">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+                        <FieldRow label="Fashion & Attire" value={entity.fashionAndAttire} />
+                        <FieldRow label="Architecture Style" value={entity.architectureStyle} />
+                        <FieldRow label="Naming Conventions" value={entity.namingConventions} />
+                        <FieldRow label="Rites of Passage" value={entity.ritesOfPassage} />
+                    </div>
+                    {hasAnyContent(entity.valuesAndTaboos, entity.cuisineAndFestivals) && (
+                        <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${hasAnyContent(entity.fashionAndAttire, entity.architectureStyle, entity.namingConventions, entity.ritesOfPassage) ? 'mt-4 pt-4 border-t border-current/10' : ''}`}>
+                            {hasAnyContent(entity.valuesAndTaboos) && (
+                                <div>
+                                    <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Core Values &amp; Taboos</h4>
+                                    <BulletListDisplay raw={entity.valuesAndTaboos} />
+                                </div>
+                            )}
+                            {hasAnyContent(entity.cuisineAndFestivals) && (
+                                <div>
+                                    <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Cuisine &amp; Festivals</h4>
+                                    <BulletListDisplay raw={entity.cuisineAndFestivals} />
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </ViewerSectionCard>
             )}
 

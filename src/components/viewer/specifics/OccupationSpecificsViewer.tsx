@@ -1,9 +1,11 @@
 import React from 'react';
 import { Occupation, WorldEntity } from '../../../types';
-import { FieldRow, LinksDisplay } from '../../ui';
+import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { useTheme } from '../../../theme';
 import { ViewerSectionCard } from '../ViewerSectionCard';
-import { hasAnyContent } from '../../../utils/fieldVisibilityUtils';
+import { BulletListDisplay } from '../BulletListDisplay';
+import { useWorldStore } from '../../../store/useWorldStore';
+import { hasAnyContent, isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Occupation;
@@ -15,6 +17,8 @@ interface Props {
 export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNavigate, backlinks }) => {
     const { t, themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
+    const world = useWorldStore(state => state.world);
+    const show = (key: string) => isFieldVisible(world, 'occupation', key);
 
     return (
         <div className="space-y-6">
@@ -28,6 +32,13 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                 <div className={`grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1 ${entity.description ? 'border-t border-current/10 pt-4 mt-2' : ''}`}>
                     <FieldRow label="Titles & Ranks" value={entity.titles} />
                     <FieldRow label="Occupation Type" value={entity.professionType} />
+                    {show('rankTiers') && (
+                        <>
+                            <FieldRow label="Entry Requirements" value={entity.entryRequirements} />
+                            <FieldRow label="Compensation & Perks" value={entity.compensationAndPerks} />
+                            <FieldRow label="Authority & Jurisdiction" value={entity.authorityAndJurisdiction} fullWidth />
+                        </>
+                    )}
                 </div>
                 <div className="mt-4 space-y-3 border-t border-current/10 pt-4">
                     <LinksDisplay label="Related Occupations / Classes" ids={entity.relatedProfessions || []} all={allEntities} onNav={onNavigate} />
@@ -38,15 +49,34 @@ export const OccupationSpecificsViewer: React.FC<Props> = ({ entity, allEntities
                 </div>
             </ViewerSectionCard>
 
+            {show('rankTiers') && hasAnyContent(entity.rankTiers, entity.dailyDuties) && (
+                <ViewerSectionCard id="section-career" title="Career Progression & Daily Duties">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {hasAnyContent(entity.rankTiers) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Career Rank Tiers</h4>
+                                <BulletListDisplay raw={entity.rankTiers} />
+                            </div>
+                        )}
+                        {hasAnyContent(entity.dailyDuties) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Daily Duties &amp; Responsibilities</h4>
+                                <BulletListDisplay raw={entity.dailyDuties} />
+                            </div>
+                        )}
+                    </div>
+                </ViewerSectionCard>
+            )}
+
             {entity.features && (
                 <ViewerSectionCard title="Prominent Features">
-                    <p className={`${t.typography.body} whitespace-pre-wrap leading-relaxed`}>{entity.features}</p>
+                    <BulletListDisplay raw={entity.features} />
                 </ViewerSectionCard>
             )}
 
             {entity.traditions && (
                 <ViewerSectionCard title="Traditions & Customs">
-                    <p className={`${t.typography.body} whitespace-pre-wrap leading-relaxed`}>{entity.traditions}</p>
+                    <MarkdownRenderer content={entity.traditions} allEntities={allEntities} onNavigate={onNavigate} />
                 </ViewerSectionCard>
             )}
 

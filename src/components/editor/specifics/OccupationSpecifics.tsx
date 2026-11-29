@@ -31,6 +31,31 @@ export const OccupationSpecifics: React.FC<Props> = ({ entity, allEntities, onUp
         <>
             <EditorGroup title="Details" icon={Scroll}>
                 <FormInput label="Titles & Ranks" value={entity.titles || ''} onChange={(v: string) => onUpdate({ ...entity, titles: v })} />
+                {show('rankTiers') && (
+                    <>
+                        <FormInput label="Entry Requirements" value={entity.entryRequirements || ''} placeholder="Apprenticeship, guild exam, noble birth..." onChange={(v: string) => onUpdate({ ...entity, entryRequirements: v })} gridSpan={4} />
+                        <FormInput label="Compensation & Perks" value={entity.compensationAndPerks || ''} placeholder="Stipend, tax exemption, lodging, bounties..." onChange={(v: string) => onUpdate({ ...entity, compensationAndPerks: v })} gridSpan={4} />
+                        <FormInput label="Authority & Jurisdiction" value={entity.authorityAndJurisdiction || ''} placeholder="Scope of command, arrest powers, diplomatic immunity..." onChange={(v: string) => onUpdate({ ...entity, authorityAndJurisdiction: v })} gridSpan={4} />
+                        <TraitListEditor
+                            label="Career Rank Tiers"
+                            value={entity.rankTiers || ''}
+                            onChange={val => onUpdate({ ...entity, rankTiers: val })}
+                            placeholder="Add rank tier (e.g. Apprentice, Journeyman, Master)..."
+                            gridSpan={6}
+                            suggestionCategory="occupation"
+                            suggestions={mergeSuggestions(['Initiate', 'Apprentice', 'Journeyman', 'Master', 'Grandmaster'], customSuggestions['occupation'])}
+                        />
+                        <TraitListEditor
+                            label="Daily Duties & Responsibilities"
+                            value={entity.dailyDuties || ''}
+                            onChange={val => onUpdate({ ...entity, dailyDuties: val })}
+                            placeholder="Add typical duty or responsibility..."
+                            gridSpan={6}
+                            suggestionCategory="occupation"
+                            suggestions={mergeSuggestions(['Patrol Borders', 'Brew Potions', 'Audit Ledgers', 'Train Recruits', 'Maintain Wards'], customSuggestions['occupation'])}
+                        />
+                    </>
+                )}
                 <SmartSelect label="Common Species/Races/Flora/Fauna" ids={entity.commonRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...entity, commonRaces: ids })} onCreate={onCreateNew} />
                 <div className="col-span-12 space-y-1.5">
                     <label className={labelClass}>Secrets / Spoilers / DM Notes</label>

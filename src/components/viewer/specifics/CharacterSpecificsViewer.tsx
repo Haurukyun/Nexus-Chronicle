@@ -339,16 +339,20 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     (show('knownMagic') && hasAnyContent(entity.knownSpells, entity.knownMagic)) ||
                     (show('knownTech') && hasAnyContent(entity.knownTech)) ||
                     (show('knownLanguage') && hasAnyContent(entity.knownLanguage));
-                const hasLinks = (entity.pairedConnectedItems || []).length > 0 ||
-                    (entity.pairedResources || []).length > 0 ||
-                    (entity.pairedSkills || []).length > 0 ||
-                    (entity.pairedLanguage || []).length > 0 ||
-                    (entity.pairedMagic || []).length > 0 ||
-                    (entity.pairedTech || []).length > 0 ||
-                    (entity.pairedConditionsPositive || []).length > 0 ||
-                    (entity.pairedConditionsNegative || []).length > 0 ||
-                    (entity.pairedConditionsOther || []).length > 0;
-                if (hideEmpty && !hasTextItems && !hasLinks) return null;
+                const hasAnyResolved = (ids: string[] | undefined) =>
+                    Boolean(ids && ids.some(id => allEntities.some(e => e.id === id)));
+                const hasLinks = hasAnyResolved(entity.pairedConnectedItems) ||
+                    hasAnyResolved(entity.pairedResources) ||
+                    hasAnyResolved(entity.pairedSkills) ||
+                    (show('knownLanguage') && hasAnyResolved(entity.pairedLanguage)) ||
+                    (show('knownMagic') && hasAnyResolved(entity.pairedMagic)) ||
+                    (show('knownTech') && hasAnyResolved(entity.pairedTech)) ||
+                    (show('conditions') && (
+                        hasAnyResolved(entity.pairedConditionsPositive) ||
+                        hasAnyResolved(entity.pairedConditionsNegative) ||
+                        hasAnyResolved(entity.pairedConditionsOther)
+                    ));
+                if (!hasTextItems && !hasLinks) return null;
                 return (
             <ViewerSectionCard id="section-inventory" title="Inventory & Conditions">
                 {isRoyal ? (
@@ -489,28 +493,53 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                 );
             })()}
 
+            {(() => {
+                const relatives = [...new Set([...(entity.relativesOfCharacter || []), ...(backlinks?.relatives || [])])];
+                const friends = [...new Set([...(entity.allyResCharacter || []), ...(backlinks?.friends || [])])];
+                const enemies = [...new Set([...(entity.enemydResCharacter || []), ...(backlinks?.enemies || [])])];
+                const complicated = [...new Set([...(entity.complicatedResCharacter || []), ...(backlinks?.complicated || [])])];
+                const hasInterpersonal = [effectiveParentIds, effectiveChildIds, relatives, friends, enemies, complicated]
+                    .some(arr => arr.some(id => allEntities.some(e => e.id === id)));
+                if (!hasInterpersonal) return null;
+                return (
             <ViewerSectionCard id="section-interpersonal" title="Interpersonal Web">
                 <div className="space-y-3">
                     <LinksDisplay label="Parents" ids={effectiveParentIds} all={allEntities} onNav={onNavigate} fieldKey="parentsOfCharacter" allRelationalNotes={entity.relationalNotes} />
                     <LinksDisplay label="Children" ids={effectiveChildIds} all={allEntities} onNav={onNavigate} fieldKey="childOfCharacter" allRelationalNotes={entity.relationalNotes} />
-                    <LinksDisplay label="Relatives" ids={[...new Set([...(entity.relativesOfCharacter || []), ...(backlinks?.relatives || [])])]} all={allEntities} onNav={onNavigate} fieldKey="relativesOfCharacter" allRelationalNotes={entity.relationalNotes} />
-                    <LinksDisplay label="Friends" ids={[...new Set([...(entity.allyResCharacter || []), ...(backlinks?.friends || [])])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="allyResCharacter" allRelationalNotes={entity.relationalNotes} />
-                    <LinksDisplay label="Enemies" ids={[...new Set([...(entity.enemydResCharacter || []), ...(backlinks?.enemies || [])])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="enemydResCharacter" allRelationalNotes={entity.relationalNotes} />
-                    <LinksDisplay label="Complicated" ids={[...new Set([...(entity.complicatedResCharacter || []), ...(backlinks?.complicated || [])])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="complicatedResCharacter" allRelationalNotes={entity.relationalNotes} />
+                    <LinksDisplay label="Relatives" ids={relatives} all={allEntities} onNav={onNavigate} fieldKey="relativesOfCharacter" allRelationalNotes={entity.relationalNotes} />
+                    <LinksDisplay label="Friends" ids={friends} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="allyResCharacter" allRelationalNotes={entity.relationalNotes} />
+                    <LinksDisplay label="Enemies" ids={enemies} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="enemydResCharacter" allRelationalNotes={entity.relationalNotes} />
+                    <LinksDisplay label="Complicated" ids={complicated} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="complicatedResCharacter" allRelationalNotes={entity.relationalNotes} />
                 </div>
             </ViewerSectionCard>
-            
+                );
+            })()}
+
+            {(() => {
+                const polIds = [...(entity.leadingPoliticalLeaders || []), ...(entity.pairedConnectionPolGroup || []), ...(entity.pairedBelongingPolGroup || []), ...(entity.pairedAllyPolGroup || []), ...(entity.pairedEnemyPolGroup || [])];
+                const orgIds = [...(entity.leadingOtherLeaders || []), ...(entity.pairedConnectionOtherGroups || []), ...(entity.pairedBelongingOtherGroups || []), ...(entity.pairedAllyOtherGroups || []), ...(entity.pairedEnemyOtherGroups || [])];
+                const relIds = [...(entity.leadingReligiousLeaders || []), ...(entity.pairedConnectionRelGroup || []), ...(entity.pairedBelongingRelGroup || []), ...(entity.pairedAllyRelGroup || []), ...(entity.pairedEnemyRelGroup || [])];
+                const magIds = [...(entity.leadingMagicalLeaders || []), ...(entity.pairedConnectionMagicGroup || []), ...(entity.pairedBelongingMagicGroup || []), ...(entity.pairedAllyMagicGroup || []), ...(entity.pairedEnemyMagicGroup || [])];
+                const techIds = [...(entity.leadingTechLeaders || []), ...(entity.pairedConnectionTechGroup || []), ...(entity.pairedBelongingTechGroup || []), ...(entity.pairedAllyTechGroup || []), ...(entity.pairedEnemyTechGroup || [])];
+                const eventIds = entity.pairedEvent || [];
+                const cultureIds = entity.relatedCultures || [];
+                const hasAffiliations = [polIds, orgIds, relIds, magIds, techIds, eventIds, cultureIds]
+                    .some(arr => arr.some(id => allEntities.some(e => e.id === id)));
+                if (!hasAffiliations) return null;
+                return (
             <ViewerSectionCard id="section-affiliations" title="Affiliations & Connections">
                 <div className="space-y-3">
-                    <LinksDisplay label="Ideologies/Political Groups" ids={[...(entity.leadingPoliticalLeaders || []), ...(entity.pairedConnectionPolGroup || []), ...(entity.pairedBelongingPolGroup || []), ...(entity.pairedAllyPolGroup || []), ...(entity.pairedEnemyPolGroup || [])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
-                    <LinksDisplay label="Organizations" ids={[...(entity.leadingOtherLeaders || []), ...(entity.pairedConnectionOtherGroups || []), ...(entity.pairedBelongingOtherGroups || []), ...(entity.pairedAllyOtherGroups || []), ...(entity.pairedEnemyOtherGroups || [])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
-                    <LinksDisplay label="Teachings/Religious Groups" ids={[...(entity.leadingReligiousLeaders || []), ...(entity.pairedConnectionRelGroup || []), ...(entity.pairedBelongingRelGroup || []), ...(entity.pairedAllyRelGroup || []), ...(entity.pairedEnemyRelGroup || [])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
-                    <LinksDisplay label="Magical Groups" ids={[...(entity.leadingMagicalLeaders || []), ...(entity.pairedConnectionMagicGroup || []), ...(entity.pairedBelongingMagicGroup || []), ...(entity.pairedAllyMagicGroup || []), ...(entity.pairedEnemyMagicGroup || [])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
-                    <LinksDisplay label="Technological Groups" ids={[...(entity.leadingTechLeaders || []), ...(entity.pairedConnectionTechGroup || []), ...(entity.pairedBelongingTechGroup || []), ...(entity.pairedAllyTechGroup || []), ...(entity.pairedEnemyTechGroup || [])]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
-                    <LinksDisplay label="Took part in Events" ids={entity.pairedEvent || []} all={allEntities} onNav={onNavigate} />
-                    <LinksDisplay label="Connected Cultures/Art" ids={entity.relatedCultures || []} all={allEntities} onNav={onNavigate} />
+                    <LinksDisplay label="Ideologies/Political Groups" ids={polIds} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                    <LinksDisplay label="Organizations" ids={orgIds} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                    <LinksDisplay label="Teachings/Religious Groups" ids={relIds} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                    <LinksDisplay label="Magical Groups" ids={magIds} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                    <LinksDisplay label="Technological Groups" ids={techIds} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                    <LinksDisplay label="Took part in Events" ids={eventIds} all={allEntities} onNav={onNavigate} />
+                    <LinksDisplay label="Connected Cultures/Art" ids={cultureIds} all={allEntities} onNav={onNavigate} />
                 </div>
             </ViewerSectionCard>
+                );
+            })()}
         </div>
     );
 };

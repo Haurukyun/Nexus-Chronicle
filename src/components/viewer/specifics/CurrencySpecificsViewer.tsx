@@ -18,7 +18,7 @@ export const CurrencySpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
     const hideEmpty = shouldHideEmptyFields(world, entity);
     const show = (key: string) => isFieldVisible(world, 'currency', key);
 
-    const hasEconomy = hasAnyContent(entity.priceCurrencies, entity.madeFromResources, entity.pairedItems);
+    const hasEconomy = hasAnyContent(entity.priceCurrencies, entity.madeFromResources, entity.pairedItems, entity.denominations, entity.backingAndValue, entity.issuingAuthority, entity.counterfeitProtection);
     const hasTraits = show('traits') && hasAnyContent(entity.traits);
     const hasLinks = hasAnyContent(entity.pairedLocations, entity.usedByRaces, entity.pairedConnectedNotes);
     const hasGovernance = hasAnyContent(entity.usedInPoliticalGroups, entity.usedInOtherGroups);
@@ -28,9 +28,22 @@ export const CurrencySpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
             {(!hideEmpty || hasEconomy) && hasEconomy && (
                 <ViewerSectionCard id="section-economy" title="Value, Materials & Exchange">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        {show('denominations') && (
+                            <>
+                                <FieldRow label="Backing & Value" value={entity.backingAndValue} />
+                                <FieldRow label="Issuing Authority" value={entity.issuingAuthority} />
+                                <FieldRow label="Counterfeit Protection" value={entity.counterfeitProtection} fullWidth />
+                            </>
+                        )}
                         <FieldRow label="Exchange Rates" value={entity.priceCurrencies} />
                         <FieldRow label="Made From Resources" value={entity.madeFromResources} />
                     </div>
+                    {show('denominations') && hasAnyContent(entity.denominations) && (
+                        <div className="mt-4 border-t border-current/10 pt-4">
+                            <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Denominations &amp; Conversions</h4>
+                            <BulletListDisplay raw={entity.denominations} />
+                        </div>
+                    )}
                     {hasAnyContent(entity.pairedItems) && (
                         <div className="mt-4 border-t border-current/10 pt-4">
                             <LinksDisplay label="Connected Items" ids={entity.pairedItems || []} all={allEntities} onNav={onNavigate} />

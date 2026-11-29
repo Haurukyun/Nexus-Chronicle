@@ -1,6 +1,6 @@
 import React from 'react';
 import { Note, WorldEntity } from '../../../types';
-import { LinksDisplay, MarkdownRenderer } from '../../ui';
+import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
 import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
@@ -18,6 +18,7 @@ export const NoteSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
     const hideEmpty = shouldHideEmptyFields(world, entity);
     const show = (key: string) => isFieldVisible(world, 'note', key);
 
+    const hasMeta = show('noteCategory') && hasAnyContent(entity.noteCategory, entity.canonStatus);
     const hasNotesBody = show('notes') && hasAnyContent(entity.notes, entity.textNote);
     const hasLinks = hasAnyContent(
         entity.pairedConnectedChapters, entity.pairedConnectedNote, entity.pairedConnectedCharacter,
@@ -35,6 +36,14 @@ export const NoteSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
 
     return (
         <div className="space-y-6">
+            {hasMeta && (
+                <ViewerSectionCard id="section-meta" title="Classification & Canon Status">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        <FieldRow label="Category" value={entity.noteCategory} />
+                        <FieldRow label="Canon Status" value={entity.canonStatus} />
+                    </div>
+                </ViewerSectionCard>
+            )}
             {hasNotesBody && (
                 <ViewerSectionCard id="section-profile" title="Chronicle Notes">
                     <div className="space-y-4">

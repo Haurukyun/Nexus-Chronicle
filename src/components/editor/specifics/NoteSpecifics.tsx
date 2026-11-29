@@ -1,6 +1,6 @@
 import React from 'react';
 import { Note, WorldEntity, EntityType } from '../../../types';
-import { SmartSelect, MarkdownEditor } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
 import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
@@ -26,6 +26,12 @@ export const NoteSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
 
     return (
         <>
+            {show('noteCategory') && (
+                <EditorGroup title="Classification & Canon Status" icon={Info}>
+                    <FormInput label="Note Category" value={entity.noteCategory || ''} options={['World Rule', 'Prophecy', 'Mystery', 'Lore', 'Mechanics']} onChange={(v: string) => onUpdate({ ...entity, noteCategory: v })} gridSpan={6} />
+                    <FormInput label="Canon Status" value={entity.canonStatus || ''} options={['Canon', 'Rumor', 'Theory', 'Retcon']} onChange={(v: string) => onUpdate({ ...entity, canonStatus: v })} gridSpan={6} />
+                </EditorGroup>
+            )}
             {show('notes') && (
                 <EditorGroup title="Note Content" icon={Scroll}>
                     <div className="col-span-12">

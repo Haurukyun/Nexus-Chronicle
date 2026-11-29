@@ -2,8 +2,10 @@ import React from 'react';
 import { Language, WorldEntity, EntityType } from '../../../types';
 import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
 import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
 import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Anchor, Globe, Info, Scroll } from 'lucide-react';
 
@@ -18,6 +20,7 @@ export const LanguageSpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
     const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
     const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
     const show = (key: string) => isFieldVisible(world, 'language', key);
 
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
@@ -27,6 +30,23 @@ export const LanguageSpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
     return (
         <>
             <EditorGroup title="Basic" icon={Info}>
+                {show('writingSystem') && (
+                    <>
+                        <FormInput label="Writing System" value={entity.writingSystem || ''} options={['Alphabet', 'Syllabary', 'Logographic', 'Runic', 'Pictographic', 'Telepathic']} onChange={(v: string) => onUpdate({ ...entity, writingSystem: v })} gridSpan={6} />
+                        <FormInput label="Language Status" value={entity.languageStatus || ''} options={['Living', 'Liturgical', 'Secret', 'Dead']} onChange={(v: string) => onUpdate({ ...entity, languageStatus: v })} gridSpan={6} />
+                        <FormInput label="Phonology & Cadence" value={entity.phonologyNotes || ''} placeholder="Guttural consonants, melodic tones, clicks..." onChange={(v: string) => onUpdate({ ...entity, phonologyNotes: v })} gridSpan={6} />
+                        <FormInput label="Dialects & Variants" value={entity.dialects || ''} placeholder="High Court, Street Cant, Northern..." onChange={(v: string) => onUpdate({ ...entity, dialects: v })} gridSpan={6} />
+                        <TraitListEditor
+                            label="Sample Phrases & Lexicon"
+                            value={entity.samplePhrases || ''}
+                            onChange={val => onUpdate({ ...entity, samplePhrases: val })}
+                            placeholder="Add phrase (e.g. Valar Morghulis — All men must die)..."
+                            gridSpan={12}
+                            suggestionCategory="language"
+                            suggestions={mergeSuggestions(['Greeting', 'Farewell', 'Oath', 'Battle Cry', 'Proverb'], customSuggestions['language'])}
+                        />
+                    </>
+                )}
                 {show('languageFamily') && (
                     <SmartSelect label="Language family" ids={entity.languageFamily || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, languageFamily: ids })} onCreate={onCreateNew} />
                 )}

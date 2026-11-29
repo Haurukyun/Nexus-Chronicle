@@ -45,6 +45,14 @@ export const ResourceSpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
                 <FormInput label="Density" value={entity.density || ''} onChange={(v: string) => onUpdate({ ...entity, density: v })} />
                 <FormInput label="Hardness" value={entity.hardness || ''} onChange={(v: string) => onUpdate({ ...entity, hardness: v })} />
                 <FormInput label="Rarity" value={entity.rarity || ''} onChange={(v: string) => onUpdate({ ...entity, rarity: v })} />
+                {show('harvestMethod') && (
+                    <>
+                        <FormInput label="Harvest / Extraction Method" value={entity.harvestMethod || ''} placeholder="Deep mining, alchemy, beast-hunting, ritual..." onChange={(v: string) => onUpdate({ ...entity, harvestMethod: v })} gridSpan={6} />
+                        <FormInput label="Refinement Process" value={entity.refinementProcess || ''} placeholder="Smelting, distilling, arcane curing..." onChange={(v: string) => onUpdate({ ...entity, refinementProcess: v })} gridSpan={6} />
+                        <FormInput label="Volatility / Shelf Life" value={entity.volatilityOrShelfLife || ''} placeholder="Stable, explosive on impact, spoils in 3 days..." onChange={(v: string) => onUpdate({ ...entity, volatilityOrShelfLife: v })} gridSpan={6} />
+                        <FormInput label="Substitutes / Equivalents" value={entity.substitutes || ''} placeholder="Synthetic alternatives or lesser materials..." onChange={(v: string) => onUpdate({ ...entity, substitutes: v })} gridSpan={6} />
+                    </>
+                )}
             </EditorGroup>
             <EditorGroup title="Possessions" icon={Gem}>
                 <FormInput label="Price in Currencies" value={entity.priceCurrencies || ''} onChange={(v: string) => onUpdate({ ...entity, priceCurrencies: v })} />

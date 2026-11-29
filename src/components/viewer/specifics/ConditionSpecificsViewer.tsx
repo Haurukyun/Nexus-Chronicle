@@ -18,7 +18,7 @@ export const ConditionSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
     const hideEmpty = shouldHideEmptyFields(world, entity);
     const show = (key: string) => isFieldVisible(world, 'condition', key);
 
-    const hasProfile = hasAnyContent(entity.conditionType, entity.duration, entity.meansOfAttaining, entity.meansOfRemoving, entity.pairedMyths);
+    const hasProfile = hasAnyContent(entity.conditionType, entity.duration, entity.meansOfAttaining, entity.meansOfRemoving, entity.severityTier, entity.onsetAndTrigger, entity.cureOrCountermeasure, entity.symptoms, entity.pairedMyths);
     const hasFeatures = show('features') && hasAnyContent(entity.features);
     const hasTraditions = show('traditions') && hasAnyContent(entity.traditions);
     const hasMechanics = (show('statsList') && hasAnyContent(entity.statsListRequired)) ||
@@ -49,9 +49,22 @@ export const ConditionSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
                         <FieldRow label="Condition Type" value={entity.conditionType} />
                         <FieldRow label="Duration" value={entity.duration} />
+                        {show('severityTier') && (
+                            <>
+                                <FieldRow label="Severity Tier" value={entity.severityTier} />
+                                <FieldRow label="Onset & Trigger" value={entity.onsetAndTrigger} />
+                                <FieldRow label="Cure / Countermeasure" value={entity.cureOrCountermeasure} fullWidth />
+                            </>
+                        )}
                         <FieldRow label="Ways of Attaining" value={entity.meansOfAttaining} fullWidth />
                         <FieldRow label="Ways of Removing" value={entity.meansOfRemoving} fullWidth />
                     </div>
+                    {show('severityTier') && hasAnyContent(entity.symptoms) && (
+                        <div className="mt-4 border-t border-current/10 pt-4">
+                            <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Observable Symptoms</h4>
+                            <BulletListDisplay raw={entity.symptoms} />
+                        </div>
+                    )}
                     {hasAnyContent(entity.pairedMyths) && (
                         <div className="mt-4 border-t border-current/10 pt-4">
                             <LinksDisplay label="Connected Myths & Legends" ids={entity.pairedMyths || []} all={allEntities} onNav={onNavigate} />

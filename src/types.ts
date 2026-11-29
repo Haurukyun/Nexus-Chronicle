@@ -120,6 +120,11 @@ export interface Chapter extends BaseEntity {
   pairedConnectedNotes?: string[]; // Connected to Lore notes/Other notes
   content?: string; // Chapter content
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  arcOrAct?: string; // Story arc, volume, or act
+  chapterStatus?: string; // Outline, Draft, Revised, Final
+  povCharacter?: string; // Point-of-view character
+  timelineDate?: string; // In-world date or timeframe
+  keyBeats?: string; // Structured TraitList of scene beats
 }
 
 export interface Character extends BaseEntity {
@@ -279,6 +284,10 @@ export interface Condition extends BaseEntity {
   pairedResourcesPositive?: string[]; // Caused by positive Resources/Materials
   pairedResourcesNegative?: string[]; // Caused by negative Resources/Materials
   pairedResourcesOther?: string[]; // Caused by neutral/other Resources/Materials
+  severityTier?: string; // Minor, Moderate, Severe, Lethal, Beneficial, Transformative
+  symptoms?: string; // Structured TraitList of observable symptoms
+  onsetAndTrigger?: string; // How it is contracted, triggered, or activated
+  cureOrCountermeasure?: string; // Treatment, antidote, ritual, or mitigation
 }
 
 export interface Culture extends BaseEntity {
@@ -308,6 +317,12 @@ export interface Culture extends BaseEntity {
   pairedConnectedMagicGroups?: string[]; // Connected to Schools of Magic/Magical groups
   pairedConnectedTechGroups?: string[]; // Connected to Sciences/Technological groups
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  valuesAndTaboos?: string; // Structured TraitList of core values, honor codes & taboos
+  fashionAndAttire?: string; // Clothing, dyes, accessories, status markers
+  cuisineAndFestivals?: string; // Structured TraitList of signature foods, drinks & holidays
+  architectureStyle?: string; // Building materials, motifs, settlement layout
+  namingConventions?: string; // Naming patterns, honorifics, patronymics
+  ritesOfPassage?: string; // Coming-of-age, marriage, funerary customs
 }
 
 export interface Currency extends BaseEntity {
@@ -323,6 +338,10 @@ export interface Currency extends BaseEntity {
   description?: string; // Description & History
   pairedConnectedNotes?: string[]; // Connected to Lore notes/Other notes
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  denominations?: string; // Structured TraitList of coin/note tiers (e.g. 1 Gold = 100 Silver)
+  backingAndValue?: string; // Commodity, fiat, magical backing, purchasing power
+  issuingAuthority?: string; // Mint, crown, guild, or central bank
+  counterfeitProtection?: string; // Arcane seals, alloys, serials, penalties
 }
 
 export interface Event extends BaseEntity {
@@ -351,6 +370,10 @@ export interface Event extends BaseEntity {
   pairedConditionsPositive?: string[]; // Connected to Boons
   pairedConditionsNegative?: string[]; // Connected to Afflictions
   pairedConditionsOther?: string[]; // Connected to Other conditions
+  catalyst?: string; // Inciting cause or trigger
+  keyBeats?: string; // Structured TraitList of major turning points
+  outcome?: string; // Resolution or victor
+  casualtiesAndImpact?: string; // Aftermath, losses, geopolitical shift
 }
 
 export interface Organization extends BaseEntity {
@@ -473,6 +496,11 @@ export interface Language extends BaseEntity {
   usedInMagicalGroups?: string[]; // Spoken in Magical groups
   usedInTechGroups?: string[]; // Spoken in Science/Technology groups
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  writingSystem?: string; // Alphabet, Syllabary, Logographic, Runic, Pictographic, Telepathic
+  languageStatus?: string; // Living, Liturgical, Secret, Dead
+  phonologyNotes?: string; // Sound profile, cadence, accents
+  samplePhrases?: string; // Structured TraitList of greetings, idioms & translations
+  dialects?: string; // Regional or social variants
 }
 
 export interface Location extends BaseEntity {
@@ -588,6 +616,8 @@ export interface Note extends BaseEntity {
   pairedConnectedResources?: string[]; // Connected to Resources/Materials
   localCurrencies?: string[]; // Connected to Currencies
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  noteCategory?: string; // World Rule, Prophecy, Mystery, Lore, Mechanics
+  canonStatus?: string; // Canon, Rumor, Theory, Retcon
 }
 
 export interface Magic extends BaseEntity {
@@ -672,6 +702,10 @@ export interface Myth extends BaseEntity {
   pairedConditions?: string[]; // Connected to Afflictions/Boons/Conditions
   pairedResources?: string[]; // Connected to Resources/Materials
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  moralOrTheme?: string; // Central lesson, warning, or cultural theme
+  historicalTruth?: string; // What actually happened vs. the myth
+  symbolism?: string; // Key motifs, omens, or sacred emblems
+  culturalVariants?: string; // Structured TraitList of regional retellings
 }
 
 export interface PoliticalGroup extends BaseEntity {
@@ -760,6 +794,11 @@ export interface Occupation extends BaseEntity {
   pairedConnectedTechGroups?: string[]; // Connected to Sciences/Technological groups
   pairedConnectedSkills?: string[]; // Connected to Skills/Spells/Other
   pairedConnectedItems?: string[]; // Connected to Items
+  entryRequirements?: string; // Training, apprenticeships, licenses, bloodline
+  rankTiers?: string; // Structured TraitList of career progression & titles
+  compensationAndPerks?: string; // Wages, stipends, legal privileges
+  authorityAndJurisdiction?: string; // Scope of power or command
+  dailyDuties?: string; // Structured TraitList of typical tasks & responsibilities
 }
 
 export interface Species extends BaseEntity {
@@ -804,6 +843,12 @@ export interface Species extends BaseEntity {
   commonInReligiousGroups?: string[]; // Common in Teachings/Religious groups
   commonInMagicGroups?: string[]; // Common in Magical groups
   commonInTechGroups?: string[]; // Common in Sciencific/Technological groups
+  dietAndMetabolism?: string; // Herbivore, Carnivore, Mana-feeding, etc.
+  habitatAndBiomes?: string; // Preferred climates, terrain, or planes
+  lifeCycle?: string; // Reproduction, metamorphosis, maturity milestones
+  socialStructure?: string; // Solitary, pack, hive, clan, caste
+  sensoryCapabilities?: string; // Darkvision, tremorsense, mana-sight, etc.
+  immunitiesAndResistances?: string; // Element, poison, disease, or magic resistances
 }
 
 export interface Religion extends BaseEntity {
@@ -902,6 +947,10 @@ export interface Resource extends BaseEntity {
   pairedConnectedOtherGroups?: string[]; // Connected to Organizations/Other groups
   pairedConnectedMagicGroups?: string[]; // Connected to Schools of Magic/Magical groups
   pairedConnectedTechGroups?: string[]; // Connected to Sciences/Technological groups
+  harvestMethod?: string; // Mining, alchemy, hunting, ritual extraction
+  refinementProcess?: string; // Smelting, distilling, enchanting, curing
+  volatilityOrShelfLife?: string; // Stability, decay rate, explosion/spoilage risk
+  substitutes?: string; // Alternative materials or synthetic equivalents
 }
 
 export interface Tech extends BaseEntity {

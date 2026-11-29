@@ -73,6 +73,7 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'factionAssets', label: 'Holy Relics, Shrines & Temples' },
     ],
     species: [
+        { key: 'dietAndMetabolism', label: 'Biology, Diet & Habitat' },
         { key: 'strengths', label: 'Strengths & Advantages' },
         { key: 'weaknesses', label: 'Weaknesses & Vulnerabilities' },
         { key: 'traits', label: 'Biological & Cultural Traits' },
@@ -80,32 +81,39 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'statsList', label: 'Stats & Attributes' },
     ],
     culture: [
+        { key: 'valuesAndTaboos', label: 'Values, Fashion, Cuisine & Architecture' },
         { key: 'traits', label: 'Cultural Traits & Hallmarks' },
         { key: 'traditions', label: 'Traditions & Customs' },
     ],
     event: [
+        { key: 'catalyst', label: 'Catalyst, Key Beats & Outcome' },
         { key: 'traditions', label: 'Commemorations & Traditions' },
     ],
     occupation: [
+        { key: 'rankTiers', label: 'Career Ranks, Duties & Authority' },
         { key: 'features', label: 'Prominent Features' },
         { key: 'traditions', label: 'Traditions & Customs' },
         { key: 'statsList', label: 'Stats & Attributes' },
     ],
     condition: [
+        { key: 'severityTier', label: 'Severity, Symptoms & Cure' },
         { key: 'features', label: 'Symptoms & Features' },
         { key: 'traditions', label: 'Lore & Traditions' },
         { key: 'statsList', label: 'Stat Modifiers' },
     ],
     resource: [
+        { key: 'harvestMethod', label: 'Harvest, Refinement & Volatility' },
         { key: 'features', label: 'Physical Properties & Features' },
         { key: 'traditions', label: 'Traditions & Uses' },
         { key: 'statsList', label: 'Properties & Value' },
     ],
     language: [
+        { key: 'writingSystem', label: 'Script, Status & Sample Phrases' },
         { key: 'languageFamily', label: 'Language Family' },
         { key: 'traditions', label: 'Traditions & Script Lore' },
     ],
     currency: [
+        { key: 'denominations', label: 'Denominations, Backing & Security' },
         { key: 'traits', label: 'Minting & Physical Traits' },
         { key: 'traditions', label: 'Economic Traditions' },
     ],
@@ -129,12 +137,15 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'statsList', label: 'Stat Modifiers & Scaling' },
     ],
     chapter: [
+        { key: 'arcOrAct', label: 'Arc, Status, POV & Key Beats' },
         { key: 'content', label: 'Chapter Prose' },
     ],
     note: [
+        { key: 'noteCategory', label: 'Category & Canon Status' },
         { key: 'notes', label: 'Detailed Notes' },
     ],
     myth: [
+        { key: 'moralOrTheme', label: 'Theme, Historical Truth & Variants' },
         { key: 'traditions', label: 'Cultural Retellings & Traditions' },
     ],
 };

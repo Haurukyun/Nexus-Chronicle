@@ -30,6 +30,22 @@ export const CurrencySpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
     return (
         <>
             <EditorGroup title="Possessions" icon={Gem}>
+                {show('denominations') && (
+                    <>
+                        <FormInput label="Backing & Value" value={entity.backingAndValue || ''} placeholder="Gold standard, mana-backed, fiat decree..." onChange={(v: string) => onUpdate({ ...entity, backingAndValue: v })} gridSpan={4} />
+                        <FormInput label="Issuing Authority" value={entity.issuingAuthority || ''} placeholder="Royal Mint, Merchant Guild, Central Bank..." onChange={(v: string) => onUpdate({ ...entity, issuingAuthority: v })} gridSpan={4} />
+                        <FormInput label="Counterfeit Protection" value={entity.counterfeitProtection || ''} placeholder="Arcane seals, alloy weight, serials..." onChange={(v: string) => onUpdate({ ...entity, counterfeitProtection: v })} gridSpan={4} />
+                        <TraitListEditor
+                            label="Denominations & Conversions"
+                            value={entity.denominations || ''}
+                            onChange={val => onUpdate({ ...entity, denominations: val })}
+                            placeholder="Add denomination (e.g. 1 Gold Crown = 100 Silver Marks)..."
+                            gridSpan={12}
+                            suggestionCategory="currency"
+                            suggestions={mergeSuggestions(['1 Gold = 100 Silver', '1 Silver = 10 Copper', 'Platinum Ingot'], customSuggestions['currency'])}
+                        />
+                    </>
+                )}
                 <SmartSelect label="Connected to Items" ids={entity.pairedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedItems: ids })} onCreate={onCreateNew} />
                 <FormInput label="Exchange rates to other Currencies" value={entity.priceCurrencies || ''} onChange={(v: string) => onUpdate({ ...entity, priceCurrencies: v })} />
                 <FormInput label="Made from Resources/Materials" value={entity.madeFromResources || ''} onChange={(v: string) => onUpdate({ ...entity, madeFromResources: v })} />

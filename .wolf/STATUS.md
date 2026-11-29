@@ -6,11 +6,28 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (04:09)
+> Last updated: 2026-11-29 (04:37)
 
 ---
 
 ## ✅ Done
+
+- **feat: Phase 4 — World Fabric upgrades & empty-card elimination (`CharacterSpecificsViewer.tsx`, `types.ts`, `fieldVisibilityUtils.ts`, remaining 11 `*Specifics*` editors & viewers) (2026-11-29)**:
+  - **Empty Viewer Card Fix (`CharacterSpecificsViewer.tsx`)**: Unconditionally suppressed `Inventory & Conditions`, `Interpersonal Web`, and `Affiliations & Connections` when they have no resolved content/links (so blank boxes never render even when `hideEmpty` is false or linked IDs are missing).
+  - **World Fabric Schemas & Visibility**: Extended `Species`, `Culture`, `Event`, `Occupation`, `Condition`, `Resource`, `Language`, `Currency`, `Chapter`, `Note`, and `Myth` in `types.ts` and registered all new field groups in `CONFIGURABLE_FIELDS`.
+  - **11 Editors & Viewers Upgraded**:
+    - `Species`: `dietAndMetabolism`, `habitatAndBiomes`, `socialStructure`, `lifeCycle`, `sensoryCapabilities`, `immunitiesAndResistances`.
+    - `Culture`: `valuesAndTaboos`, `cuisineAndFestivals` (`TraitListEditor`), `fashionAndAttire`, `architectureStyle`, `namingConventions`, `ritesOfPassage`.
+    - `Event`: `eventType` presets, `catalyst`, `outcome`, `casualtiesAndImpact`, `keyBeats` (`TraitListEditor`).
+    - `Occupation`: `entryRequirements`, `compensationAndPerks`, `authorityAndJurisdiction`, `rankTiers`, `dailyDuties` (`TraitListEditor`), plus `BulletListDisplay` / `MarkdownRenderer` for `features` and `traditions`.
+    - `Condition`: `severityTier`, `onsetAndTrigger`, `cureOrCountermeasure`, `symptoms` (`TraitListEditor`).
+    - `Resource`: `harvestMethod`, `refinementProcess`, `volatilityOrShelfLife`, `substitutes`.
+    - `Language`: `writingSystem`, `languageStatus`, `phonologyNotes`, `dialects`, `samplePhrases` (`TraitListEditor`).
+    - `Currency`: `backingAndValue`, `issuingAuthority`, `counterfeitProtection`, `denominations` (`TraitListEditor`).
+    - `Chapter`: `arcOrAct`, `chapterStatus`, `povCharacter`, `timelineDate`, `keyBeats` (`TraitListEditor`).
+    - `Note`: `noteCategory`, `canonStatus`.
+    - `Myth`: `moralOrTheme`, `historicalTruth`, `symbolism`, `culturalVariants` (`TraitListEditor`).
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: Phase 3 — Systems: Tech, Magic, Item & Ability upgrades (`types.ts`, `fieldVisibilityUtils.ts`, `TechSpecifics*`, `MagicSpecifics*`, `ItemSpecifics*`, `AbilitySpecifics*`) (2026-11-29)**:
   - **Tech**: Added `techTier`, `availability`, `powerSource`, `inventorOrOrigin`, `capabilities`, and `limitationsAndFlaws` (`TraitListEditor` + `BulletListDisplay`); moved faction-style fields into a collapsible *"Research Group / Manufacturer (Optional)"* section in `TechSpecifics.tsx`.

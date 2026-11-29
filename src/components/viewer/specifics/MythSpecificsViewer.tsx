@@ -1,7 +1,8 @@
 import React from 'react';
 import { Myth, WorldEntity } from '../../../types';
-import { LinksDisplay, MarkdownRenderer } from '../../ui';
+import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
@@ -17,6 +18,7 @@ export const MythSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
     const hideEmpty = shouldHideEmptyFields(world, entity);
     const show = (key: string) => isFieldVisible(world, 'myth', key);
 
+    const hasMythCore = show('moralOrTheme') && hasAnyContent(entity.moralOrTheme, entity.historicalTruth, entity.symbolism, entity.culturalVariants);
     const hasTraditions = (show('traditions') && hasAnyContent(entity.traditions)) || hasAnyContent(entity.pairedOtherMyths, entity.pairedCultures);
     const hasLinks = hasAnyContent(
         entity.pairedConnectedNotes, entity.pairedConnectedCharacter, entity.pairedConnectedLocations,
@@ -31,6 +33,22 @@ export const MythSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
 
     return (
         <div className="space-y-6">
+            {hasMythCore && (
+                <ViewerSectionCard id="section-profile" title="Mythology, Truth & Symbolism">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        <FieldRow label="Moral / Central Theme" value={entity.moralOrTheme} />
+                        <FieldRow label="Symbolism & Omens" value={entity.symbolism} />
+                        <FieldRow label="Historical Truth" value={entity.historicalTruth} fullWidth />
+                    </div>
+                    {hasAnyContent(entity.culturalVariants) && (
+                        <div className="mt-4 border-t border-current/10 pt-4">
+                            <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Cultural Variants &amp; Retellings</h4>
+                            <BulletListDisplay raw={entity.culturalVariants} />
+                        </div>
+                    )}
+                </ViewerSectionCard>
+            )}
+
             {(!hideEmpty || hasTraditions) && hasTraditions && (
                 <ViewerSectionCard id="section-traditions" title="Traditions & Cultural Retellings">
                     {show('traditions') && hasAnyContent(entity.traditions) && (

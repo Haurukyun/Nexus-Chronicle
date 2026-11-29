@@ -1,9 +1,11 @@
 import React from 'react';
 import { Myth, WorldEntity, EntityType } from '../../../types';
-import { SmartSelect, MarkdownEditor } from '../../ui';
+import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
 import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
 import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
 import { Anchor, Gem, Globe, Info, Scroll, Tent, Zap } from 'lucide-react';
 
@@ -18,6 +20,7 @@ export const MythSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
     const { themeId } = useTheme();
     const isRoyal = themeId === 'royal-codex';
     const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
     const show = (key: string) => isFieldVisible(world, 'myth', key);
 
     const labelClass = `text-[10px] uppercase tracking-widest pl-1 mb-1 block ${
@@ -39,6 +42,22 @@ export const MythSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
                 </div>
             </EditorGroup>
             <EditorGroup title="Basic" icon={Info}>
+                {show('moralOrTheme') && (
+                    <>
+                        <FormInput label="Moral / Central Theme" value={entity.moralOrTheme || ''} placeholder="Core warning, lesson, or cultural theme..." onChange={(v: string) => onUpdate({ ...entity, moralOrTheme: v })} gridSpan={4} />
+                        <FormInput label="Historical Truth (DM / Fact)" value={entity.historicalTruth || ''} placeholder="What actually happened behind the legend..." onChange={(v: string) => onUpdate({ ...entity, historicalTruth: v })} gridSpan={4} />
+                        <FormInput label="Symbolism & Omens" value={entity.symbolism || ''} placeholder="Sacred emblems, motifs, or recurring omens..." onChange={(v: string) => onUpdate({ ...entity, symbolism: v })} gridSpan={4} />
+                        <TraitListEditor
+                            label="Cultural Variants & Retellings"
+                            value={entity.culturalVariants || ''}
+                            onChange={val => onUpdate({ ...entity, culturalVariants: val })}
+                            placeholder="Add regional retelling or variant..."
+                            gridSpan={12}
+                            suggestionCategory="myth"
+                            suggestions={mergeSuggestions(['Northern Oral Version', 'Clerical Canon', 'Heretical Apocrypha', 'Bardic Ballad'], customSuggestions['myth'])}
+                        />
+                    </>
+                )}
                 {show('traditions') && (
                     <div className="col-span-12 space-y-1.5">
                         <label className={labelClass}>Cultural Retellings & Traditions</label>

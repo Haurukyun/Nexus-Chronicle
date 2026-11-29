@@ -44,6 +44,22 @@ export const ConditionSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                 </EditorGroup>
             )}
             <EditorGroup title="Details" icon={Scroll}>
+                {show('severityTier') && (
+                    <>
+                        <FormInput label="Severity Tier" value={entity.severityTier || ''} options={['Minor', 'Moderate', 'Severe', 'Lethal', 'Beneficial', 'Transformative']} onChange={(v: string) => onUpdate({ ...entity, severityTier: v })} gridSpan={4} />
+                        <FormInput label="Onset & Trigger" value={entity.onsetAndTrigger || ''} placeholder="Contact, curse, mana overload, ingestion..." onChange={(v: string) => onUpdate({ ...entity, onsetAndTrigger: v })} gridSpan={4} />
+                        <FormInput label="Cure / Countermeasure" value={entity.cureOrCountermeasure || ''} placeholder="Antidote, purification rite, rest, none..." onChange={(v: string) => onUpdate({ ...entity, cureOrCountermeasure: v })} gridSpan={4} />
+                        <TraitListEditor
+                            label="Observable Symptoms"
+                            value={entity.symptoms || ''}
+                            onChange={val => onUpdate({ ...entity, symptoms: val })}
+                            placeholder="Add observable symptom..."
+                            gridSpan={12}
+                            suggestionCategory="condition"
+                            suggestions={mergeSuggestions(['Fever', 'Glowing Veins', 'Blurred Vision', 'Mana Exhaustion', 'Heightened Reflexes'], customSuggestions['condition'])}
+                        />
+                    </>
+                )}
                 <FormInput label="Duration" value={entity.duration || ''} onChange={(v: string) => onUpdate({ ...entity, duration: v })} />
                 <FormInput label="Ways of attaining" value={entity.meansOfAttaining || ''} onChange={(v: string) => onUpdate({ ...entity, meansOfAttaining: v })} />
                 <FormInput label="Ways of removing" value={entity.meansOfRemoving || ''} onChange={(v: string) => onUpdate({ ...entity, meansOfRemoving: v })} />

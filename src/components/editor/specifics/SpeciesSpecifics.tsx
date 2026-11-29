@@ -40,6 +40,16 @@ export const SpeciesSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
             </EditorGroup>
 
             <EditorGroup title="Details & Evolution" icon={Scroll}>
+                {show('dietAndMetabolism') && (
+                    <>
+                        <FormInput label="Diet & Metabolism" value={entity.dietAndMetabolism || ''} placeholder="Herbivore, Carnivore, Omnivore, Mana-feeding..." onChange={(v: string) => onUpdate({ ...entity, dietAndMetabolism: v })} gridSpan={4} />
+                        <FormInput label="Habitat & Biomes" value={entity.habitatAndBiomes || ''} placeholder="Subterranean, Temperate Forest, Volcanic, Planar..." onChange={(v: string) => onUpdate({ ...entity, habitatAndBiomes: v })} gridSpan={4} />
+                        <FormInput label="Social Structure" value={entity.socialStructure || ''} options={['Solitary', 'Pair-bonded', 'Pack / Herd', 'Clan / Tribe', 'Hive / Swarm', 'Caste Society', 'Cosmopolitan']} onChange={(v: string) => onUpdate({ ...entity, socialStructure: v })} gridSpan={4} />
+                        <FormInput label="Life Cycle & Maturity" value={entity.lifeCycle || ''} placeholder="Metamorphosis, molting, maturity age, lifespan..." onChange={(v: string) => onUpdate({ ...entity, lifeCycle: v })} gridSpan={4} />
+                        <FormInput label="Sensory Capabilities" value={entity.sensoryCapabilities || ''} placeholder="Darkvision, tremorsense, mana-sight, echolocation..." onChange={(v: string) => onUpdate({ ...entity, sensoryCapabilities: v })} gridSpan={4} />
+                        <FormInput label="Immunities & Resistances" value={entity.immunitiesAndResistances || ''} placeholder="Fire resistance, poison immunity, cold vulnerability..." onChange={(v: string) => onUpdate({ ...entity, immunitiesAndResistances: v })} gridSpan={4} />
+                    </>
+                )}
                 <SmartSelect label="Evolved into Species/Races/Flora/Fauna" ids={entity.evolvedIntoRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...entity, evolvedIntoRaces: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Evolved from Species/Races/Flora/Fauna" ids={entity.evolvedFromRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...entity, evolvedFromRaces: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Common Occupations/Classes" ids={entity.commonProfessions || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, commonProfessions: ids })} onCreate={onCreateNew} />

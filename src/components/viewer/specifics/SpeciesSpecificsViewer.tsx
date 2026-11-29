@@ -23,6 +23,8 @@ export const SpeciesSpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
     const hasProfile = hasAnyContent(
         entity.beingType, entity.sentience, entity.memberCount, entity.age,
         entity.ageAdult, entity.ageOldest, entity.height, entity.weight,
+        entity.dietAndMetabolism, entity.habitatAndBiomes, entity.lifeCycle,
+        entity.socialStructure, entity.sensoryCapabilities, entity.immunitiesAndResistances,
         entity.commonNames, entity.commonFamilyNames,
         entity.localLanguages, entity.pairedConnectedMyths
     );
@@ -61,6 +63,16 @@ export const SpeciesSpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
                         <FieldRow label="Oldest Known" value={entity.ageOldest} />
                         <FieldRow label="Average Size" value={entity.height} />
                         <FieldRow label="Average Weight" value={entity.weight} />
+                        {show('dietAndMetabolism') && (
+                            <>
+                                <FieldRow label="Diet & Metabolism" value={entity.dietAndMetabolism} />
+                                <FieldRow label="Habitat & Biomes" value={entity.habitatAndBiomes} />
+                                <FieldRow label="Social Structure" value={entity.socialStructure} />
+                                <FieldRow label="Life Cycle & Maturity" value={entity.lifeCycle} />
+                                <FieldRow label="Sensory Capabilities" value={entity.sensoryCapabilities} />
+                                <FieldRow label="Immunities & Resistances" value={entity.immunitiesAndResistances} />
+                            </>
+                        )}
                         <FieldRow label="Common Given Names" value={entity.commonNames} fullWidth />
                         <FieldRow label="Common Family / Clan Names" value={entity.commonFamilyNames} fullWidth />
                     </div>

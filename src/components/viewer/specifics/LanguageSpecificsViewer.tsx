@@ -2,6 +2,7 @@ import React from 'react';
 import { Language, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
@@ -19,6 +20,7 @@ export const LanguageSpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
 
     const hasProfile = hasAnyContent(
         entity.speakerCount,
+        entity.writingSystem, entity.languageStatus, entity.phonologyNotes, entity.dialects, entity.samplePhrases,
         show('languageFamily') ? entity.languageFamily : undefined,
         entity.predecessorLanguages,
         entity.followingLanguages
@@ -37,7 +39,23 @@ export const LanguageSpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
         <div className="space-y-6">
             {(!hideEmpty || hasProfile) && hasProfile && (
                 <ViewerSectionCard id="section-profile" title="Linguistic Vital Records">
-                    <FieldRow label="Estimated Speaker Count" value={entity.speakerCount} fullWidth />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        {show('writingSystem') && (
+                            <>
+                                <FieldRow label="Writing System" value={entity.writingSystem} />
+                                <FieldRow label="Language Status" value={entity.languageStatus} />
+                                <FieldRow label="Phonology & Cadence" value={entity.phonologyNotes} />
+                                <FieldRow label="Dialects & Variants" value={entity.dialects} />
+                            </>
+                        )}
+                        <FieldRow label="Estimated Speaker Count" value={entity.speakerCount} fullWidth />
+                    </div>
+                    {show('writingSystem') && hasAnyContent(entity.samplePhrases) && (
+                        <div className="mt-4 border-t border-current/10 pt-4">
+                            <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Sample Phrases &amp; Lexicon</h4>
+                            <BulletListDisplay raw={entity.samplePhrases} />
+                        </div>
+                    )}
                     {hasAnyContent(show('languageFamily') ? entity.languageFamily : undefined, entity.predecessorLanguages, entity.followingLanguages) && (
                         <div className="mt-4 space-y-3 border-t border-current/10 pt-4">
                             {show('languageFamily') && <LinksDisplay label="Language Family" ids={entity.languageFamily || []} all={allEntities} onNav={onNavigate} />}
