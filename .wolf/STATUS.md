@@ -6,11 +6,18 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (05:48)
+> Last updated: 2026-11-29 (06:02)
 
 ---
 
 ## ✅ Done
+
+- **feat: unified Fandom-style Quick Intel sidebar & tightened Vital Records (`CharacterStatBlock.tsx`, `CharacterSpecificsViewer.tsx`, `EntityViewer.tsx`, `FieldRow.tsx`, `statBlockEngine.test.tsx`) (2026-11-29)**:
+  - Added `QuickIntelSection` directly under the character portrait in `CharacterStatBlock.tsx` across all 4 themes (`Royal Codex`, `Wiki`, `Sovereign`, `Grand Voyager`), displaying `Status`, `Species`, `Occupation`, `Gender`, `Age`, `Height / Weight`, `Combat Rating`, `Combat Role`, `Alignment`, and `Debut` (automatically hiding blank fields).
+  - Updated `EntityViewer.tsx` (`showCharacterStatBlock = isChar`) so `CharacterStatBlock` is the unified character sidebar infobox across all themes, replacing `WikiInfobox` for characters without duplication.
+  - Deduplicated `Vital Records` in `CharacterSpecificsViewer.tsx` (retaining `Titles`, `Ethnicity`, `Origin`, `Residence`, `Birth`, `Death`, `Place of Demise`, and hiding the card when empty) and tightened label-to-value gaps (`gap-2.5` in `CharacterSpecificsViewer.tsx`, `w-28 sm:gap-2.5` in `FieldRow.tsx`).
+  - Updated `statBlockEngine.test.tsx` to verify `statBlockMode === 'none'` keeps portrait + Quick Intel while omitting combat stats.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **fix: Location Governance GroupRoleGroup selection, Custom Attributes button & remaining Iruma realm fields (`LocationSpecifics.tsx`, `LocationSpecificsViewer.tsx`, `EntityEditor.tsx`, `mairimashitaWorld.ts`) (2026-11-29)**:
   - Fixed `LocationSpecifics.tsx` Governance & Influential `GroupRoleGroup` bindings: mapped `loc.governingGroupConnections` and `loc.connectedGroupConnections` into `entity.groupConnections` so selections persist and display in `SmartSelect`s; updated `LocationSpecificsViewer.tsx` to render all roles across both `governingGroupConnections` and `connectedGroupConnections`.

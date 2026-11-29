@@ -21,7 +21,7 @@ describe('Flexible Stat Block Engine (Approach 4)', () => {
         }
     };
 
-    it('returns null when statBlockMode is "none"', () => {
+    it('omits combat stats while keeping portrait and quick intel when statBlockMode is "none"', () => {
         const narrativeChar: Character = {
             ...baseChar,
             statBlockMode: 'none'
@@ -29,7 +29,10 @@ describe('Flexible Stat Block Engine (Approach 4)', () => {
         const html = renderToString(
             <CharacterStatBlock entity={narrativeChar} allEntities={[narrativeChar]} onNavigate={() => {}} />
         );
-        expect(html).toBe('');
+        expect(html).toContain('Living');
+        expect(html).not.toContain('Combat Specs');
+        expect(html).not.toContain('Attribute Scores');
+        expect(html).not.toContain('RPG Stat Chart');
     });
 
     it('renders custom stats and gauge bars when statBlockMode is "custom"', () => {

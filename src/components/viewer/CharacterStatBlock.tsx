@@ -7,6 +7,7 @@ import { Character, WorldEntity } from '../../types';
 import { CategorizedBacklinks } from '../../utils/backlinkUtils';
 import { generateCharacterSheetHtml, generateRelationSheetHtml, openPrintableDocument } from '../../utils/characterSheetUtils';
 import { useWorldStore } from '../../store/useWorldStore';
+import { isModuleActive } from '../../utils/realmConfig';
 
 interface CharacterStatBlockProps {
     entity: WorldEntity;
@@ -19,16 +20,136 @@ interface CharacterStatBlockProps {
 export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName = false, backlinks }: CharacterStatBlockProps) => {
     if (entity.type !== 'character') return null;
     const char = entity as Character;
-    if (char.statBlockMode === 'none') return null;
     const theme = useWorldStore(state => state.theme);
+    const world = useWorldStore(state => state.world);
+    const showCombatStats = isModuleActive(world, 'combatStats') && char.statBlockMode !== 'none';
     const isRoyal = theme === 'royal-codex';
     const isWikiMode = theme === 'wiki';
     const [expandedImg, setExpandedImg] = useState<string | null>(null);
 
-    const speciesNames = (char.pairedRace || char.speciesIds || []).map(id => allEntities.find((e: any) => e.id === id)?.name).filter(Boolean).join(', ');
-    const occupationNames = (char.pairedProfession || char.occupationIds || []).map(id => allEntities.find((e: any) => e.id === id)?.name).filter(Boolean).join(', ');
+    const speciesIds = char.pairedRace || char.speciesIds || [];
+    const occupationIds = char.pairedProfession || char.occupationIds || [];
+    const speciesNames = speciesIds.map(id => allEntities.find((e: any) => e.id === id)?.name).filter(Boolean).join(', ');
+    const occupationNames = occupationIds.map(id => allEntities.find((e: any) => e.id === id)?.name).filter(Boolean).join(', ');
 
     const isDeceased = Boolean(char.deathDate?.trim() || char.dateOfDeath?.trim() || char.deadSwitch || (char as any).isDead);
+    const statusText = char.characterStatus || (isDeceased ? 'Deceased' : 'Living');
+
+    const renderQuickLinks = (ids: string[], linkClass: string) => {
+        const resolved = ids.map(id => allEntities.find(e => e.id === id)).filter(Boolean) as WorldEntity[];
+        if (resolved.length === 0) return null;
+        return (
+            <span className="inline-flex flex-wrap gap-x-1.5 gap-y-0.5">
+                {resolved.map((ent, idx) => (
+                    <React.Fragment key={ent.id}>
+                        <button
+                            type="button"
+                            onClick={() => onNavigate(ent.id)}
+                            className={`hover:underline font-semibold cursor-pointer text-left ${linkClass}`}
+                        >
+                            {ent.name}
+                        </button>
+                        {idx < resolved.length - 1 && <span className="opacity-50">,</span>}
+                    </React.Fragment>
+                ))}
+            </span>
+        );
+    };
+
+    const QuickIntelSection = () => {
+        const labelCls = isRoyal
+            ? 'text-[10px] font-serif font-bold uppercase tracking-wider text-[#c8a96e] shrink-0'
+            : isWikiMode
+                ? 'text-[10px] font-bold uppercase tracking-wider text-[#854d0e] shrink-0'
+                : 'text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0';
+        const valCls = isRoyal
+            ? 'text-xs text-[#fff8e7] font-medium text-right break-words'
+            : isWikiMode
+                ? 'text-xs text-[#1a1a1a] font-medium text-right break-words'
+                : 'text-xs text-slate-200 font-medium text-right break-words';
+        const linkCls = isRoyal
+            ? 'text-xs text-[#fef08a] hover:text-white'
+            : isWikiMode
+                ? 'text-xs text-[#7a200d]'
+                : 'text-xs text-amber-300 hover:text-amber-200';
+        const rowBorder = isRoyal
+            ? 'border-b border-[#c8a96e]/20'
+            : isWikiMode
+                ? 'border-b border-[#d4c8af]/60'
+                : 'border-b border-slate-800/70';
+
+        const statusBadgeCls = isDeceased
+            ? (isRoyal ? 'bg-rose-950/80 text-rose-300 border-rose-500/40' : isWikiMode ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-rose-500/15 text-rose-300 border-rose-500/30')
+            : (isRoyal ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : isWikiMode ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30');
+
+        const speciesLinks = renderQuickLinks(speciesIds, linkCls);
+        const occupationLinks = renderQuickLinks(occupationIds, linkCls);
+
+        return (
+            <div className={`${isWikiMode ? 'px-3 py-2 bg-[#fdfcf0] border-b border-[#d4c8af]' : 'mb-4 space-y-0.5'} text-xs`}>
+                <div className={`flex items-center justify-between gap-2 py-1.5 ${rowBorder}`}>
+                    <span className={labelCls}>Status</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeCls}`}>
+                        {statusText}
+                    </span>
+                </div>
+                {speciesLinks && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Species</span>
+                        <div className="text-right">{speciesLinks}</div>
+                    </div>
+                )}
+                {occupationLinks && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Occupation</span>
+                        <div className="text-right">{occupationLinks}</div>
+                    </div>
+                )}
+                {char.sex && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Gender</span>
+                        <span className={valCls}>{char.sex}</span>
+                    </div>
+                )}
+                {char.age && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Age</span>
+                        <span className={valCls}>{char.age}</span>
+                    </div>
+                )}
+                {(char.height || char.weight) && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>{char.height && char.weight ? 'Height / Weight' : char.height ? 'Height' : 'Weight'}</span>
+                        <span className={valCls}>{[char.height, char.weight].filter(Boolean).join(' • ')}</span>
+                    </div>
+                )}
+                {char.powerLevel && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Combat Rating</span>
+                        <span className={valCls}>{char.powerLevel}</span>
+                    </div>
+                )}
+                {char.combatRole && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Combat Role</span>
+                        <span className={valCls}>{char.combatRole}</span>
+                    </div>
+                )}
+                {char.alignment && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Alignment</span>
+                        <span className={valCls}>{char.alignment}</span>
+                    </div>
+                )}
+                {char.firstAppearance && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder} last:border-b-0`}>
+                        <span className={labelCls}>Debut</span>
+                        <span className={valCls}>{char.firstAppearance}</span>
+                    </div>
+                )}
+            </div>
+        );
+    };
 
     const subtitle = [
         char.sex,
@@ -108,7 +229,12 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         )}
                     </div>
 
-                    {/* Banner Header */}
+                    {/* Wikia/Fandom Quick Intel under Portrait */}
+                    <QuickIntelSection />
+
+                    {/* Banner Header & Stats */}
+                    {showCombatStats && (
+                        <>
                     <div className="text-center border-b border-[#c8a96e]/40 pb-3 mb-3">
                         <span className="text-[11px] font-serif font-bold uppercase tracking-[0.25em] text-[#e6c687] block drop-shadow">
                             {char.statBlockMode === 'custom' ? 'Character Vitals & Ratings' : 'RPG Stat Chart'}
@@ -202,6 +328,8 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                             </div>
                         </>
                     )}
+                        </>
+                    )}
 
                     {/* Living Status Header & Glowing Emerald Gem */}
                     <div className="border-t border-[#c8a96e]/40 pt-3 mt-4 text-center">
@@ -289,7 +417,12 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                     )}
                 </div>
 
-                {/* Wiki Header */}
+                {/* Wikia/Fandom Quick Intel under Portrait */}
+                <QuickIntelSection />
+
+                {/* Wiki Header & Combat Stats */}
+                {showCombatStats && (
+                <>
                 <div className="bg-[#fef9c3] p-2.5 text-center border-b-2 border-[#d4c8af] flex items-center justify-between">
                     <h3 className="font-serif font-bold text-xs uppercase tracking-wider text-[#854d0e]">
                         Combat & Attributes
@@ -376,6 +509,8 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                             </div>
                         </div>
                     </>
+                )}
+                </>
                 )}
 
                 {/* Skills / Languages minimal summary if present */}
@@ -487,7 +622,12 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                 )}
             </div>
 
-            {/* Header / Vitals row */}
+            {/* Wikia/Fandom Quick Intel under Portrait */}
+            <QuickIntelSection />
+
+            {/* Header / Vitals row & Combat Stats */}
+            {showCombatStats && (
+            <>
             <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fef08a]">
                     Combat Specs
@@ -584,6 +724,8 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         </div>
                     </div>
                 </>
+            )}
+            </>
             )}
 
             {/* Skills / Languages minimal summary if present */}

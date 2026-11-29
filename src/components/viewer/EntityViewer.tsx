@@ -34,7 +34,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
     const updateEntityLock = useWorldStore(state => state.updateEntityLock);
     const world = useWorldStore(state => state.world);
     const showCombatStats = isModuleActive(world, 'combatStats');
-    const showCharacterStatBlock = isChar && showCombatStats && char.statBlockMode !== 'none';
+    const showCharacterStatBlock = isChar;
 
     const isDeceased = isEntityDeceased(entity);
     const isCategory = isEntityCategory(entity);
