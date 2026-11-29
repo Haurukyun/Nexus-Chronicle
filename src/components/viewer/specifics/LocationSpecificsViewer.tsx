@@ -230,7 +230,8 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                 <LinksDisplay label="Historical Figures (Lost Here)" ids={[...new Set([...(loc.deceasedCharacterIds || []), ...(loc.pairedDemiseCharactersNew || []), ...(backlinks?.passedHere || [])])]} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Neighbouring Lands" ids={loc.neighbouringLocationIds} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Internal Points of Interest" ids={backlinks?.containedIn || []} all={allEntities} onNav={onNavigate} />
-                <LinksDisplay label="Governing Authorities" ids={Object.values(loc.governingGroupConnections || {}).flatMap((g: any) => g.connectedTo || [])} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                <LinksDisplay label="Governing Authorities" ids={[...new Set(Object.values(loc.governingGroupConnections || {}).flatMap((g: any) => [...(g?.leadingFigureOf || []), ...(g?.connectedTo || []), ...(g?.memberOf || []), ...(g?.allyOf || []), ...(g?.enemyOf || [])]))]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
+                <LinksDisplay label="Influential Connections" ids={[...new Set(Object.values(loc.connectedGroupConnections || {}).flatMap((g: any) => [...(g?.leadingFigureOf || []), ...(g?.connectedTo || []), ...(g?.memberOf || []), ...(g?.allyOf || []), ...(g?.enemyOf || [])]))]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
                 <LinksDisplay label="Local Languages" ids={loc.localLanguageIds} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Local Currencies" ids={loc.localCurrencyIds} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Local Cultures/Art" ids={loc.localCultureIds} all={allEntities} onNav={onNavigate} />

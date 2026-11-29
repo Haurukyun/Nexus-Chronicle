@@ -6,11 +6,17 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (04:56)
+> Last updated: 2026-11-29 (05:48)
 
 ---
 
 ## ✅ Done
+
+- **fix: Location Governance GroupRoleGroup selection, Custom Attributes button & remaining Iruma realm fields (`LocationSpecifics.tsx`, `LocationSpecificsViewer.tsx`, `EntityEditor.tsx`, `mairimashitaWorld.ts`) (2026-11-29)**:
+  - Fixed `LocationSpecifics.tsx` Governance & Influential `GroupRoleGroup` bindings: mapped `loc.governingGroupConnections` and `loc.connectedGroupConnections` into `entity.groupConnections` so selections persist and display in `SmartSelect`s; updated `LocationSpecificsViewer.tsx` to render all roles across both `governingGroupConnections` and `connectedGroupConnections`.
+  - Fixed `CustomAttributesEditor` in `EntityEditor.tsx`: added `showAddForm` state so clicking `Add Custom Attribute` opens the input form, and centered the `+ Add Custom Attribute` button label.
+  - Populated remaining showcase fields across `mairimashitaWorld.ts` (`loc-babyls-school` governing authorities, `pol-*`, `rel-*`, `evt-walter-park-incident`, `spc-human`, `lang-japanese-human`, `cul-battler-culture`, `res-legendary-leaf-seed`, `cur-babyls-points`).
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: showcase Phase 2–4 fields in Mairimashita! Iruma-kun realm (`mairimashitaWorld.ts`) (2026-11-29)**:
   - Populated new Phase 2–4 fields across Characters (`characterStatus`, `alignment`, `combatRole`, `firstAppearance`, `motivations`, `flawsAndFears`, `mannerisms`), Locations (`threatLevel`, `travelAndAccess`, `atmosphereNotes`, `governanceAndLaws`, `economyAndTrade`, `subLocations`), Organizations (`mottoOrCreed`, `uniformAndSymbols`, `fundingAndResources`, `publicVsSecretAgenda`, `entryRequirements`), Tech (`techTier`, `availability`, `powerSource`, `inventorOrOrigin`, `capabilities`, `limitationsAndFlaws`), Magic (`magicSource`, `castingMedium`, `coreLawsAndRules`, `costsAndBacklash`, `signatureTechniques`), Items/Abilities, Chapters/Notes/Myths, Events, Species, Languages, Cultures, Occupations, Conditions, Resources, and Currencies.

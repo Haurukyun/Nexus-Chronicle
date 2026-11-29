@@ -32,6 +32,7 @@ const CustomAttributesEditor = ({
     const [editValue, setEditValue] = useState<string>('');
     const [newKey, setNewKey] = useState<string>('');
     const [newValue, setNewValue] = useState<string>('');
+    const [showAddForm, setShowAddForm] = useState<boolean>(false);
 
     const isRoyal = themeId === 'royal-codex';
     const isWiki = themeId === 'wiki';
@@ -59,17 +60,18 @@ const CustomAttributesEditor = ({
 
     const entries = Object.entries(attributes);
 
-    if (entries.length === 0 && !newKey && !newValue) {
+    if (entries.length === 0 && !showAddForm && !newKey && !newValue) {
         return (
             <div className="col-span-12">
                 <button
-                    onClick={() => {}} // Just to show the add form
-                    className={`w-full text-left p-4 rounded-xl border-2 border-dashed transition-all ${
+                    type="button"
+                    onClick={() => setShowAddForm(true)}
+                    className={`w-full p-4 rounded-xl border-2 border-dashed transition-all cursor-pointer flex items-center justify-center ${
                         isRoyal ? 'border-[#c8a96e]/40 hover:border-[#c8a96e] bg-[#ede2cc]/30' : 'border-slate-500/10 hover:border-slate-400/30 bg-black/5'
                     }`}
                 >
-                    <div className="flex items-center gap-3 text-center text-sm">
-                        <Plus size={18} className={`mx-auto ${isRoyal ? 'text-[#70121e]' : isWiki ? 'text-[#b91c1c]' : 'text-[#fef08a]'}`} />
+                    <div className="flex items-center justify-center gap-2 text-sm">
+                        <Plus size={18} className={isRoyal ? 'text-[#70121e]' : isWiki ? 'text-[#b91c1c]' : 'text-[#fef08a]'} />
                         <span className={`font-bold ${isRoyal ? 'text-[#3d0a10]' : isWiki ? 'text-[#854d0e]' : 'text-[#fef08a]'}`}>
                             Add Custom Attribute
                         </span>
