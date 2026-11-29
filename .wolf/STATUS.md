@@ -6,11 +6,16 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (02:35)
+> Last updated: 2026-11-29 (03:07)
 
 ---
 
 ## ✅ Done
+
+- **fix: occupation viewer layout, single-item CSV trait splitting & empty inventory hiding (`OccupationSpecificsViewer.tsx`, `CharacterSpecificsViewer.tsx`) (2026-11-29)**:
+  - Restructured `OccupationSpecificsViewer.tsx` with `ViewerSectionCard` sections, full-width description block above the 2-col vitals grid, and fixed `"Traditions & customs connected to the item"` copy-paste typo.
+  - Updated `CharacterSpecificsViewer.tsx` `parseItems` to re-split comma-separated strings stored inside a single JSON array item without notes, and wrapped `Inventory & Conditions` in empty-field guards so empty rows and empty cards are hidden when `hideEmpty` is active.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing), `npm run build` (clean).
 
 - **fix: resolve Zustand selector infinite loop & plain-text trait list rendering (`LocationSpecifics.tsx`, `ItemSpecifics.tsx`, `AbilitySpecifics.tsx`, `OrganizationSpecifics.tsx`, `PoliticalGroupSpecifics.tsx`, `ReligionSpecifics.tsx`, `CharacterSpecificsViewer.tsx`, `TraitListEditor.tsx`) (2026-11-29)**:
   - Fixed `Maximum update depth exceeded` crash in Edit mode (observed on `Babyls Demon School`) caused by `useWorldStore(state => state.world.customSuggestions || {})` returning a fresh `{}` reference on every render when `customSuggestions` is undefined. Moved fallback outside selector across all 6 `*Specifics.tsx` editors.

@@ -212,13 +212,20 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
 
             {(() => {
                 const parseItems = (raw: string) => {
+                    // Try JSON array first
                     try {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed.map((item: any) => ({
-                                name: typeof item === 'string' ? item : (item.name || item.title || ''),
-                                note: typeof item === 'object' ? (item.note || null) : null,
-                            })).filter(i => i.name.trim());
+                            const items = parsed.flatMap((item: any) => {
+                                const name: string = typeof item === 'string' ? item : (item.name || item.title || '');
+                                const note: string | null = typeof item === 'object' ? (item.note || null) : null;
+                                // If the name itself is a comma-separated list (old format stored as single item), re-split it
+                                if (!note && name.includes(',') && name.split(',').length > 2) {
+                                    return name.split(',').map(s => ({ name: s.trim().replace(/^[•\-\*]\s*/, '').replace(/\.$/, ''), note: null })).filter(i => i.name);
+                                }
+                                return [{ name: name.trim(), note }];
+                            }).filter(i => i.name.trim());
+                            if (items.length > 0) return items;
                         }
                     } catch {
                         // Fall back to plain-text splitting on newlines, semicolons, or commas
@@ -276,64 +283,85 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                 );
             })()}
             
+            {(() => {
+                // Only render the Inventory card if at least one field has content
+                const hasTextItems = (show('possessedItems') && entity.possessedItems?.trim()) ||
+                    (show('possessedCurrencies') && entity.possessedCurrencies?.trim()) ||
+                    (show('knownSkills') && entity.knownSkills?.trim()) ||
+                    (show('knownMagic') && entity.knownSpells?.trim());
+                const hasLinks = (entity.pairedConnectedItems || []).length > 0 ||
+                    (entity.pairedResources || []).length > 0 ||
+                    (entity.pairedSkills || []).length > 0 ||
+                    (entity.pairedLanguage || []).length > 0 ||
+                    (entity.pairedMagic || []).length > 0 ||
+                    (entity.pairedTech || []).length > 0 ||
+                    (entity.pairedConditionsPositive || []).length > 0 ||
+                    (entity.pairedConditionsNegative || []).length > 0 ||
+                    (entity.pairedConditionsOther || []).length > 0;
+                if (hideEmpty && !hasTextItems && !hasLinks) return null;
+                return (
             <ViewerSectionCard id="section-inventory" title="Inventory & Conditions">
                 {isRoyal ? (
                     <div className="space-y-4 font-serif">
+                        {hasTextItems && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-8 gap-y-3 py-1 min-w-0">
-                            {show('possessedItems') && (!hideEmpty || !isFieldValueEmpty(entity.possessedItems)) && (
+                            {show('possessedItems') && entity.possessedItems?.trim() && (
                                 <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
                                     <span className="text-sm font-bold text-[#2b1810]">{getGenreFieldLabel(genre, 'possessedItems', 'Equipment / Items')}:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.possessedItems || '—'}</span>
+                                    <span className="text-sm text-[#3d271d]">{entity.possessedItems}</span>
                                 </div>
                             )}
-                            {show('possessedCurrencies') && (!hideEmpty || !isFieldValueEmpty(entity.possessedCurrencies)) && (
+                            {show('possessedCurrencies') && entity.possessedCurrencies?.trim() && (
                                 <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
                                     <span className="text-sm font-bold text-[#2b1810]">{getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth / Currencies')}:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.possessedCurrencies || '—'}</span>
+                                    <span className="text-sm text-[#3d271d]">{entity.possessedCurrencies}</span>
                                 </div>
                             )}
-                            {show('knownSkills') && (!hideEmpty || !isFieldValueEmpty(entity.knownSkills)) && (
+                            {show('knownSkills') && entity.knownSkills?.trim() && (
                                 <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
                                     <span className="text-sm font-bold text-[#2b1810]">Known Skills:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.knownSkills || '—'}</span>
+                                    <span className="text-sm text-[#3d271d]">{entity.knownSkills}</span>
                                 </div>
                             )}
-                            {show('knownMagic') && (!hideEmpty || !isFieldValueEmpty(entity.knownSpells)) && (
+                            {show('knownMagic') && entity.knownSpells?.trim() && (
                                 <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
                                     <span className="text-sm font-bold text-[#2b1810]">{getGenreFieldLabel(genre, 'knownMagic', 'Known Spells')}:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.knownSpells || '—'}</span>
+                                    <span className="text-sm text-[#3d271d]">{entity.knownSpells}</span>
                                 </div>
                             )}
                         </div>
-                        <div className="space-y-3 border-t border-[#c8a96e]/30 pt-4">
-                            {(!hideEmpty || !isFieldValueEmpty(entity.pairedConnectedItems)) && (
+                        )}
+                        {hasLinks && (
+                        <div className={`space-y-3 ${hasTextItems ? 'border-t border-[#c8a96e]/30 pt-4' : ''}`}>
+                            {(entity.pairedConnectedItems || []).length > 0 && (
                                 <LinksDisplay label="Connected Items" ids={entity.pairedConnectedItems || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {(!hideEmpty || !isFieldValueEmpty(entity.pairedResources)) && (
+                            {(entity.pairedResources || []).length > 0 && (
                                 <LinksDisplay label="Connected Wealth/Resources" ids={entity.pairedResources || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {(!hideEmpty || !isFieldValueEmpty(entity.pairedSkills)) && (
+                            {(entity.pairedSkills || []).length > 0 && (
                                 <LinksDisplay label="Connected Skills" ids={entity.pairedSkills || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {show('knownLanguage') && (!hideEmpty || !isFieldValueEmpty(entity.pairedLanguage)) && (
+                            {show('knownLanguage') && (entity.pairedLanguage || []).length > 0 && (
                                 <LinksDisplay label="Connected Languages" ids={entity.pairedLanguage || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {show('knownMagic') && (!hideEmpty || !isFieldValueEmpty(entity.pairedMagic)) && (
+                            {show('knownMagic') && (entity.pairedMagic || []).length > 0 && (
                                 <LinksDisplay label={getGenreFieldLabel(genre, 'knownMagic', 'Schools of Magic / Teachings')} ids={entity.pairedMagic || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {show('knownTech') && (!hideEmpty || !isFieldValueEmpty(entity.pairedTech)) && (
+                            {show('knownTech') && (entity.pairedTech || []).length > 0 && (
                                 <LinksDisplay label={getGenreFieldLabel(genre, 'knownTech', 'Sciences & Technologies')} ids={entity.pairedTech || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {show('conditions') && (!hideEmpty || !isFieldValueEmpty(entity.pairedConditionsPositive)) && (
+                            {show('conditions') && (entity.pairedConditionsPositive || []).length > 0 && (
                                 <LinksDisplay label="Affected by Boons" ids={entity.pairedConditionsPositive || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {show('conditions') && (!hideEmpty || !isFieldValueEmpty(entity.pairedConditionsNegative)) && (
+                            {show('conditions') && (entity.pairedConditionsNegative || []).length > 0 && (
                                 <LinksDisplay label="Affected by Afflictions" ids={entity.pairedConditionsNegative || []} all={allEntities} onNav={onNavigate} />
                             )}
-                            {show('conditions') && (!hideEmpty || !isFieldValueEmpty(entity.pairedConditionsOther)) && (
+                            {show('conditions') && (entity.pairedConditionsOther || []).length > 0 && (
                                 <LinksDisplay label="Affected by Other conditions" ids={entity.pairedConditionsOther || []} all={allEntities} onNav={onNavigate} />
                             )}
                         </div>
+                        )}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3">
@@ -360,7 +388,8 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     </div>
                 )}
             </ViewerSectionCard>
-
+                );
+            })()}
 
             <ViewerSectionCard id="section-interpersonal" title="Interpersonal Web">
                 <div className="space-y-3">
