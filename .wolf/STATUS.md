@@ -6,11 +6,15 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-28 (21:35)
+> Last updated: 2026-11-29 (01:51)
 
 ---
 
 ## ✅ Done
+
+- **feat: fill remaining applicable cross-links, metadata & spoiler notes in `mairimashitaWorld.ts` (2026-11-29)**:
+  - Populated applicable unused fields across Languages (`languageFamily`), Cultures (`pairedSkills`, `pairedItems`, `spoilerNotes`), Political/Religious/Organizations/Magic/Tech (`pairedAlly*`, `pairedConnected*`, `leadingCharacters`, `pairedSpells`, `connectedEvents`), Items & Abilities (`pairedCurrencies`, `pairedItemsCommon`, `pairedResourcesRequire`, `pairedConnectedNotes`), Occupations (`relatedProfessions`, `pairedConnectedItems`, `pairedConnectedMagicGroups`), Conditions, Resources, and Currencies (`pairedItems`, `spoilerNotes`).
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: Item & Spell Specifics Polish (`types.ts`, `ItemSpecifics.tsx`, `ItemSpecificsViewer.tsx`, `AbilitySpecifics.tsx`, `AbilitySpecificsViewer.tsx`, `EntityViewer.tsx`, `mairimashitaWorld.ts`) (2026-11-28)**:
   - Extended `Item` with `itemRarity`, `itemType`, `attunementRequired`, `attunementNotes` and `Ability` with `spellSchool`, `spellComponents`, `castingTime`, `spellRange`, `spellDuration`.

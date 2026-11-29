@@ -991,6 +991,7 @@ export const mairimashitaWorld: WorldData = {
       name: 'Demonic Script (Makai-go)',
       type: 'language',
       tags: ['official', 'runes', 'magic', 'alphabet'],
+      languageFamily: ['Demonic / Makai Runic'],
       speakerCount: 'Universal across the Netherworld (Millions)',
       description: 'The universal spoken tongue and runic glyph writing system of the Netherworld, employed for spell incantations, Babyls textbooks, rank badges, and royal edicts.',
       traditions: 'Spell chants like *Cherusil* must be pronounced with absolute phonetic precision in Demonic Script, or the spell backfires violently.',
@@ -1016,6 +1017,7 @@ export const mairimashitaWorld: WorldData = {
       name: 'Human Tongue (Japanese)',
       type: 'language',
       tags: ['human', 'secret', 'manga', 'earth'],
+      languageFamily: ['Japonic (Human World)'],
       speakerCount: '1 native human in Makai (Iruma); 125M+ on Earth',
       description: 'The native spoken and written language of Suzuki Iruma. Completely unreadable to Netherworld demons—including Azazel Ameri—except through Iruma’s dramatic vocal translation of "First Love Memories".',
       traditions: 'Preserved secretly inside the Azazel household library through confiscated human-world shojo manga volumes.',
@@ -1054,6 +1056,10 @@ export const mairimashitaWorld: WorldData = {
       pairedConnectedNotes: ['note-demon-king-prophecy'],
       pairedOtherMyths: ['myth-demon-king-derkila'],
       pairedConnectedPolGroups: ['pol-thirteen-crowns', 'pol-babyls-student-council'],
+      pairedConnectedMagicGroups: ['mag-bloodline-circle'],
+      pairedSkills: ['abl-cherusil', 'abl-phoenix-blast'],
+      pairedItems: ['item-solomon-ring'],
+      spoilerNotes: 'The 13-rank system was originally shaped to cultivate a Demon King candidate worthy of Yodh (10).',
       customAttributes: {
         'Rank 1–5': 'Alef (1), Beth (2), Gimel (3), Daleth (4), He (5)',
         'Rank 6–10': 'Vav (6), Zain (7), Cheth (8), Tet (9), Yodh (10)'
@@ -1113,6 +1119,11 @@ export const mairimashitaWorld: WorldData = {
       pairedConnectedMyths: ['myth-demon-king-derkila'],
       pairedConnectedCultures: ['cul-demonic-nobility'],
       pairedEnemyReligiousGroups: ['rel-six-fingers'],
+      pairedConnectedOtherGroups: ['org-misfit-class'],
+      connectedEvents: ['evt-walter-park-incident', 'evt-harvest-festival'],
+      pairedSkills: ['abl-cherusil'],
+      pairedConnectedItems: ['item-solomon-ring'],
+      pairedConnectedProfessions: ['occ-babyls-professor'],
       spoilerNotes: 'Baal sits among the Thirteen Crowns while secretly orchestrating the Six Fingers to overthrow the Three Greats.',
       customAttributes: {
         'Seat Count': '13',
@@ -1143,6 +1154,10 @@ export const mairimashitaWorld: WorldData = {
       connectedRaces: ['spc-demon'],
       localCurrencies: ['cur-babyls-points'],
       pairedConnectedCultures: ['cul-demonic-nobility', 'cul-battler-culture'],
+      pairedAllyOtherGroups: ['org-misfit-class'],
+      pairedConnectedItems: ['item-hatsukoi-memory'],
+      pairedConnectedProfessions: ['occ-babyls-student'],
+      spoilerNotes: 'Azazel Ameri secretly reads First Love Memories in the Student Council chamber with Iruma.',
       customAttributes: {
         'Headquarters': 'Babyls Main Tower, Council Suite',
         'Secret Vault': 'Azazel Ameri’s First Love Memories Shelf'
@@ -1172,8 +1187,11 @@ export const mairimashitaWorld: WorldData = {
       leadingCharacters: ['char-sullivan'],
       localLanguages: ['lang-makai-script'],
       connectedRaces: ['spc-demon'],
-      pairedConnectedMyths: ['myth-demon-king-derkila'],
+      pairedConnectedMyths: ['myth-demon-king-derkila', 'myth-origin-solomon-ring'],
       pairedConnectedNotes: ['note-demon-king-prophecy'],
+      pairedConnectedItems: ['item-solomon-ring'],
+      pairedConnectedMagicGroups: ['mag-sullivan-circle'],
+      pairedAllyPolGroups: ['pol-thirteen-crowns'],
       customAttributes: {
         'Central Relic': 'The Ring of Gluttony (Solomon’s Ring)',
         'Sacred Site': 'The Royal One'
@@ -1255,6 +1273,12 @@ export const mairimashitaWorld: WorldData = {
       pairedConnectedCultures: ['cul-demonic-nobility', 'cul-battler-culture'],
       pairedAllyPolGroups: ['pol-babyls-student-council'],
       pairedEnemyReligiousGroups: ['rel-six-fingers'],
+      pairedConnectedOtherGroups: ['org-magitools-battler'],
+      pairedConnectedNotes: ['note-wicked-phase'],
+      pairedSkills: ['abl-pandoroola', 'abl-phoenix-blast'],
+      pairedConnectedItems: ['item-solomon-ring'],
+      pairedConnectedProfessions: ['occ-babyls-student'],
+      pairedConditions: ['cond-wicked-phase'],
       customAttributes: {
         'Roster Size': '13 Students (11 → 13 with Purson Soi)',
         'Signature Victory': 'Lilith’s Red Carpet (Music Festival)'
@@ -1285,6 +1309,9 @@ export const mairimashitaWorld: WorldData = {
       connectedRaces: ['spc-demon', 'spc-human'],
       localCurrencies: ['cur-babyls-points'],
       pairedConnectedCultures: ['cul-battler-culture'],
+      pairedConnectedOtherGroups: ['org-misfit-class'],
+      pairedConnectedProfessions: ['occ-babyls-student'],
+      pairedConnectedResources: ['res-mana-crystals'],
       spoilerNotes: 'Originally used by Amy Kiriwo as a cover to build a mana-bomb during the Battler Party before Iruma and the Ring stopped it.',
       customAttributes: {
         'Debut Project': 'Grand Finale Fireworks',
@@ -1314,8 +1341,11 @@ export const mairimashitaWorld: WorldData = {
       pairedCharacter: ['char-sullivan', 'char-iruma-suzuki'],
       pairedBelongingCharacter: ['char-sullivan'],
       pairedSkills: ['abl-cherusil'],
+      pairedSpells: ['abl-cherusil'],
       pairedItems: ['item-solomon-ring'],
       connectedLocations: ['loc-babyls-school', 'loc-sullivan-mansion'],
+      connectedEvents: ['evt-ceremony-duel', 'evt-walter-park-incident'],
+      pairedConnectedProfessions: ['occ-babyls-professor'],
       connectedRaces: ['spc-demon'],
       localLanguages: ['lang-makai-script'],
       spoilerNotes: 'Sullivan routinely pours massive amounts of his own Rank 9 mana into Iruma’s Ring of Gluttony.',
@@ -1420,9 +1450,12 @@ export const mairimashitaWorld: WorldData = {
       description: 'Magical handheld smartphones featuring tiny bat wings and demonic antennas, widely used across Makai for text messaging, Devilnet browsing, photos, and Evidol streaming.',
       lastModified: 1710000000000,
       connectedLocations: ['loc-babyls-school', 'loc-sullivan-mansion'],
+      leadingCharacters: ['char-iruma-suzuki'],
       pairedCharacter: ['char-iruma-suzuki', 'char-asmodeus-alice', 'char-valac-clara'],
       connectedRaces: ['spc-demon'],
       localLanguages: ['lang-makai-script'],
+      pairedConnectedProfessions: ['occ-babyls-student'],
+      pairedConnectedResources: ['res-mana-crystals'],
       customAttributes: {
         'Power Source': 'User Mana / Micro Mana Crystals',
         'Network': 'Devilnet'
@@ -1443,9 +1476,12 @@ export const mairimashitaWorld: WorldData = {
       description: 'Massive arcane pylons encircling Babyls to repel wild valley beasts, contain stray student spells, and neutralize aerial intrusions.',
       lastModified: 1710000000000,
       connectedLocations: ['loc-babyls-school'],
+      leadingCharacters: ['char-kallego-naberius', 'char-sullivan'],
       pairedConnectedResources: ['res-mana-crystals'],
       connectedRaces: ['spc-demon'],
       localLanguages: ['lang-makai-script'],
+      connectedEvents: ['evt-walter-park-incident'],
+      pairedConnectedProfessions: ['occ-babyls-professor'],
       customAttributes: {
         'Fuel': 'Mana Crystals (Madou-ishi)',
         'Coverage': 'Full Babyls Campus Perimeter'
@@ -1482,6 +1518,10 @@ export const mairimashitaWorld: WorldData = {
       pairedRacesSkills: ['spc-demon'],
       pairedEventSpells: ['evt-ceremony-duel'],
       pairedMagicGroupsSkills: ['mag-sullivan-circle'],
+      pairedPoliticalGroupsSkills: ['pol-thirteen-crowns'],
+      pairedConnectedProfessions: ['occ-babyls-student', 'occ-babyls-professor'],
+      relatedCultures: ['cul-demonic-nobility'],
+      pairedConnectedNotes: ['note-demon-king-prophecy'],
       spoilerNotes: 'The actual Japanese chant ("Abarabobora...") is a massive tongue-twister that Iruma read fluently because he thought it was a normal greeting.',
       customAttributes: {
         'Risk': 'Self-Detonation on Mispronunciation',
@@ -1514,7 +1554,10 @@ export const mairimashitaWorld: WorldData = {
       pairedLocationsSkills: ['loc-babyls-school'],
       pairedEventSkills: ['evt-harvest-festival'],
       pairedItemsUsing: ['item-solomon-ring'],
+      pairedItemsCommon: ['item-solomon-ring'],
       pairedConnectedProfessions: ['occ-babyls-student'],
+      pairedOtherGroupsSkills: ['org-misfit-class'],
+      pairedResourcesRequire: ['res-mana-crystals'],
       customAttributes: {
         'Teacher': 'Barbatos Bachiko',
         'Trigger Feather': 'Barbatos Crimson Feather'
@@ -1578,7 +1621,14 @@ export const mairimashitaWorld: WorldData = {
       pairedConnectedCharacter: ['char-iruma-suzuki'],
       pairedConnectedLocations: ['loc-babyls-school', 'loc-walter-park'],
       pairedSkillsUsing: ['abl-pandoroola', 'abl-cherusil'],
+      pairedSkillsCommon: ['abl-pandoroola', 'abl-cherusil'],
       pairedMagic: ['mag-sullivan-circle'],
+      pairedConnectedMagicGroups: ['mag-sullivan-circle'],
+      pairedConnectedPolGroups: ['pol-thirteen-crowns'],
+      pairedConnectedRelGroups: ['rel-devotees-derkila'],
+      pairedConnectedOtherGroups: ['org-misfit-class'],
+      pairedConnectedRaces: ['spc-human', 'spc-demon'],
+      pairedConnectedProfessions: ['occ-babyls-student'],
       pairedEvents: ['evt-walter-park-incident'],
       pairedMyths: ['myth-origin-solomon-ring', 'myth-demon-king-derkila'],
       pairedConnectedNotes: ['note-demon-king-prophecy'],
@@ -1610,7 +1660,10 @@ export const mairimashitaWorld: WorldData = {
       lastModified: 1710000000000,
       pairedConnectedCharacter: ['char-azazel-ameri', 'char-iruma-suzuki'],
       pairedConnectedLocations: ['loc-babyls-school'],
+      pairedConnectedPolGroups: ['pol-babyls-student-council'],
+      pairedConnectedRaces: ['spc-human'],
       relatedCultures: ['cul-demonic-nobility'],
+      pairedCurrencies: ['cur-makai-gella'],
       spoilerNotes: 'Iruma literally worked as an assistant on *First Love Memories* in Japan, which is why he knows every plot twist and sound effect.',
       customAttributes: {
         'Genre': 'Human Shojo Romance Manga',
@@ -1641,7 +1694,11 @@ export const mairimashitaWorld: WorldData = {
       localLanguages: ['lang-makai-script'],
       pairedConnectedPolGroups: ['pol-babyls-student-council'],
       pairedConnectedOtherGroups: ['org-misfit-class', 'org-magitools-battler'],
+      pairedConnectedMagicGroups: ['mag-bloodline-circle'],
+      pairedConnectedTechGroups: ['tech-gyphone'],
       pairedConnectedSkills: ['abl-cherusil', 'abl-pandoroola', 'abl-phoenix-blast'],
+      pairedConnectedItems: ['item-solomon-ring', 'item-hatsukoi-memory'],
+      relatedProfessions: ['occ-babyls-professor'],
       customAttributes: {
         'Graduation Requirement': 'Rank Daleth (4)',
         'Uniform': 'Dark Navy / Crimson-Trimmed Babyls Blazer'
@@ -1692,6 +1749,8 @@ export const mairimashitaWorld: WorldData = {
       pairedConnectedCharacter: ['char-iruma-suzuki'],
       pairedCharactersOther: ['char-iruma-suzuki'],
       pairedRacesOther: ['spc-demon'],
+      pairedOtherGroups: ['org-misfit-class'],
+      pairedItemsOther: ['item-solomon-ring'],
       pairedConnectedNotes: ['note-wicked-phase'],
       spoilerNotes: 'Iruma’s artificial Wicked Phase allowed him to unite the Misfit Class and claim the Royal One.',
       customAttributes: {
@@ -1716,6 +1775,7 @@ export const mairimashitaWorld: WorldData = {
       pairedConnectedCharacter: ['char-iruma-suzuki'],
       pairedCharactersPositive: ['char-iruma-suzuki'],
       pairedEventsPositive: ['evt-ceremony-duel'],
+      pairedRacesPositive: ['spc-human'],
       customAttributes: {
         'Origin': 'Human World Survival Childhood',
         'Weakness': 'Triggered only by danger (won’t dodge harmless hugs from Clara)'
@@ -1743,6 +1803,8 @@ export const mairimashitaWorld: WorldData = {
       lastModified: 1710000000000,
       connectedLocations: ['loc-babyls-school'],
       pairedConnectedTechGroups: ['tech-barrier-generators', 'tech-gyphone'],
+      pairedConnectedOtherGroups: ['org-magitools-battler'],
+      usedProfessions: ['occ-babyls-student', 'occ-babyls-professor'],
       customAttributes: {
         'Primary Use': 'Fuel for Magitools & Barrier Wards'
       }
@@ -1790,6 +1852,8 @@ export const mairimashitaWorld: WorldData = {
       pairedLocations: ['loc-walter-park', 'loc-babyls-school', 'loc-sullivan-mansion'],
       usedByRaces: ['spc-demon'],
       usedInPoliticalGroups: ['pol-thirteen-crowns'],
+      pairedItems: ['item-hatsukoi-memory'],
+      spoilerNotes: 'Sullivan lavishes Iruma with virtually unlimited Gella allowances for shopping, Walter Park, and treats.',
       customAttributes: {
         'Symbol': 'Gella (G)',
         'Issuer': 'Netherworld Treasury'
@@ -1809,6 +1873,7 @@ export const mairimashitaWorld: WorldData = {
       usedByRaces: ['spc-demon'],
       usedInPoliticalGroups: ['pol-babyls-student-council'],
       usedInOtherGroups: ['org-misfit-class', 'org-magitools-battler'],
+      spoilerNotes: 'Students frequently gamble or wager small amounts of CP—or trade them for rare cafeteria specials.',
       customAttributes: {
         'Redeemable At': 'Babyls Cafeteria & School Store',
         'Managed By': 'Babyls Administration & Student Council'
