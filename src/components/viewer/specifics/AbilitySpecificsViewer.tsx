@@ -79,50 +79,22 @@ export const AbilitySpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
 
     const traits = useMemo(() => parseTraitList(entity.traits), [entity.traits]);
 
-    const hasProfile = entity.spellSchool || entity.spellComponents || entity.castingTime || entity.spellRange || entity.spellDuration || entity.manaOrCost || entity.damageOrEffectScale;
+    const hasProfile = entity.spellComponents || entity.spellDuration;
 
     return (
         <div className="space-y-8">
 
-            {/* ── Spell / Skill Profile header ────────────────────────── */}
+            {/* ── Spell / Skill Duration & Components ────────────────── */}
             {hasProfile && (
                 <div className={`${t.card.panel} p-6 rounded-2xl`}>
-                    <h3 className={`text-xs font-black uppercase mb-4 tracking-widest ${t.colors.textAccent}`}>Spell / Skill Profile</h3>
-
-                    {/* School tag */}
-                    {entity.spellSchool && (
-                        <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-black uppercase tracking-widest mb-4 ${
-                            isRoyal
-                                ? 'bg-[#70121e]/10 border-[#c8a96e]/60 text-[#70121e]'
-                                : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400'
-                        }`}>
-                            <BookOpen size={11} />
-                            {entity.spellSchool}
-                        </div>
-                    )}
-
-                    {/* Stat chips row */}
+                    <h3 className={`text-xs font-black uppercase mb-4 tracking-widest ${t.colors.textAccent}`}>Duration &amp; Components</h3>
                     <div className="flex flex-wrap gap-2">
-                        {entity.castingTime && (
-                            <StatChip icon={Clock} label="Casting Time" value={entity.castingTime} isRoyal={isRoyal} />
-                        )}
-                        {entity.spellRange && (
-                            <StatChip icon={Target} label="Range" value={entity.spellRange} isRoyal={isRoyal} />
-                        )}
                         {entity.spellDuration && (
                             <StatChip icon={Layers} label="Duration" value={entity.spellDuration} isRoyal={isRoyal} />
                         )}
-                        {entity.manaOrCost && (
-                            <StatChip icon={Clock} label="Cost" value={entity.manaOrCost} isRoyal={isRoyal} />
-                        )}
-                        {entity.damageOrEffectScale && (
-                            <StatChip icon={Sparkles} label="Effect Scale" value={entity.damageOrEffectScale} isRoyal={isRoyal} />
-                        )}
                     </div>
-
-                    {/* Components */}
                     {entity.spellComponents && (
-                        <div className={`mt-4 text-sm ${t.typography.body}`}>
+                        <div className={`mt-3 text-sm ${t.typography.body}`}>
                             <span className={`text-[9px] font-black uppercase tracking-widest mr-2 ${isRoyal ? 'text-[#70121e]' : 'text-yellow-400'}`}>Components:</span>
                             {entity.spellComponents}
                         </div>

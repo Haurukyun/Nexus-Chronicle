@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { CodexHeader, WikiHeader, RoyalHeader } from './ViewerHeaders';
 import { CharacterStatBlock } from './CharacterStatBlock';
+import { EntityQuickInfobox } from './EntityQuickInfobox';
 import { WikiInfobox } from './WikiInfobox';
 import { FieldRow, LinksDisplay, MarkdownRenderer } from '../ui';
 import { NexusImage } from '../ui/NexusImage';
@@ -532,42 +533,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         {showCharacterStatBlock ? (
                             <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
                         ) : (
-                            <div className="bg-[#3f0d19] text-[#fef08a] border-4 border-[#c8a96e] rounded-3xl p-6 shadow-2xl space-y-4">
-                                {entity.imageUri && (
-                                    <div className="w-full aspect-square rounded-2xl overflow-hidden border border-[#c8a96e]/40 shadow-lg">
-                                        <NexusImage src={entity.imageUri} className="w-full h-full object-cover" containerClassName="w-full h-full" />
-                                    </div>
-                                )}
-                                <div className="text-center border-b border-[#c8a96e]/30 pb-3">
-                                    <span className="text-[9px] font-black uppercase tracking-[0.25em] text-[#e6c687]">Record Vitals</span>
-                                    <h3 className="font-serif font-black text-lg text-[#e6c687] uppercase mt-1">{entity.name}</h3>
-                                </div>
-                                <div className="space-y-2 text-sm">
-                                    <div className="flex justify-between">
-                                        <span className="text-[#c8a96e] font-bold text-[10px] uppercase tracking-widest">Type</span>
-                                        <span className="text-white text-[11px]">{TYPE_LABELS[entity.type as EntityType]}</span>
-                                    </div>
-                                    {entity.tags?.length ? (
-                                        <div className="flex justify-between">
-                                            <span className="text-[#c8a96e] font-bold text-[10px] uppercase tracking-widest">Tags</span>
-                                            <span className="text-white text-[11px]">{entity.tags.join(', ')}</span>
-                                        </div>
-                                    ) : null}
-                                    {parentEntity && (
-                                        <div className="flex justify-between items-baseline">
-                                            <span className="text-[#c8a96e] font-bold text-[10px] uppercase tracking-widest">Hierarchy</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => onNavigate(parentEntity.id)}
-                                                className="text-[#fef08a] hover:text-white font-bold hover:underline text-[11px] text-right cursor-pointer"
-                                                title={`Navigate to ${parentEntity.name}`}
-                                            >
-                                                {parentEntity.name}
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} onNavigate={onNavigate} />
                         )}
                     </>
                 ) : isWiki ? (
@@ -593,35 +559,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                     <>
                         {showCharacterStatBlock && <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />}
                         {!showCharacterStatBlock && (
-                            <div className="bg-slate-900/40 p-8 rounded-[2rem] border border-slate-800 h-fit sticky top-10 space-y-6">
-                                {entity.imageUri && (
-                                    <div className="w-full aspect-square rounded-2xl overflow-hidden border border-slate-700/60 shadow-xl">
-                                        <NexusImage src={entity.imageUri} className="w-full h-full object-cover" containerClassName="w-full h-full" />
-                                    </div>
-                                )}
-                                <div>
-                                    <h3 className="text-[10px] font-black text-[#fef08a] uppercase tracking-[0.4em] mb-6 border-b border-slate-800/60 pb-3">Record Vitals</h3>
-                                    <div className="space-y-6">
-                                        <FieldRow label="Type" value={TYPE_LABELS[entity.type as EntityType]} />
-                                        <FieldRow label="Template" value={entity.docTemplate?.join(', ') || (entity as any).documentTemplate || "Generic"} />
-                                        <FieldRow label="Order" value={entity.order || (entity as any).orderNumber} />
-                                        <FieldRow label="Status" value={(entity as any).status || (entity.deadSwitch ? 'Lost' : 'Active')} />
-                                        <FieldRow
-                                            label="Hierarchy"
-                                            value={parentEntity ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => onNavigate(parentEntity.id)}
-                                                    className="text-left font-bold hover:underline transition-colors cursor-pointer text-[#fef08a]"
-                                                    title={`Navigate to ${parentEntity.name}`}
-                                                >
-                                                    {parentEntity.name}
-                                                </button>
-                                            ) : null}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} onNavigate={onNavigate} />
                         )}
 
                         {/* Custom Attributes */}

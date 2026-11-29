@@ -105,10 +105,6 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                         <Compass size={14} /> Geographic Intelligence & Atlas Anchor
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-10">
-                        <FieldRow label="Type" value={loc.locationType} />
-                        <FieldRow label="Population" value={loc.population} />
-                        <FieldRow label="Size" value={loc.size} />
-                        {show('threatLevel') && <FieldRow label="Threat Level" value={loc.threatLevel} />}
                         <FieldRow label="Founded" value={loc.dateOfCreation} />
                         <FieldRow label="Ended" value={loc.dateOfEnd} />
                         {show('threatLevel') && <FieldRow label="Travel & Access" value={loc.travelAndAccess} fullWidth />}

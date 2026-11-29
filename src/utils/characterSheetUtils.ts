@@ -9,6 +9,7 @@ import { WorldEntity, Character, EntityType } from '../types';
 import { TYPE_LABELS } from '../constants';
 import { isEntityDeceased, getEntityAliases } from './documentModeUtils';
 import { getRelationalNote } from './relationalNotesUtils';
+import { parseTraitList } from './traitListUtils';
 
 /**
  * Escapes HTML characters.
@@ -92,14 +93,33 @@ export function generateCharacterSheetHtml(
         { label: 'Class / Calling', value: professions.join(', ') || 'Unspecified' },
         { label: 'Gender / Sex', value: anyChar.sex || 'Unspecified' },
         { label: 'Age', value: anyChar.age ? `${anyChar.age} years` : 'Unspecified' },
+        ...(anyChar.height ? [{ label: 'Height', value: String(anyChar.height) }] : []),
+        ...(anyChar.weight ? [{ label: 'Weight', value: String(anyChar.weight) }] : []),
         { label: 'Birth Date', value: anyChar.birthDate || anyChar.dateOfBirth || 'Unknown' },
         ...(isDeceased ? [{ label: 'Death Date', value: anyChar.deathDate || anyChar.dateOfDeath || 'Unknown' }] : []),
-        { label: 'Status', value: isDeceased ? 'Deceased / Fallen †' : 'Living' },
+        { label: 'Status', value: anyChar.characterStatus || (isDeceased ? 'Deceased / Fallen †' : 'Living') },
+        ...(anyChar.alignment ? [{ label: 'Alignment', value: String(anyChar.alignment) }] : []),
+        ...(anyChar.combatRole ? [{ label: 'Combat Role', value: String(anyChar.combatRole) }] : []),
+        ...(anyChar.firstAppearance ? [{ label: 'First Appearance', value: String(anyChar.firstAppearance) }] : []),
         { label: 'Origin Realm', value: originLocation.join(', ') || 'Unknown' },
         { label: 'Current Anchor', value: currentLocation.join(', ') || 'Wandering' },
         ...(demiseLocation.length > 0 ? [{ label: 'Resting Place', value: demiseLocation.join(', ') }] : []),
         ...(anyChar.powerLevel ? [{ label: 'Power / Rating', value: String(anyChar.powerLevel) }] : []),
     ];
+
+    const personalityList = parseTraitList(anyChar.personalityTraits);
+    const uniqueFeaturesList = parseTraitList(anyChar.traits);
+    const motivationsList = parseTraitList(anyChar.motivations);
+    const flawsList = parseTraitList(anyChar.flawsAndFears);
+    const mannerismsList = parseTraitList(anyChar.mannerisms);
+    const possessedItemsList = parseTraitList(anyChar.possessedItems);
+    const knownSkillsList = parseTraitList(anyChar.knownSkills);
+    const knownSpellsList = parseTraitList(anyChar.knownSpells);
+    const knownMagicList = parseTraitList(anyChar.knownMagic);
+    const knownTechList = parseTraitList(anyChar.knownTech);
+
+    const renderTraitChips = (list: Array<{ name: string; note?: string }>, prefix = '') =>
+        list.map(item => `<span class="lore-chip">${prefix}${escapeHtml(item.name)}${item.note ? ` <em style="opacity:0.7;">— ${escapeHtml(item.note)}</em>` : ''}</span>`).join('');
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -607,22 +627,40 @@ export function generateCharacterSheetHtml(
                     </div>
                 </section>
 
-                ${(abilities.length > 0 || magicSchools.length > 0 || techBranches.length > 0) ? `
+                ${(personalityList.length > 0 || uniqueFeaturesList.length > 0 || motivationsList.length > 0 || flawsList.length > 0 || mannerismsList.length > 0) ? `
+                    <section class="sheet-section">
+                        <h2 class="section-title">Personality, Motivations &amp; Quirks</h2>
+                        <div class="chip-list">
+                            ${renderTraitChips(personalityList)}
+                            ${renderTraitChips(uniqueFeaturesList, '✦ ')}
+                            ${renderTraitChips(motivationsList, '🎯 ')}
+                            ${renderTraitChips(flawsList, '⚠️ ')}
+                            ${renderTraitChips(mannerismsList, '💬 ')}
+                        </div>
+                    </section>
+                ` : ''}
+
+                ${(abilities.length > 0 || magicSchools.length > 0 || techBranches.length > 0 || knownSkillsList.length > 0 || knownSpellsList.length > 0 || knownMagicList.length > 0 || knownTechList.length > 0) ? `
                     <section class="sheet-section">
                         <h2 class="section-title">Abilities, Magic & Disciplines</h2>
                         <div class="chip-list">
                             ${abilities.map(a => `<span class="lore-chip">⚡ ${escapeHtml(a)}</span>`).join('')}
                             ${magicSchools.map(m => `<span class="lore-chip">✨ ${escapeHtml(m)}</span>`).join('')}
                             ${techBranches.map(t => `<span class="lore-chip">⚙️ ${escapeHtml(t)}</span>`).join('')}
+                            ${renderTraitChips(knownSkillsList, '⚡ ')}
+                            ${renderTraitChips(knownSpellsList, '✨ ')}
+                            ${renderTraitChips(knownMagicList, '🔮 ')}
+                            ${renderTraitChips(knownTechList, '⚙️ ')}
                         </div>
                     </section>
                 ` : ''}
 
-                ${items.length > 0 ? `
+                ${(items.length > 0 || possessedItemsList.length > 0) ? `
                     <section class="sheet-section">
                         <h2 class="section-title">Armaments, Relics & Possessions</h2>
                         <div class="chip-list">
                             ${items.map(i => `<span class="lore-chip">🗡️ ${escapeHtml(i)}</span>`).join('')}
+                            ${renderTraitChips(possessedItemsList, '🎒 ')}
                         </div>
                     </section>
                 ` : ''}

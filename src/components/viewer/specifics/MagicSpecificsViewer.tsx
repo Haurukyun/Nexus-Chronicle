@@ -19,8 +19,7 @@ export const MagicSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
     const show = (key: string) => isFieldVisible(world, 'magic', key);
 
     const hasProfile = hasAnyContent(
-        entity.magicSource, entity.castingMedium,
-        entity.typeMagic, entity.formMagic, entity.creationTime, entity.endTIme,
+        entity.creationTime, entity.endTIme,
         entity.leaders, entity.followerName, entity.users, entity.followers,
         entity.localLanguages, entity.pairedConnectedMyths
     );
@@ -48,10 +47,6 @@ export const MagicSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
             {(!hideEmpty || hasProfile) && hasProfile && (
                 <ViewerSectionCard id="section-profile" title="Arcane System & Vital Records">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
-                        {show('magicSource') && <FieldRow label="Magic Source" value={entity.magicSource} />}
-                        {show('magicSource') && <FieldRow label="Casting Medium" value={entity.castingMedium} />}
-                        <FieldRow label="Type" value={entity.typeMagic} />
-                        <FieldRow label="General Schools" value={entity.formMagic} />
                         <FieldRow label="Date of Origin" value={entity.creationTime} />
                         <FieldRow label="Date of End" value={entity.endTIme} />
                         <FieldRow label="Leading Figures" value={entity.leaders} />

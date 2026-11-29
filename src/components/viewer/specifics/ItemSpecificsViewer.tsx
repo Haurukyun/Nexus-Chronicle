@@ -107,36 +107,17 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
 
     return (
         <div className="space-y-8">
-            {/* ── Item Vitals header ──────────────────────────────────── */}
-            {(entity.itemRarity || entity.itemType || entity.itemOrigin || entity.weightAndSize || entity.attunementRequired) && (
+            {/* ── Attunement Vitals ──────────────────────────────────── */}
+            {entity.attunementRequired && (
                 <div className={`${t.card.panel} p-6 rounded-2xl`}>
-                    <h3 className={`text-xs font-black uppercase mb-4 tracking-widest ${t.colors.textAccent}`}>Item Vitals</h3>
-                    <div className="flex flex-wrap gap-3">
-                        {entity.itemRarity && (
-                            <div className={`flex flex-col items-center px-4 py-2.5 rounded-xl border text-center ${rarityClass}`}>
-                                <span className="text-[9px] font-black uppercase tracking-widest mb-0.5 opacity-70">Rarity</span>
-                                <span className="text-xs font-bold">{entity.itemRarity}</span>
-                            </div>
-                        )}
-                        {entity.itemType && (
-                            <Chip label="Type" value={entity.itemType} isRoyal={isRoyal} />
-                        )}
-                        {entity.itemOrigin && (
-                            <Chip label="Origin" value={entity.itemOrigin} isRoyal={isRoyal} />
-                        )}
-                        {entity.weightAndSize && (
-                            <Chip label="Weight & Size" value={entity.weightAndSize} isRoyal={isRoyal} />
-                        )}
-                        {entity.attunementRequired && (
-                            <div className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold ${
-                                isRoyal
-                                    ? 'bg-[#70121e]/10 border-[#c8a96e]/60 text-[#70121e]'
-                                    : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400'
-                            }`}>
-                                <Lock size={12} />
-                                Requires Attunement
-                            </div>
-                        )}
+                    <h3 className={`text-xs font-black uppercase mb-3 tracking-widest ${t.colors.textAccent}`}>Attunement</h3>
+                    <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold ${
+                        isRoyal
+                            ? 'bg-[#70121e]/10 border-[#c8a96e]/60 text-[#70121e]'
+                            : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400'
+                    }`}>
+                        <Lock size={12} />
+                        Requires Attunement
                     </div>
                     {entity.attunementNotes && (
                         <p className={`mt-3 text-sm leading-relaxed ${t.typography.body}`}>{entity.attunementNotes}</p>

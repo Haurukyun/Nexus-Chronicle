@@ -19,8 +19,7 @@ export const TechSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
     const show = (key: string) => isFieldVisible(world, 'tech', key);
 
     const hasProfile = hasAnyContent(
-        entity.techTier, entity.availability, entity.powerSource, entity.inventorOrOrigin,
-        entity.typeTech, entity.formTech, entity.creationTime, entity.endTIme,
+        entity.formTech, entity.creationTime, entity.endTIme,
         entity.leaders, entity.population, entity.followerName, entity.followers,
         entity.localLanguages, entity.pairedConnectedMyths
     );
@@ -48,11 +47,6 @@ export const TechSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
             {(!hideEmpty || hasProfile) && hasProfile && (
                 <ViewerSectionCard id="section-profile" title="Technical & Vital Records">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
-                        {show('techTier') && <FieldRow label="Tech Tier" value={entity.techTier} />}
-                        {show('techTier') && <FieldRow label="Availability" value={entity.availability} />}
-                        {show('techTier') && <FieldRow label="Power Source" value={entity.powerSource} />}
-                        {show('techTier') && <FieldRow label="Inventor / Origin" value={entity.inventorOrOrigin} />}
-                        <FieldRow label="Type" value={entity.typeTech} />
                         <FieldRow label="Scientific Branches" value={entity.formTech} />
                         <FieldRow label="Date of Creation" value={entity.creationTime} />
                         <FieldRow label="Date of End" value={entity.endTIme} />

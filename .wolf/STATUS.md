@@ -6,11 +6,17 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (06:36)
+> Last updated: 2026-11-29 (06:51)
 
 ---
 
 ## ✅ Done
+
+- **feat: non-character Quick Infobox sidebar, viewer deduplication & printable Character Sheet sync (`EntityQuickInfobox.tsx`, `EntityViewer.tsx`, `*SpecificsViewer.tsx`, `characterSheetUtils.ts`) (2026-11-29)**:
+  - Created `EntityQuickInfobox.tsx` and wired it into `EntityViewer.tsx` for all non-character entities in Royal Codex and Sovereign/Grand Voyager, displaying portrait, type, hierarchy, tags, and entity-specific quick-glance vitals inside themed inset cards.
+  - Deduplicated sidebar vitals from main viewer cards in `LocationSpecificsViewer.tsx`, `TechSpecificsViewer.tsx`, `MagicSpecificsViewer.tsx`, `ItemSpecificsViewer.tsx`, and `AbilitySpecificsViewer.tsx`.
+  - Updated `generateCharacterSheetHtml` in `characterSheetUtils.ts` to include `characterStatus`, `alignment`, `combatRole`, `firstAppearance`, `height`, `weight`, and `parseTraitList`-formatted `personalityTraits`, `traits`, `motivations`, `flawsAndFears`, `mannerisms`, `possessedItems`, `knownSkills`, `knownSpells`, `knownMagic`, and `knownTech`.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **fix: Royal Codex pennant border inset & Quick Intel card polish (`CharacterStatBlock.tsx`) (2026-11-29)**:
   - Adjusted the dual gold SVG contour coordinates (`1.5,1` outer / `3.2,2.2` inner) and increased container padding (`px-7 pt-8 pb-14`) so the portrait frame and text sit cleanly inside the inner gold border with zero overlap or edge crowding.
