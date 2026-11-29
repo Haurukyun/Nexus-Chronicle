@@ -93,8 +93,29 @@ export const ReligionSpecifics: React.FC<Props> = ({ entity, allEntities, onUpda
                     />
                 </div>
             </EditorGroup>
-            {(show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
-            <EditorGroup title="Priesthood, Dogma & Sacred Relics" icon={Crown}>
+            {(show('mottoOrCreed') || show('entryRequirements') || show('publicVsSecretAgenda') || show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
+            <EditorGroup title="Creed, Priesthood, Dogma & Sacred Relics" icon={Crown}>
+                {show('mottoOrCreed') && (
+                    <>
+                        <FormInput label="Sacred Motto / Prayer" value={entity.mottoOrCreed || ''} placeholder="Official creed, invocation, or sacred phrase..." onChange={(v: string) => onUpdate({ ...entity, mottoOrCreed: v })} gridSpan={6} />
+                        <FormInput label="Vestments & Sacred Symbols" value={entity.uniformAndSymbols || ''} placeholder="Robes, holy symbol, sigil, colors..." onChange={(v: string) => onUpdate({ ...entity, uniformAndSymbols: v })} gridSpan={6} />
+                        <FormInput label="Tithes & Sustenance" value={entity.fundingAndResources || ''} placeholder="Tithes, offerings, pilgrim alms, endowments..." onChange={(v: string) => onUpdate({ ...entity, fundingAndResources: v })} gridSpan={6} />
+                    </>
+                )}
+                {show('publicVsSecretAgenda') && (
+                    <FormInput label="Public Dogma vs. Inner Mystery" value={entity.publicVsSecretAgenda || ''} placeholder="Exoteric teachings vs. esoteric truth..." onChange={(v: string) => onUpdate({ ...entity, publicVsSecretAgenda: v })} gridSpan={6} />
+                )}
+                {show('entryRequirements') && (
+                <TraitListEditor
+                    label="Initiation & Ordination Requirements"
+                    value={entity.entryRequirements || ''}
+                    onChange={(v) => onUpdate({ ...entity, entryRequirements: v })}
+                    suggestions={mergeSuggestions(['Vow of Poverty', 'Baptism / Purification', 'Pilgrimage', 'Scriptural Exam', 'Bloodline Blessing', 'Trial of Faith'], customSuggestions['religious'])}
+                    placeholder="Add initiation or ordination rite..."
+                    gridSpan={12}
+                    suggestionCategory="religious"
+                />
+                )}
                 {show('hierarchyRanks') && (
                 <TraitListEditor
                     label="Priesthood & Holy Hierarchy"

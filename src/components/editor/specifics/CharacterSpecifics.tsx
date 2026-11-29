@@ -74,6 +74,19 @@ export const CharacterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                     </div>
                 )}
 
+                {showField('characterStatus') && (
+                    <>
+                        <FormInput label="Status" value={entity.characterStatus || ""} options={['Active / Alive', 'Missing', 'Imprisoned', 'Retired', 'Deceased', 'Unknown']} onChange={(v: string) => onUpdate({ ...entity, characterStatus: v })} gridSpan={6} />
+                        <FormInput label="Alignment / Ethos" value={entity.alignment || ""} options={['Lawful Good', 'Neutral Good', 'Chaotic Good', 'Lawful Neutral', 'True Neutral', 'Chaotic Neutral', 'Lawful Evil', 'Neutral Evil', 'Chaotic Evil', 'Unaligned']} onChange={(v: string) => onUpdate({ ...entity, alignment: v })} gridSpan={6} />
+                    </>
+                )}
+                {showField('combatRole') && (
+                    <>
+                        <FormInput label="Combat Role / Archetype" value={entity.combatRole || ""} options={['Vanguard', 'Striker', 'Glass Cannon', 'Support', 'Strategist', 'Controller', 'Scout / Assassin', 'Non-Combatant']} onChange={(v: string) => onUpdate({ ...entity, combatRole: v })} gridSpan={6} />
+                        <FormInput label="First Appearance (Chapter / Arc)" value={entity.firstAppearance || ""} placeholder="e.g. Chapter 1, Entrance Ceremony..." onChange={(v: string) => onUpdate({ ...entity, firstAppearance: v })} gridSpan={6} />
+                    </>
+                )}
+
                 {showField('sex') && <FormInput label="Sex" value={entity.sex || ""} options={['Male', 'Female', 'Non-binary', 'Fluid', 'Other']} onChange={(v: string) => onUpdate({ ...entity, sex: v })} gridSpan={3} />}
                 {showField('age') && <FormInput label="Age" value={entity.age || ""} onChange={(v: string) => onUpdate({ ...entity, age: v })} gridSpan={3} />}
                 {showField('height') && <FormInput label="Height" value={entity.height || ""} onChange={(v: string) => onUpdate({ ...entity, height: v })} gridSpan={3} />}
@@ -144,6 +157,39 @@ export const CharacterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                         gridSpan={showField('personalityTraits') ? 6 : 12}
                         suggestionCategory="character"
                     />
+                )}
+
+                {/* Phase 2 Narrative & RP Depth: Motivations, Flaws & Mannerisms */}
+                {showField('motivations') && (
+                    <>
+                        <TraitListEditor
+                            label="Motivations & Goals"
+                            value={entity.motivations || ''}
+                            onChange={v => onUpdate({ ...entity, motivations: v })}
+                            suggestions={mergeSuggestions(['Protect loved ones', 'Seek truth', 'Accumulate power', 'Redemption', 'Revenge', 'Survive', 'Live peacefully', 'Uncover lost lore'], customSuggestions['character'])}
+                            placeholder="Add goal or desire..."
+                            gridSpan={4}
+                            suggestionCategory="character"
+                        />
+                        <TraitListEditor
+                            label="Flaws & Fears"
+                            value={entity.flawsAndFears || ''}
+                            onChange={v => onUpdate({ ...entity, flawsAndFears: v })}
+                            suggestions={mergeSuggestions(['Overconfident', 'Cannot refuse a plea', 'Fear of abandonment', 'Reckless', 'Paranoid', 'Stubborn pride', 'Haunted by past'], customSuggestions['character'])}
+                            placeholder="Add flaw or phobia..."
+                            gridSpan={4}
+                            suggestionCategory="character"
+                        />
+                        <TraitListEditor
+                            label="Mannerisms & Habits"
+                            value={entity.mannerisms || ''}
+                            onChange={v => onUpdate({ ...entity, mannerisms: v })}
+                            suggestions={mergeSuggestions(['Taps fingers when thinking', 'Speaks softly', 'Adjusts glasses', 'Nervous laugh', 'Always stands near exits', 'Quotes proverbs'], customSuggestions['character'])}
+                            placeholder="Add quirk or catchphrase..."
+                            gridSpan={4}
+                            suggestionCategory="character"
+                        />
+                    </>
                 )}
 
                 {/* Flexible Stat Block Engine (Standard D20 / Custom Stats & Meters / None) */}
@@ -408,14 +454,73 @@ export const CharacterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                     );
                 })()}
 
-                {showField('possessedItems') && <FormInput label={getGenreFieldLabel(genre, 'possessedItems', 'Equipment')} value={entity.possessedItems || ""} onChange={(v: string) => onUpdate({ ...entity, possessedItems: v })} gridSpan={4} />}
-                {showField('possessedCurrencies') && <FormInput label={getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth')} value={entity.possessedCurrencies || ""} onChange={(v: string) => onUpdate({ ...entity, possessedCurrencies: v })} gridSpan={4} />}
-                {showField('knownSkills') && <FormInput label="Legacy Skills" value={entity.knownSkills || ""} onChange={(v: string) => onUpdate({ ...entity, knownSkills: v })} gridSpan={4} />}
-
-                {showField('knownMagic') && <FormInput label={getGenreFieldLabel(genre, 'knownMagic', 'Spells')} value={entity.knownSpells || ""} onChange={(v: string) => onUpdate({ ...entity, knownSpells: v })} gridSpan={4} />}
-                {showField('knownLanguage') && <FormInput label="Languages" value={entity.knownLanguage || ""} onChange={(v: string) => onUpdate({ ...entity, knownLanguage: v })} gridSpan={4} />}
-                {showField('knownMagic') && <FormInput label="Teachings" value={entity.knownMagic || ""} onChange={(v: string) => onUpdate({ ...entity, knownMagic: v })} gridSpan={4} />}
-                {showField('knownTech') && <FormInput label={getGenreFieldLabel(genre, 'knownTech', 'Technologies / Cyberware')} value={entity.knownTech || ""} onChange={(v: string) => onUpdate({ ...entity, knownTech: v })} gridSpan={4} />}
+                {showField('possessedItems') && (
+                    <TraitListEditor
+                        label={getGenreFieldLabel(genre, 'possessedItems', 'Equipment & Possessions')}
+                        value={entity.possessedItems || ''}
+                        onChange={v => onUpdate({ ...entity, possessedItems: v })}
+                        suggestions={mergeSuggestions(['Enchanted Weapon', 'Signet Ring', 'Grimoire', 'Healing Potion', 'Traveler Cloak', 'Family Heirloom'], customSuggestions['character'])}
+                        placeholder="Add item or gear (e.g. Ring of Gluttony)..."
+                        gridSpan={6}
+                        suggestionCategory="character"
+                    />
+                )}
+                {showField('possessedCurrencies') && (
+                    <TraitListEditor
+                        label={getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth & Currencies')}
+                        value={entity.possessedCurrencies || ''}
+                        onChange={v => onUpdate({ ...entity, possessedCurrencies: v })}
+                        suggestions={mergeSuggestions(['Gold Coins', 'Noble Stipend', 'Guild Credits', 'Barter Goods'], customSuggestions['character'])}
+                        placeholder="Add currency or wealth..."
+                        gridSpan={6}
+                        suggestionCategory="character"
+                    />
+                )}
+                {showField('knownSkills') && (
+                    <TraitListEditor
+                        label="Known Skills & Abilities"
+                        value={entity.knownSkills || ''}
+                        onChange={v => onUpdate({ ...entity, knownSkills: v })}
+                        suggestions={mergeSuggestions(['Swordsmanship', 'Archery', 'Stealth', 'Diplomacy', 'Alchemy', 'Tactical Command'], customSuggestions['character'])}
+                        placeholder="Add skill or ability..."
+                        gridSpan={6}
+                        suggestionCategory="character"
+                    />
+                )}
+                {showField('knownMagic') && (
+                    <TraitListEditor
+                        label={getGenreFieldLabel(genre, 'knownMagic', 'Known Spells & Magic')}
+                        value={entity.knownSpells || ''}
+                        onChange={v => onUpdate({ ...entity, knownSpells: v })}
+                        suggestions={mergeSuggestions(['Fireball', 'Barrier Ward', 'Telekinesis', 'Healing Light', 'Illusion', 'Bloodline Art'], customSuggestions['character'])}
+                        placeholder="Add spell or bloodline art..."
+                        gridSpan={6}
+                        suggestionCategory="character"
+                    />
+                )}
+                {showField('knownMagic') && (
+                    <TraitListEditor
+                        label="Magical Teachings & Traditions"
+                        value={entity.knownMagic || ''}
+                        onChange={v => onUpdate({ ...entity, knownMagic: v })}
+                        suggestions={mergeSuggestions(['Arcane Evocation', 'Bloodline Sorcery', 'Rune Craft', 'Summoning'], customSuggestions['character'])}
+                        placeholder="Add magical teaching..."
+                        gridSpan={6}
+                        suggestionCategory="character"
+                    />
+                )}
+                {showField('knownTech') && (
+                    <TraitListEditor
+                        label={getGenreFieldLabel(genre, 'knownTech', 'Technologies / Cyberware')}
+                        value={entity.knownTech || ''}
+                        onChange={v => onUpdate({ ...entity, knownTech: v })}
+                        suggestions={mergeSuggestions(['Magitool', 'Communicator', 'Cybernetic Implant', 'Aegis Ward'], customSuggestions['character'])}
+                        placeholder="Add technology or gadget..."
+                        gridSpan={6}
+                        suggestionCategory="character"
+                    />
+                )}
+                {showField('knownLanguage') && <FormInput label="Languages" value={entity.knownLanguage || ""} onChange={(v: string) => onUpdate({ ...entity, knownLanguage: v })} gridSpan={12} />}
 
                 <SmartSelect label="Connected Items" ids={entity.pairedConnectedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedItems: ids })} onCreate={onCreateNew} gridSpan={6} />
                 <SmartSelect label="Resources" ids={entity.pairedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedResources: ids })} onCreate={onCreateNew} gridSpan={6} />

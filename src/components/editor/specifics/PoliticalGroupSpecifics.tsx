@@ -92,8 +92,29 @@ export const PoliticalGroupSpecifics: React.FC<Props> = ({ entity, allEntities, 
                     />
                 </div>
             </EditorGroup>
-            {(show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
-            <EditorGroup title="Hierarchy, Doctrine & Assets" icon={Crown}>
+            {(show('mottoOrCreed') || show('entryRequirements') || show('publicVsSecretAgenda') || show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
+            <EditorGroup title="Identity, Hierarchy, Doctrine & Assets" icon={Crown}>
+                {show('mottoOrCreed') && (
+                    <>
+                        <FormInput label="Motto / National Creed" value={entity.mottoOrCreed || ''} placeholder="Official motto, oath, or slogan..." onChange={(v: string) => onUpdate({ ...entity, mottoOrCreed: v })} gridSpan={6} />
+                        <FormInput label="Heraldry, Colors & Symbols" value={entity.uniformAndSymbols || ''} placeholder="Banner, crest, regalia, colors..." onChange={(v: string) => onUpdate({ ...entity, uniformAndSymbols: v })} gridSpan={6} />
+                        <FormInput label="State Funding & Revenue" value={entity.fundingAndResources || ''} placeholder="Taxation, tariffs, tribute, royal coffers..." onChange={(v: string) => onUpdate({ ...entity, fundingAndResources: v })} gridSpan={6} />
+                    </>
+                )}
+                {show('publicVsSecretAgenda') && (
+                    <FormInput label="Public Face vs. Secret Agenda" value={entity.publicVsSecretAgenda || ''} placeholder="Official platform vs. hidden geopolitical goal..." onChange={(v: string) => onUpdate({ ...entity, publicVsSecretAgenda: v })} gridSpan={6} />
+                )}
+                {show('entryRequirements') && (
+                <TraitListEditor
+                    label="Citizenship & Entry Requirements"
+                    value={entity.entryRequirements || ''}
+                    onChange={(v) => onUpdate({ ...entity, entryRequirements: v })}
+                    suggestions={mergeSuggestions(['Birthright', 'Noble Lineage', 'Oath of Allegiance', 'Military Service', 'Property Ownership', 'Council Vote'], customSuggestions['political'])}
+                    placeholder="Add citizenship or membership requirement..."
+                    gridSpan={12}
+                    suggestionCategory="political"
+                />
+                )}
                 {show('hierarchyRanks') && (
                 <TraitListEditor
                     label="Hierarchy & Leadership Ranks"

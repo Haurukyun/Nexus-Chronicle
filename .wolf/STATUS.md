@@ -6,11 +6,17 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (03:46)
+> Last updated: 2026-11-29 (03:55)
 
 ---
 
 ## ✅ Done
+
+- **feat: Phase 2 — Core Worldbuilding Pillars: Character, Location & Faction/School sheets (`types.ts`, `fieldVisibilityUtils.ts`, `CharacterSpecifics*`, `LocationSpecifics*`, `OrganizationSpecifics*`, `PoliticalGroupSpecifics*`, `ReligionSpecifics*`) (2026-11-29)**:
+  - **Character**: Added `characterStatus`, `alignment`, `combatRole`, `firstAppearance`, `motivations`, `flawsAndFears`, `mannerisms`; converted `possessedItems`, `possessedCurrencies`, `knownSkills`, `knownSpells`, `knownMagic`, `knownTech` to `TraitListEditor`s and rendered them with `BulletListDisplay` in `CharacterSpecificsViewer.tsx`.
+  - **Location**: Added `threatLevel`, `travelAndAccess`, `atmosphereNotes`, `governanceAndLaws`, `economyAndTrade`, `subLocations` (plus `'Academy / School'` type option) in `LocationSpecifics.tsx` & `LocationSpecificsViewer.tsx`; upgraded `traditionsAndCustoms` to `MarkdownRenderer` and `unusualFeatures` to `BulletListDisplay`.
+  - **Organization / PoliticalGroup / Religion**: Added `mottoOrCreed`, `uniformAndSymbols`, `fundingAndResources`, `publicVsSecretAgenda`, and `entryRequirements` (`TraitListEditor`) across all 3 editors and viewers, and added empty-card guards to their Governance cards.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: Phase 1 — MarkdownEditor/TraitListEditor upgrades, field visibility guards & empty-card hiding across specifics (`src/components/editor/specifics/*`, `src/components/viewer/specifics/*`, `BulletListDisplay.tsx`, `traitListUtils.ts`, `fieldVisibilityUtils.ts`) (2026-11-29)**:
   - Replaced raw `<textarea>` elements with `MarkdownEditor` (long-form prose/traditions/spoiler notes) and `TraitListEditor` (structured trait/feature lists) across all 19 non-character editor specifics, wired with `useWorldStore` and `isFieldVisible` (`show()`) guards.

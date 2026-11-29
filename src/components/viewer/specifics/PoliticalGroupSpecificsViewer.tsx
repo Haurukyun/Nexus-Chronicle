@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { PoliticalGroup, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
 import { useTheme } from '../../../theme';
-import { Crown, Scroll, Castle } from 'lucide-react';
+import { Crown, Scroll, Castle, ShieldCheck } from 'lucide-react';
 import { ViewerSectionCard } from '../ViewerSectionCard';
 import { hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 
@@ -84,9 +84,38 @@ export const PoliticalGroupSpecificsViewer: React.FC<Props> = ({ entity, allEnti
     const hierarchyRanks = useMemo(() => parseTraitList(entity.hierarchyRanks), [entity.hierarchyRanks]);
     const coreTenets = useMemo(() => parseTraitList(entity.coreTenets), [entity.coreTenets]);
     const factionAssets = useMemo(() => parseTraitList(entity.factionAssets), [entity.factionAssets]);
+    const entryRequirements = useMemo(() => parseTraitList(entity.entryRequirements), [entity.entryRequirements]);
+
+    const hasIdentity = hasAnyContent(entity.mottoOrCreed, entity.uniformAndSymbols, entity.fundingAndResources, entity.publicVsSecretAgenda) || entryRequirements.length > 0;
+    const hasGovernance = hasAnyContent(
+        entity.leaders, entity.formGovernment, entity.succedingPolGroup, entity.preceedingPolGroup, entity.headquarters, entity.realedTeachings, entity.governLocations,
+        entity.pairedConnectedPolGroups, entity.pairedAllyPolGroups, entity.pairedEnemyPolGroups,
+        entity.pairedConnectedOtherGroups, entity.pairedAllyOtherGroups, entity.pairedEnemyOtherGroups,
+        entity.pairedConnectedReligiousGroups, entity.pairedAllyReligiousGroups, entity.pairedEnemyReligiousGroups,
+        entity.pairedConnectedMagicalGroups, entity.pairedAllyMagicalGroups, entity.pairedEnemyMagicalGroups,
+        entity.pairedConnectedTechGroups, entity.pairedAllyTechGroups, entity.pairedEnemyTechGroups
+    );
 
     return (
         <div className="space-y-8">
+            {hasIdentity && (
+                <ViewerSectionCard id="section-identity" title="Identity, Heraldry & Agenda">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+                        <FieldRow label="Motto / National Creed" value={entity.mottoOrCreed} />
+                        <FieldRow label="Heraldry & Symbols" value={entity.uniformAndSymbols} />
+                        <FieldRow label="State Funding & Revenue" value={entity.fundingAndResources} />
+                        <FieldRow label="Public Face vs. Secret Agenda" value={entity.publicVsSecretAgenda} />
+                    </div>
+                    {entryRequirements.length > 0 && (
+                        <div className={hasAnyContent(entity.mottoOrCreed, entity.uniformAndSymbols, entity.fundingAndResources, entity.publicVsSecretAgenda) ? 'mt-4 pt-4 border-t border-current/10' : ''}>
+                            <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-2">Citizenship & Entry Requirements</span>
+                            <StructuredListDisplay items={entryRequirements} icon={ShieldCheck} isRoyal={isRoyal} />
+                        </div>
+                    )}
+                </ViewerSectionCard>
+            )}
+
+            {hasGovernance && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Governance</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -116,6 +145,7 @@ export const PoliticalGroupSpecificsViewer: React.FC<Props> = ({ entity, allEnti
                     </div>
                 </div>
             </div>
+            )}
 
             {hierarchyRanks.length > 0 && (
                 <ViewerSectionCard id="section-hierarchy" title="Hierarchy & Leadership Ranks" badgeText={`${hierarchyRanks.length}`}>

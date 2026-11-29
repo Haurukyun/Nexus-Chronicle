@@ -100,8 +100,29 @@ export const OrganizationSpecifics: React.FC<Props> = ({ entity, allEntities, on
                 </div>
             </EditorGroup>
 
-            {(show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
-            <EditorGroup title="Hierarchy, Doctrine & Assets" icon={Crown}>
+            {(show('mottoOrCreed') || show('entryRequirements') || show('publicVsSecretAgenda') || show('hierarchyRanks') || show('coreTenets') || show('factionAssets')) && (
+            <EditorGroup title="Identity, Hierarchy, Doctrine & Assets" icon={Crown}>
+                {show('mottoOrCreed') && (
+                    <>
+                        <FormInput label="Motto / Oath / Slogan" value={entity.mottoOrCreed || ''} placeholder="Official motto, oath, or school anthem..." onChange={(v: string) => onUpdate({ ...entity, mottoOrCreed: v })} gridSpan={6} />
+                        <FormInput label="Uniform, Crest & Symbols" value={entity.uniformAndSymbols || ''} placeholder="Dress code, badges, crest, colors..." onChange={(v: string) => onUpdate({ ...entity, uniformAndSymbols: v })} gridSpan={6} />
+                        <FormInput label="Funding & Sustenance" value={entity.fundingAndResources || ''} placeholder="Patronage, dues, tuition, trade, tithes..." onChange={(v: string) => onUpdate({ ...entity, fundingAndResources: v })} gridSpan={6} />
+                    </>
+                )}
+                {show('publicVsSecretAgenda') && (
+                    <FormInput label="Public Face vs. Secret Agenda" value={entity.publicVsSecretAgenda || ''} placeholder="Public reputation vs. true inner objective..." onChange={(v: string) => onUpdate({ ...entity, publicVsSecretAgenda: v })} gridSpan={6} />
+                )}
+                {show('entryRequirements') && (
+                <TraitListEditor
+                    label="Entry Requirements & Initiation"
+                    value={entity.entryRequirements || ''}
+                    onChange={(v) => onUpdate({ ...entity, entryRequirements: v })}
+                    suggestions={mergeSuggestions(['Entrance Exam', 'Sponsor Recommendation', 'Blood Oath', 'Minimum Rank', 'Apprenticeship', 'Tuition Fee'], customSuggestions['organization'])}
+                    placeholder="Add membership or initiation requirement..."
+                    gridSpan={12}
+                    suggestionCategory="organization"
+                />
+                )}
                 {show('hierarchyRanks') && (
                 <TraitListEditor
                     label="Hierarchy & Leadership Ranks"

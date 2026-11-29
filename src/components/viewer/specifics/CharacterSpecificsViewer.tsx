@@ -2,8 +2,9 @@ import React, { useMemo } from 'react';
 import { Character, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
-import { shouldHideEmptyFields, isFieldVisible, isFieldValueEmpty } from '../../../utils/fieldVisibilityUtils';
+import { shouldHideEmptyFields, isFieldVisible, isFieldValueEmpty, hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 import { getActiveGenreTemplate, getGenreFieldLabel } from '../../../utils/genreTemplates';
 
 interface Props {
@@ -86,8 +87,26 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                         </div>
                         <div className="flex items-baseline justify-between border-b border-[#c8a96e]/20 pb-1.5">
                             <span className="font-bold text-[#2b1810] text-sm">Status:</span>
-                            <span className="text-[#3d271d] text-sm font-medium">{isDeceased ? 'Deceased' : 'Living'}</span>
+                            <span className="text-[#3d271d] text-sm font-medium">{entity.characterStatus || (isDeceased ? 'Deceased' : 'Living')}</span>
                         </div>
+                        {show('characterStatus') && (!hideEmpty || !isFieldValueEmpty(entity.alignment)) && (
+                            <div className="flex items-baseline justify-between border-b border-[#c8a96e]/20 pb-1.5">
+                                <span className="font-bold text-[#2b1810] text-sm">Alignment:</span>
+                                <span className="text-[#3d271d] text-sm font-medium">{entity.alignment || '—'}</span>
+                            </div>
+                        )}
+                        {show('combatRole') && (!hideEmpty || !isFieldValueEmpty(entity.combatRole)) && (
+                            <div className="flex items-baseline justify-between border-b border-[#c8a96e]/20 pb-1.5">
+                                <span className="font-bold text-[#2b1810] text-sm">Combat Role:</span>
+                                <span className="text-[#3d271d] text-sm font-medium">{entity.combatRole || '—'}</span>
+                            </div>
+                        )}
+                        {show('combatRole') && (!hideEmpty || !isFieldValueEmpty(entity.firstAppearance)) && (
+                            <div className="flex items-baseline justify-between border-b border-[#c8a96e]/20 pb-1.5">
+                                <span className="font-bold text-[#2b1810] text-sm">First Appearance:</span>
+                                <span className="text-[#3d271d] text-sm font-medium">{entity.firstAppearance || '—'}</span>
+                            </div>
+                        )}
                         {show('titles') && (!hideEmpty || !isFieldValueEmpty(entity.titles)) && (
                             <div className="flex items-baseline justify-between border-b border-[#c8a96e]/20 pb-1.5">
                                 <span className="font-bold text-[#2b1810] text-sm">Titles:</span>
@@ -179,6 +198,10 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3">
+                        {show('characterStatus') && (!hideEmpty || !isFieldValueEmpty(entity.characterStatus)) && <FieldRow label="Status" value={entity.characterStatus} />}
+                        {show('characterStatus') && (!hideEmpty || !isFieldValueEmpty(entity.alignment)) && <FieldRow label="Alignment" value={entity.alignment} />}
+                        {show('combatRole') && (!hideEmpty || !isFieldValueEmpty(entity.combatRole)) && <FieldRow label="Combat Role" value={entity.combatRole} />}
+                        {show('combatRole') && (!hideEmpty || !isFieldValueEmpty(entity.firstAppearance)) && <FieldRow label="First Appearance" value={entity.firstAppearance} />}
                         {show('titles') && (!hideEmpty || !isFieldValueEmpty(entity.titles)) && <FieldRow label="Titles" value={entity.titles} />}
                         {show('sex') && (!hideEmpty || !isFieldValueEmpty(entity.sex)) && <FieldRow label="Sex" value={entity.sex} />}
                         {show('age') && (!hideEmpty || !isFieldValueEmpty(entity.age)) && <FieldRow label="Age" value={entity.age} />}
@@ -279,16 +302,43 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                                 {renderBullets(entity.traits)}
                             </ViewerSectionCard>
                         )}
+
+                        {show('motivations') && hasAnyContent(entity.motivations, entity.flawsAndFears, entity.mannerisms) && (
+                            <ViewerSectionCard id="section-psychology" title="Motivations, Flaws & Mannerisms">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    {hasAnyContent(entity.motivations) && (
+                                        <div>
+                                            <h4 className={`text-xs font-black uppercase tracking-wider mb-2 ${isRoyal ? 'text-[#70121e]' : 'text-amber-500'}`}>Motivations & Goals</h4>
+                                            <BulletListDisplay raw={entity.motivations} />
+                                        </div>
+                                    )}
+                                    {hasAnyContent(entity.flawsAndFears) && (
+                                        <div>
+                                            <h4 className={`text-xs font-black uppercase tracking-wider mb-2 ${isRoyal ? 'text-[#70121e]' : 'text-amber-500'}`}>Flaws & Fears</h4>
+                                            <BulletListDisplay raw={entity.flawsAndFears} />
+                                        </div>
+                                    )}
+                                    {hasAnyContent(entity.mannerisms) && (
+                                        <div>
+                                            <h4 className={`text-xs font-black uppercase tracking-wider mb-2 ${isRoyal ? 'text-[#70121e]' : 'text-amber-500'}`}>Mannerisms & Habits</h4>
+                                            <BulletListDisplay raw={entity.mannerisms} />
+                                        </div>
+                                    )}
+                                </div>
+                            </ViewerSectionCard>
+                        )}
                     </>
                 );
             })()}
             
             {(() => {
                 // Only render the Inventory card if at least one field has content
-                const hasTextItems = (show('possessedItems') && entity.possessedItems?.trim()) ||
-                    (show('possessedCurrencies') && entity.possessedCurrencies?.trim()) ||
-                    (show('knownSkills') && entity.knownSkills?.trim()) ||
-                    (show('knownMagic') && entity.knownSpells?.trim());
+                const hasTextItems = (show('possessedItems') && hasAnyContent(entity.possessedItems)) ||
+                    (show('possessedCurrencies') && hasAnyContent(entity.possessedCurrencies)) ||
+                    (show('knownSkills') && hasAnyContent(entity.knownSkills)) ||
+                    (show('knownMagic') && hasAnyContent(entity.knownSpells, entity.knownMagic)) ||
+                    (show('knownTech') && hasAnyContent(entity.knownTech)) ||
+                    (show('knownLanguage') && hasAnyContent(entity.knownLanguage));
                 const hasLinks = (entity.pairedConnectedItems || []).length > 0 ||
                     (entity.pairedResources || []).length > 0 ||
                     (entity.pairedSkills || []).length > 0 ||
@@ -304,29 +354,47 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                 {isRoyal ? (
                     <div className="space-y-4 font-serif">
                         {hasTextItems && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-8 gap-y-3 py-1 min-w-0">
-                            {show('possessedItems') && entity.possessedItems?.trim() && (
-                                <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
-                                    <span className="text-sm font-bold text-[#2b1810]">{getGenreFieldLabel(genre, 'possessedItems', 'Equipment / Items')}:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.possessedItems}</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-8 gap-y-4 py-1 min-w-0">
+                            {show('possessedItems') && hasAnyContent(entity.possessedItems) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">{getGenreFieldLabel(genre, 'possessedItems', 'Equipment / Items')}</span>
+                                    <BulletListDisplay raw={entity.possessedItems} />
                                 </div>
                             )}
-                            {show('possessedCurrencies') && entity.possessedCurrencies?.trim() && (
-                                <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
-                                    <span className="text-sm font-bold text-[#2b1810]">{getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth / Currencies')}:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.possessedCurrencies}</span>
+                            {show('possessedCurrencies') && hasAnyContent(entity.possessedCurrencies) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">{getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth / Currencies')}</span>
+                                    <BulletListDisplay raw={entity.possessedCurrencies} />
                                 </div>
                             )}
-                            {show('knownSkills') && entity.knownSkills?.trim() && (
-                                <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
-                                    <span className="text-sm font-bold text-[#2b1810]">Known Skills:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.knownSkills}</span>
+                            {show('knownSkills') && hasAnyContent(entity.knownSkills) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">Known Skills & Abilities</span>
+                                    <BulletListDisplay raw={entity.knownSkills} />
                                 </div>
                             )}
-                            {show('knownMagic') && entity.knownSpells?.trim() && (
-                                <div className="flex items-center justify-between border-b border-[#c8a96e]/30 pb-2">
-                                    <span className="text-sm font-bold text-[#2b1810]">{getGenreFieldLabel(genre, 'knownMagic', 'Known Spells')}:</span>
-                                    <span className="text-sm text-[#3d271d]">{entity.knownSpells}</span>
+                            {show('knownMagic') && hasAnyContent(entity.knownSpells) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">{getGenreFieldLabel(genre, 'knownMagic', 'Known Spells')}</span>
+                                    <BulletListDisplay raw={entity.knownSpells} />
+                                </div>
+                            )}
+                            {show('knownMagic') && hasAnyContent(entity.knownMagic) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">Magical Teachings</span>
+                                    <BulletListDisplay raw={entity.knownMagic} />
+                                </div>
+                            )}
+                            {show('knownTech') && hasAnyContent(entity.knownTech) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">{getGenreFieldLabel(genre, 'knownTech', 'Technologies / Cyberware')}</span>
+                                    <BulletListDisplay raw={entity.knownTech} />
+                                </div>
+                            )}
+                            {show('knownLanguage') && hasAnyContent(entity.knownLanguage) && (
+                                <div className="border-b border-[#c8a96e]/30 pb-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#70121e] block mb-1">Languages</span>
+                                    <span className="text-sm text-[#3d271d]">{entity.knownLanguage}</span>
                                 </div>
                             )}
                         </div>
@@ -364,15 +432,45 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                         )}
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
                         {(!hideEmpty || !isFieldValueEmpty(entity.statsList)) && <FieldRow label="Stats/Attributes (Legacy Text)" value={entity.statsList} />}
-                        {show('possessedItems') && (!hideEmpty || !isFieldValueEmpty(entity.possessedItems)) && <FieldRow label={getGenreFieldLabel(genre, 'possessedItems', 'Equipment/Owned Items')} value={entity.possessedItems} />}
-                        {show('possessedCurrencies') && (!hideEmpty || !isFieldValueEmpty(entity.possessedCurrencies)) && <FieldRow label={getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth/Owned Currencies')} value={entity.possessedCurrencies} />}
-                        {show('knownSkills') && (!hideEmpty || !isFieldValueEmpty(entity.knownSkills)) && <FieldRow label="Known Skills/Abilities" value={entity.knownSkills} />}
-                        {show('knownMagic') && (!hideEmpty || !isFieldValueEmpty(entity.knownSpells)) && <FieldRow label={getGenreFieldLabel(genre, 'knownMagic', 'Known Spells')} value={entity.knownSpells} />}
+                        {show('possessedItems') && hasAnyContent(entity.possessedItems) && (
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-1">{getGenreFieldLabel(genre, 'possessedItems', 'Equipment/Owned Items')}</span>
+                                <BulletListDisplay raw={entity.possessedItems} />
+                            </div>
+                        )}
+                        {show('possessedCurrencies') && hasAnyContent(entity.possessedCurrencies) && (
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-1">{getGenreFieldLabel(genre, 'possessedCurrencies', 'Wealth/Owned Currencies')}</span>
+                                <BulletListDisplay raw={entity.possessedCurrencies} />
+                            </div>
+                        )}
+                        {show('knownSkills') && hasAnyContent(entity.knownSkills) && (
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-1">Known Skills/Abilities</span>
+                                <BulletListDisplay raw={entity.knownSkills} />
+                            </div>
+                        )}
+                        {show('knownMagic') && hasAnyContent(entity.knownSpells) && (
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-1">{getGenreFieldLabel(genre, 'knownMagic', 'Known Spells')}</span>
+                                <BulletListDisplay raw={entity.knownSpells} />
+                            </div>
+                        )}
                         {show('knownLanguage') && (!hideEmpty || !isFieldValueEmpty(entity.knownLanguage)) && <FieldRow label="Known Languages" value={entity.knownLanguage} />}
-                        {show('knownMagic') && (!hideEmpty || !isFieldValueEmpty(entity.knownMagic)) && <FieldRow label={getGenreFieldLabel(genre, 'knownMagic', 'Known Magical Teachings')} value={entity.knownMagic} />}
-                        {show('knownTech') && (!hideEmpty || !isFieldValueEmpty(entity.knownTech)) && <FieldRow label={getGenreFieldLabel(genre, 'knownTech', 'Known Technologies')} value={entity.knownTech} />}
+                        {show('knownMagic') && hasAnyContent(entity.knownMagic) && (
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-1">{getGenreFieldLabel(genre, 'knownMagic', 'Known Magical Teachings')}</span>
+                                <BulletListDisplay raw={entity.knownMagic} />
+                            </div>
+                        )}
+                        {show('knownTech') && hasAnyContent(entity.knownTech) && (
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-1">{getGenreFieldLabel(genre, 'knownTech', 'Known Technologies')}</span>
+                                <BulletListDisplay raw={entity.knownTech} />
+                            </div>
+                        )}
                         
                         <div className="col-span-full mt-2 space-y-3 border-t border-current/10 pt-3">
                             {(!hideEmpty || !isFieldValueEmpty(entity.pairedConnectedItems)) && <LinksDisplay label="Connected Items" ids={entity.pairedConnectedItems || []} all={allEntities} onNav={onNavigate} />}

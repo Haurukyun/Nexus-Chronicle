@@ -219,9 +219,15 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                     />
                 </div>
 
-                <FormInput label="Location type" icon={Anchor} value={loc.locationType || ""} options={['Settlement', 'Dungeon', 'Empire', 'Wilderness', 'Holy Ground', 'Ruins', 'Planar Overlay']} onChange={(v: string) => onUpdate({ ...loc, locationType: v })} gridSpan={4} />
+                <FormInput label="Location type" icon={Anchor} value={loc.locationType || ""} options={['Settlement', 'Academy / School', 'Dungeon', 'Empire', 'Citadel / Fortress', 'District / Wing', 'Wilderness', 'Holy Ground', 'Ruins', 'Planar Overlay']} onChange={(v: string) => onUpdate({ ...loc, locationType: v })} gridSpan={4} />
                 <FormInput label="Population" icon={Users} value={loc.population || ""} onChange={(v: string) => onUpdate({ ...loc, population: v })} gridSpan={4} />
                 <FormInput label="Size" icon={Maximize} value={loc.size || ""} onChange={(v: string) => onUpdate({ ...loc, size: v })} gridSpan={4} />
+                {showField('threatLevel') && (
+                    <>
+                        <FormInput label="Threat Level" icon={AlertTriangle} value={loc.threatLevel || ""} options={['Safe', 'Guarded', 'Hazardous', 'Deadly', 'Forbidden']} onChange={(v: string) => onUpdate({ ...loc, threatLevel: v })} gridSpan={6} />
+                        <FormInput label="Travel & Access" icon={Navigation} value={loc.travelAndAccess || ""} placeholder="Travel time, portals, entry permits, barriers..." onChange={(v: string) => onUpdate({ ...loc, travelAndAccess: v })} gridSpan={6} />
+                    </>
+                )}
 
                 <SmartSelect label="Local Languages" icon={MessageSquare} ids={loc.localLanguageIds || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...loc, localLanguageIds: ids })} onCreate={onCreateNew} gridSpan={6} />
                 <SmartSelect label="Local Currencies" icon={Coins} ids={loc.localCurrencyIds || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...loc, localCurrencyIds: ids })} onCreate={onCreateNew} gridSpan={6} />
@@ -244,6 +250,55 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
                     />
                 </div>
             </EditorGroup>
+
+            {(showField('atmosphereNotes') || showField('governanceAndLaws') || showField('economyAndTrade') || showField('subLocations')) && (
+            <EditorGroup title="Atmosphere, Governance & Sub-Locations" icon={Landmark}>
+                {showField('atmosphereNotes') && (
+                <TraitListEditor
+                    label="Sensory Atmosphere"
+                    value={loc.atmosphereNotes || ''}
+                    onChange={(v) => onUpdate({ ...loc, atmosphereNotes: v })}
+                    suggestions={mergeSuggestions(['Smell of sulfur & parchment', 'Echoing bells', 'Lantern-lit fog', 'Bustling market chatter', 'Oppressive silence', 'Crackling mana static'], customSuggestions['location'])}
+                    placeholder="Add sight, sound, smell, or mood..."
+                    gridSpan={6}
+                    suggestionCategory="location"
+                />
+                )}
+                {showField('governanceAndLaws') && (
+                <TraitListEditor
+                    label="Governance & Local Laws"
+                    value={loc.governanceAndLaws || ''}
+                    onChange={(v) => onUpdate({ ...loc, governanceAndLaws: v })}
+                    suggestions={mergeSuggestions(['Strict curfew', 'Weapons peace-bonded', 'Rank-based authority', 'Guild charter law', 'Mandatory uniform', 'No unauthorized magic'], customSuggestions['location'])}
+                    placeholder="Add law, custom, or school rule..."
+                    gridSpan={6}
+                    suggestionCategory="location"
+                />
+                )}
+                {showField('economyAndTrade') && (
+                <TraitListEditor
+                    label="Economy, Trade & Funding"
+                    value={loc.economyAndTrade || ''}
+                    onChange={(v) => onUpdate({ ...loc, economyAndTrade: v })}
+                    suggestions={mergeSuggestions(['Mana crystal mining', 'Royal patronage', 'Tuition & stipends', 'Maritime trade', 'Alchemy exports', 'Black market'], customSuggestions['location'])}
+                    placeholder="Add export, industry, or funding source..."
+                    gridSpan={6}
+                    suggestionCategory="location"
+                />
+                )}
+                {showField('subLocations') && (
+                <TraitListEditor
+                    label="Districts, Wings & Sub-Locations"
+                    value={loc.subLocations || ''}
+                    onChange={(v) => onUpdate({ ...loc, subLocations: v })}
+                    suggestions={mergeSuggestions(['Grand Courtyard', 'Library Archive', 'Training Grounds', 'Underground Vault', 'Dormitory Wing', 'Market Square'], customSuggestions['location'])}
+                    placeholder="Add district, wing, floor, or room..."
+                    gridSpan={6}
+                    suggestionCategory="location"
+                />
+                )}
+            </EditorGroup>
+            )}
 
             {(showField('defenses') || showField('hazards') || showField('notableLandmarks') || showField('climateNotes')) && (
             <EditorGroup title="Defenses, Hazards & Landmarks" icon={Shield}>

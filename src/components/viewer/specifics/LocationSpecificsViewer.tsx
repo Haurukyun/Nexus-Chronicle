@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
 import { Location, WorldEntity } from '../../../types';
-import { FieldRow, LinksDisplay } from '../../ui';
+import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { useTheme } from '../../../theme';
-import { Compass, MapPin, Shield, AlertTriangle, Landmark, CloudRain } from 'lucide-react';
+import { Compass, MapPin, Shield, AlertTriangle, Landmark, CloudRain, Eye, Scale, Coins, Layers } from 'lucide-react';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { ViewerSectionCard } from '../ViewerSectionCard';
-import { isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
+import { BulletListDisplay } from '../BulletListDisplay';
+import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
 interface Props {
     entity: Location;
@@ -87,6 +88,10 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
     const hazards = useMemo(() => parseTraitList(loc.hazards), [loc.hazards]);
     const landmarks = useMemo(() => parseTraitList(loc.notableLandmarks), [loc.notableLandmarks]);
     const climate = useMemo(() => parseTraitList(loc.climateNotes), [loc.climateNotes]);
+    const atmosphere = useMemo(() => parseTraitList(loc.atmosphereNotes), [loc.atmosphereNotes]);
+    const governance = useMemo(() => parseTraitList(loc.governanceAndLaws), [loc.governanceAndLaws]);
+    const economy = useMemo(() => parseTraitList(loc.economyAndTrade), [loc.economyAndTrade]);
+    const subLocations = useMemo(() => parseTraitList(loc.subLocations), [loc.subLocations]);
 
     const world = useWorldStore(state => state.world);
     const hideEmpty = shouldHideEmptyFields(world, loc);
@@ -103,8 +108,10 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                         <FieldRow label="Type" value={loc.locationType} />
                         <FieldRow label="Population" value={loc.population} />
                         <FieldRow label="Size" value={loc.size} />
+                        {show('threatLevel') && <FieldRow label="Threat Level" value={loc.threatLevel} />}
                         <FieldRow label="Founded" value={loc.dateOfCreation} />
                         <FieldRow label="Ended" value={loc.dateOfEnd} />
+                        {show('threatLevel') && <FieldRow label="Travel & Access" value={loc.travelAndAccess} fullWidth />}
                         {loc.coordinates ? (
                             <>
                                 <FieldRow label="Anchor X" value={`${loc.coordinates.x}%`} />
@@ -114,7 +121,12 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                             <FieldRow label="Atlas Anchor" value="Unanchored" />
                         )}
                         <div className="col-span-2 mt-4 space-y-4">
-                            <FieldRow label="Unusual Layout/Features" value={loc.unusualFeatures} />
+                            {hasAnyContent(loc.unusualFeatures) && (
+                                <div>
+                                    <span className={`text-[10px] font-black uppercase tracking-widest block mb-1.5 ${t.colors.textMuted}`}>Unusual Features</span>
+                                    <BulletListDisplay raw={loc.unusualFeatures} />
+                                </div>
+                            )}
                             <LinksDisplay label="Preceding Geography" ids={loc.precedingLocationIds || []} all={allEntities} onNav={onNavigate} />
                             <LinksDisplay label="Succeeding Geography" ids={loc.succeedingLocationIds || []} all={allEntities} onNav={onNavigate} />
                         </div>
@@ -158,6 +170,30 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                 </div>
             )}
 
+            {show('atmosphereNotes') && atmosphere.length > 0 && (
+                <ViewerSectionCard id="section-atmosphere" title="Sensory Atmosphere" badgeText={`${atmosphere.length}`}>
+                    <StructuredListDisplay items={atmosphere} icon={Eye} isRoyal={isRoyal} />
+                </ViewerSectionCard>
+            )}
+
+            {show('governanceAndLaws') && governance.length > 0 && (
+                <ViewerSectionCard id="section-governance" title="Governance & Local Laws" badgeText={`${governance.length}`}>
+                    <StructuredListDisplay items={governance} icon={Scale} isRoyal={isRoyal} />
+                </ViewerSectionCard>
+            )}
+
+            {show('economyAndTrade') && economy.length > 0 && (
+                <ViewerSectionCard id="section-economy" title="Economy, Trade & Funding" badgeText={`${economy.length}`}>
+                    <StructuredListDisplay items={economy} icon={Coins} isRoyal={isRoyal} />
+                </ViewerSectionCard>
+            )}
+
+            {show('subLocations') && subLocations.length > 0 && (
+                <ViewerSectionCard id="section-sublocations" title="Districts, Wings & Sub-Locations" badgeText={`${subLocations.length}`}>
+                    <StructuredListDisplay items={subLocations} icon={Layers} isRoyal={isRoyal} />
+                </ViewerSectionCard>
+            )}
+
             {show('defenses') && defenses.length > 0 && (
                 <ViewerSectionCard id="section-defenses" title="Defenses & Fortifications" badgeText={`${defenses.length}`}>
                     <StructuredListDisplay items={defenses} icon={Shield} isRoyal={isRoyal} />
@@ -184,7 +220,7 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
 
             {loc.traditionsAndCustoms && (
                 <ViewerSectionCard id="section-traditions" title="Traditions & Customs">
-                    <p className={`${t.typography.body} whitespace-pre-wrap leading-relaxed`}>{loc.traditionsAndCustoms}</p>
+                    <MarkdownRenderer content={loc.traditionsAndCustoms} allEntities={allEntities} onNavigate={onNavigate} />
                 </ViewerSectionCard>
             )}
 

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Religion, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
 import { useTheme } from '../../../theme';
-import { Crown, Scroll, Castle } from 'lucide-react';
+import { Crown, Scroll, Castle, ShieldCheck } from 'lucide-react';
 import { ViewerSectionCard } from '../ViewerSectionCard';
 import { hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 
@@ -84,9 +84,38 @@ export const ReligionSpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
     const hierarchyRanks = useMemo(() => parseTraitList(entity.hierarchyRanks), [entity.hierarchyRanks]);
     const coreTenets = useMemo(() => parseTraitList(entity.coreTenets), [entity.coreTenets]);
     const factionAssets = useMemo(() => parseTraitList(entity.factionAssets), [entity.factionAssets]);
+    const entryRequirements = useMemo(() => parseTraitList(entity.entryRequirements), [entity.entryRequirements]);
+
+    const hasIdentity = hasAnyContent(entity.mottoOrCreed, entity.uniformAndSymbols, entity.fundingAndResources, entity.publicVsSecretAgenda) || entryRequirements.length > 0;
+    const hasGovernance = hasAnyContent(
+        entity.leaders, entity.formReligion, entity.typeReligion, entity.succedingRelGroup, entity.preceedingRelGroup, entity.headquarters, entity.relatedReligions, entity.governLocations,
+        entity.pairedConnectedPolGroups, entity.pairedAllyPolGroups, entity.pairedEnemyPolGroups,
+        entity.pairedConnectedOtherGroups, entity.pairedAllyOtherGroups, entity.pairedEnemyOtherGroups,
+        entity.pairedConnectedReligiousGroups, entity.pairedAllyReligoiusGroups, entity.pairedEnemyReligiousGroups,
+        entity.pairedConnectedMagicGroups, entity.pairedAllyMagicGroups, entity.pairedEnemyMagicGroups,
+        entity.pairedConnectedTechGroups, entity.pairedAllyTechGroups, entity.pairedEnemyTechGroups
+    );
 
     return (
         <div className="space-y-8">
+            {hasIdentity && (
+                <ViewerSectionCard id="section-identity" title="Sacred Creed, Vestments & Mystery">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+                        <FieldRow label="Sacred Motto / Prayer" value={entity.mottoOrCreed} />
+                        <FieldRow label="Vestments & Symbols" value={entity.uniformAndSymbols} />
+                        <FieldRow label="Tithes & Sustenance" value={entity.fundingAndResources} />
+                        <FieldRow label="Public Dogma vs. Inner Mystery" value={entity.publicVsSecretAgenda} />
+                    </div>
+                    {entryRequirements.length > 0 && (
+                        <div className={hasAnyContent(entity.mottoOrCreed, entity.uniformAndSymbols, entity.fundingAndResources, entity.publicVsSecretAgenda) ? 'mt-4 pt-4 border-t border-current/10' : ''}>
+                            <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-2">Initiation & Ordination Requirements</span>
+                            <StructuredListDisplay items={entryRequirements} icon={ShieldCheck} isRoyal={isRoyal} />
+                        </div>
+                    )}
+                </ViewerSectionCard>
+            )}
+
+            {hasGovernance && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Governance</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -117,6 +146,7 @@ export const ReligionSpecificsViewer: React.FC<Props> = ({ entity, allEntities, 
                     </div>
                 </div>
             </div>
+            )}
 
             {hierarchyRanks.length > 0 && (
                 <ViewerSectionCard id="section-hierarchy" title="Priesthood & Holy Hierarchy" badgeText={`${hierarchyRanks.length}`}>

@@ -202,6 +202,15 @@ export interface Character extends BaseEntity {
   pairedConditionsConnected?: string[]; // Connected to Afflictions/Boons/Conditions
   pairedResources?: string[]; // Connected to Resources/Materials
 
+  // Phase 2 narrative & RP depth fields
+  characterStatus?: string; // Active / Alive, Missing, Imprisoned, Retired, Deceased, Unknown
+  alignment?: string; // Moral compass / ethos
+  combatRole?: string; // Archetype / tactical role
+  motivations?: string; // Structured TraitList of core goals & desires
+  flawsAndFears?: string; // Structured TraitList of weaknesses & phobias
+  mannerisms?: string; // Structured TraitList of quirks, catchphrases, body language
+  firstAppearance?: string; // Chapter / Session / Arc debut
+
   // Legacy & compatibility aliases
   /** @deprecated Use `pairedCurrentLocationNew` instead. */
   placeOfResidenceId?: string[];
@@ -394,6 +403,11 @@ export interface Organization extends BaseEntity {
   hierarchyRanks?: string; // Structured list of internal leadership ranks/titles with holder notes
   coreTenets?: string;     // Structured creed, laws, bylaws, or sacred tenets with context notes
   factionAssets?: string;  // Strongholds, fleets, artifacts, treasuries, or territorial assets owned
+  mottoOrCreed?: string;         // Official motto, oath, or slogan
+  entryRequirements?: string;    // Structured TraitList of membership/exam/initiation gates
+  publicVsSecretAgenda?: string; // Public reputation vs. true inner objective
+  uniformAndSymbols?: string;    // Dress code, badges, crest, colors
+  fundingAndResources?: string;  // How the group sustains itself
 }
 
 export interface Item extends BaseEntity {
@@ -539,6 +553,12 @@ export interface Location extends BaseEntity {
   hazards?: string;          // Environmental dangers, cursed zones, natural hazards
   notableLandmarks?: string; // Famous or significant landmarks and points of interest
   climateNotes?: string;     // Climate patterns, seasonal notes, weather phenomena
+  atmosphereNotes?: string;    // Structured TraitList of sights, sounds, smells, and mood
+  governanceAndLaws?: string;  // Structured TraitList of local laws, customs, or school rules
+  economyAndTrade?: string;    // Structured TraitList of exports, imports, industries, or tuition/funding
+  subLocations?: string;       // Structured TraitList of districts, wings, floors, or notable rooms
+  travelAndAccess?: string;    // How to reach it, travel times, entry permits/barriers
+  threatLevel?: string;        // Safe, Guarded, Hazardous, Deadly, Forbidden
 }
 
 export interface Note extends BaseEntity {
@@ -698,6 +718,11 @@ export interface PoliticalGroup extends BaseEntity {
   hierarchyRanks?: string; // Structured list of internal leadership ranks/titles with holder notes
   coreTenets?: string;     // Structured creed, laws, bylaws, or sacred tenets with context notes
   factionAssets?: string;  // Strongholds, fleets, artifacts, treasuries, or territorial assets owned
+  mottoOrCreed?: string;         // Official motto, oath, or slogan
+  entryRequirements?: string;    // Structured TraitList of membership/exam/initiation gates
+  publicVsSecretAgenda?: string; // Public reputation vs. true inner objective
+  uniformAndSymbols?: string;    // Dress code, badges, crest, colors
+  fundingAndResources?: string;  // How the group sustains itself
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
 }
 
@@ -825,6 +850,11 @@ export interface Religion extends BaseEntity {
   hierarchyRanks?: string; // Structured list of internal leadership ranks/titles with holder notes
   coreTenets?: string;     // Structured creed, laws, bylaws, or sacred tenets with context notes
   factionAssets?: string;  // Strongholds, fleets, artifacts, treasuries, or territorial assets owned
+  mottoOrCreed?: string;         // Official motto, oath, or slogan
+  entryRequirements?: string;    // Structured TraitList of membership/exam/initiation gates
+  publicVsSecretAgenda?: string; // Public reputation vs. true inner objective
+  uniformAndSymbols?: string;    // Dress code, badges, crest, colors
+  fundingAndResources?: string;  // How the group sustains itself
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
 }
 

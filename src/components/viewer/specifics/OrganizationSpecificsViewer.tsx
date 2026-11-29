@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Organization, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay } from '../../ui';
 import { useTheme } from '../../../theme';
-import { Crown, Scroll, Castle } from 'lucide-react';
+import { Crown, Scroll, Castle, ShieldCheck } from 'lucide-react';
 import { ViewerSectionCard } from '../ViewerSectionCard';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { isFieldVisible, shouldHideEmptyFields, hasAnyContent } from '../../../utils/fieldVisibilityUtils';
@@ -89,9 +89,40 @@ export const OrganizationSpecificsViewer: React.FC<Props> = ({ entity, allEntiti
     const hierarchyRanks = useMemo(() => parseTraitList(entity.hierarchyRanks), [entity.hierarchyRanks]);
     const coreTenets = useMemo(() => parseTraitList(entity.coreTenets), [entity.coreTenets]);
     const factionAssets = useMemo(() => parseTraitList(entity.factionAssets), [entity.factionAssets]);
+    const entryRequirements = useMemo(() => parseTraitList(entity.entryRequirements), [entity.entryRequirements]);
+
+    const hasIdentity = (show('mottoOrCreed') && hasAnyContent(entity.mottoOrCreed, entity.uniformAndSymbols, entity.fundingAndResources)) ||
+        (show('publicVsSecretAgenda') && hasAnyContent(entity.publicVsSecretAgenda)) ||
+        (show('entryRequirements') && entryRequirements.length > 0);
+    const hasGovernance = hasAnyContent(
+        entity.leaders, entity.succedingOtherGroup, entity.preceedingOtherGroup, entity.headquarters, entity.governLocations,
+        entity.pairedConnectedPolGroups, entity.pairedAllyPolGroups, entity.pairedEnemyPolGroups,
+        entity.pairedConnectedOtherGroups, entity.pairedAllyOtherGroups, entity.pairedEnemyOtherGroups,
+        entity.pairedConnectedReligiousGroups, entity.pairedAllyReligiousGroups, entity.pairedEnemyReligiousGroups,
+        entity.pairedConnectedMagicalGroups, entity.pairedAllyMagicalGroups, entity.pairedEnemyMagicalGroups,
+        entity.pairedConnectedTechGroups, entity.pairedAllyTechGroups, entity.pairedEnemyTechGroups
+    );
 
     return (
         <div className="space-y-8">
+            {hasIdentity && (
+                <ViewerSectionCard id="section-identity" title="Identity, Symbols & Agenda">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+                        {show('mottoOrCreed') && <FieldRow label="Motto / Oath" value={entity.mottoOrCreed} />}
+                        {show('mottoOrCreed') && <FieldRow label="Uniform & Symbols" value={entity.uniformAndSymbols} />}
+                        {show('mottoOrCreed') && <FieldRow label="Funding & Sustenance" value={entity.fundingAndResources} />}
+                        {show('publicVsSecretAgenda') && <FieldRow label="Public Face vs. Secret Agenda" value={entity.publicVsSecretAgenda} />}
+                    </div>
+                    {show('entryRequirements') && entryRequirements.length > 0 && (
+                        <div className={hasAnyContent(entity.mottoOrCreed, entity.uniformAndSymbols, entity.fundingAndResources, entity.publicVsSecretAgenda) ? 'mt-4 pt-4 border-t border-current/10' : ''}>
+                            <span className="text-xs font-black uppercase tracking-wider opacity-70 block mb-2">Entry Requirements & Initiation</span>
+                            <StructuredListDisplay items={entryRequirements} icon={ShieldCheck} isRoyal={isRoyal} />
+                        </div>
+                    )}
+                </ViewerSectionCard>
+            )}
+
+            {hasGovernance && (
             <div className={`${t.card.base} p-8 rounded-2xl`}>
                 <h3 className={`text-xs font-black uppercase mb-6 tracking-widest ${t.colors.textAccent}`}>Governance</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
@@ -119,6 +150,7 @@ export const OrganizationSpecificsViewer: React.FC<Props> = ({ entity, allEntiti
                     </div>
                 </div>
             </div>
+            )}
 
             {show('hierarchyRanks') && hierarchyRanks.length > 0 && (
                 <ViewerSectionCard id="section-hierarchy" title="Hierarchy & Leadership Ranks" badgeText={`${hierarchyRanks.length}`}>
