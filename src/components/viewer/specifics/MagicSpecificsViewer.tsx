@@ -2,6 +2,7 @@ import React from 'react';
 import { Magic, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
@@ -18,10 +19,12 @@ export const MagicSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
     const show = (key: string) => isFieldVisible(world, 'magic', key);
 
     const hasProfile = hasAnyContent(
+        entity.magicSource, entity.castingMedium,
         entity.typeMagic, entity.formMagic, entity.creationTime, entity.endTIme,
         entity.leaders, entity.followerName, entity.users, entity.followers,
         entity.localLanguages, entity.pairedConnectedMyths
     );
+    const hasLawsAndCosts = show('coreLawsAndRules') && hasAnyContent(entity.coreLawsAndRules, entity.costsAndBacklash, entity.signatureTechniques);
     const hasTraditions = (show('traditions') && hasAnyContent(entity.traditions)) || hasAnyContent(entity.pairedConnectedCultures);
     const hasMechanics = hasAnyContent(entity.pairedSkills, entity.pairedSpells);
     const hasEconomy = hasAnyContent(entity.pairedItems, entity.pairedConnectedResources, entity.pairedConnectedItems);
@@ -45,6 +48,8 @@ export const MagicSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
             {(!hideEmpty || hasProfile) && hasProfile && (
                 <ViewerSectionCard id="section-profile" title="Arcane System & Vital Records">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        {show('magicSource') && <FieldRow label="Magic Source" value={entity.magicSource} />}
+                        {show('magicSource') && <FieldRow label="Casting Medium" value={entity.castingMedium} />}
                         <FieldRow label="Type" value={entity.typeMagic} />
                         <FieldRow label="General Schools" value={entity.formMagic} />
                         <FieldRow label="Date of Origin" value={entity.creationTime} />
@@ -60,6 +65,31 @@ export const MagicSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onN
                             <LinksDisplay label="Connected Myths & Legends" ids={entity.pairedConnectedMyths || []} all={allEntities} onNav={onNavigate} />
                         </div>
                     )}
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasLawsAndCosts) && hasLawsAndCosts && (
+                <ViewerSectionCard id="section-laws" title="Core Laws, Costs & Signature Techniques">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {hasAnyContent(entity.coreLawsAndRules) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Core Laws &amp; Rules</h4>
+                                <BulletListDisplay raw={entity.coreLawsAndRules} />
+                            </div>
+                        )}
+                        {hasAnyContent(entity.costsAndBacklash) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Costs &amp; Backlash</h4>
+                                <BulletListDisplay raw={entity.costsAndBacklash} />
+                            </div>
+                        )}
+                        {hasAnyContent(entity.signatureTechniques) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Signature Techniques</h4>
+                                <BulletListDisplay raw={entity.signatureTechniques} />
+                            </div>
+                        )}
+                    </div>
                 </ViewerSectionCard>
             )}
 

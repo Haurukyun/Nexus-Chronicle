@@ -108,7 +108,7 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
     return (
         <div className="space-y-8">
             {/* ── Item Vitals header ──────────────────────────────────── */}
-            {(entity.itemRarity || entity.itemType || entity.attunementRequired) && (
+            {(entity.itemRarity || entity.itemType || entity.itemOrigin || entity.weightAndSize || entity.attunementRequired) && (
                 <div className={`${t.card.panel} p-6 rounded-2xl`}>
                     <h3 className={`text-xs font-black uppercase mb-4 tracking-widest ${t.colors.textAccent}`}>Item Vitals</h3>
                     <div className="flex flex-wrap gap-3">
@@ -120,6 +120,12 @@ export const ItemSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                         )}
                         {entity.itemType && (
                             <Chip label="Type" value={entity.itemType} isRoyal={isRoyal} />
+                        )}
+                        {entity.itemOrigin && (
+                            <Chip label="Origin" value={entity.itemOrigin} isRoyal={isRoyal} />
+                        )}
+                        {entity.weightAndSize && (
+                            <Chip label="Weight & Size" value={entity.weightAndSize} isRoyal={isRoyal} />
                         )}
                         {entity.attunementRequired && (
                             <div className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold ${

@@ -6,11 +6,17 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (03:55)
+> Last updated: 2026-11-29 (04:09)
 
 ---
 
 ## ✅ Done
+
+- **feat: Phase 3 — Systems: Tech, Magic, Item & Ability upgrades (`types.ts`, `fieldVisibilityUtils.ts`, `TechSpecifics*`, `MagicSpecifics*`, `ItemSpecifics*`, `AbilitySpecifics*`) (2026-11-29)**:
+  - **Tech**: Added `techTier`, `availability`, `powerSource`, `inventorOrOrigin`, `capabilities`, and `limitationsAndFlaws` (`TraitListEditor` + `BulletListDisplay`); moved faction-style fields into a collapsible *"Research Group / Manufacturer (Optional)"* section in `TechSpecifics.tsx`.
+  - **Magic**: Added `magicSource`, `castingMedium`, `coreLawsAndRules`, `costsAndBacklash`, and `signatureTechniques` (`TraitListEditor` + `BulletListDisplay`); moved order/faction fields into a collapsible *"Circle / Order Governance (Optional)"* section in `MagicSpecifics.tsx`.
+  - **Item & Ability**: Added `weightAndSize` + `itemOrigin` to `Item`, and `manaOrCost` + `damageOrEffectScale` to `Ability` across editors, viewers, and `CONFIGURABLE_FIELDS`.
+  - Verified: `npm run typecheck` (0 errors), `npm run test` (116/116 passing across 25 test files), `npm run build` (clean).
 
 - **feat: Phase 2 — Core Worldbuilding Pillars: Character, Location & Faction/School sheets (`types.ts`, `fieldVisibilityUtils.ts`, `CharacterSpecifics*`, `LocationSpecifics*`, `OrganizationSpecifics*`, `PoliticalGroupSpecifics*`, `ReligionSpecifics*`) (2026-11-29)**:
   - **Character**: Added `characterStatus`, `alignment`, `combatRole`, `firstAppearance`, `motivations`, `flawsAndFears`, `mannerisms`; converted `possessedItems`, `possessedCurrencies`, `knownSkills`, `knownSpells`, `knownMagic`, `knownTech` to `TraitListEditor`s and rendered them with `BulletListDisplay` in `CharacterSpecificsViewer.tsx`.

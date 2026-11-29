@@ -2,6 +2,7 @@ import React from 'react';
 import { Tech, WorldEntity } from '../../../types';
 import { FieldRow, LinksDisplay, MarkdownRenderer } from '../../ui';
 import { ViewerSectionCard } from '../ViewerSectionCard';
+import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { hasAnyContent, isFieldVisible, shouldHideEmptyFields } from '../../../utils/fieldVisibilityUtils';
 
@@ -18,10 +19,12 @@ export const TechSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
     const show = (key: string) => isFieldVisible(world, 'tech', key);
 
     const hasProfile = hasAnyContent(
+        entity.techTier, entity.availability, entity.powerSource, entity.inventorOrOrigin,
         entity.typeTech, entity.formTech, entity.creationTime, entity.endTIme,
         entity.leaders, entity.population, entity.followerName, entity.followers,
         entity.localLanguages, entity.pairedConnectedMyths
     );
+    const hasCapabilities = show('capabilities') && hasAnyContent(entity.capabilities, entity.limitationsAndFlaws);
     const hasTraditions = (show('traditions') && hasAnyContent(entity.traditions)) || hasAnyContent(entity.pairedConnectedCultures);
     const hasMechanics = hasAnyContent(entity.pairedSkills, entity.pairedTech);
     const hasEconomy = hasAnyContent(entity.pairedConnectedResources, entity.pairedConnectedItems);
@@ -45,6 +48,10 @@ export const TechSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
             {(!hideEmpty || hasProfile) && hasProfile && (
                 <ViewerSectionCard id="section-profile" title="Technical & Vital Records">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1">
+                        {show('techTier') && <FieldRow label="Tech Tier" value={entity.techTier} />}
+                        {show('techTier') && <FieldRow label="Availability" value={entity.availability} />}
+                        {show('techTier') && <FieldRow label="Power Source" value={entity.powerSource} />}
+                        {show('techTier') && <FieldRow label="Inventor / Origin" value={entity.inventorOrOrigin} />}
                         <FieldRow label="Type" value={entity.typeTech} />
                         <FieldRow label="Scientific Branches" value={entity.formTech} />
                         <FieldRow label="Date of Creation" value={entity.creationTime} />
@@ -60,6 +67,25 @@ export const TechSpecificsViewer: React.FC<Props> = ({ entity, allEntities, onNa
                             <LinksDisplay label="Connected Myths & Legends" ids={entity.pairedConnectedMyths || []} all={allEntities} onNav={onNavigate} />
                         </div>
                     )}
+                </ViewerSectionCard>
+            )}
+
+            {(!hideEmpty || hasCapabilities) && hasCapabilities && (
+                <ViewerSectionCard id="section-capabilities" title="Capabilities & Limitations">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {hasAnyContent(entity.capabilities) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Capabilities &amp; Key Specs</h4>
+                                <BulletListDisplay raw={entity.capabilities} />
+                            </div>
+                        )}
+                        {hasAnyContent(entity.limitationsAndFlaws) && (
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Limitations &amp; Failure Modes</h4>
+                                <BulletListDisplay raw={entity.limitationsAndFlaws} />
+                            </div>
+                        )}
+                    </div>
                 </ViewerSectionCard>
             )}
 

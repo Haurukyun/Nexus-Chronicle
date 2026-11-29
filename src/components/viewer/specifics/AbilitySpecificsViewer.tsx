@@ -79,7 +79,7 @@ export const AbilitySpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
 
     const traits = useMemo(() => parseTraitList(entity.traits), [entity.traits]);
 
-    const hasProfile = entity.spellSchool || entity.spellComponents || entity.castingTime || entity.spellRange || entity.spellDuration;
+    const hasProfile = entity.spellSchool || entity.spellComponents || entity.castingTime || entity.spellRange || entity.spellDuration || entity.manaOrCost || entity.damageOrEffectScale;
 
     return (
         <div className="space-y-8">
@@ -111,6 +111,12 @@ export const AbilitySpecificsViewer: React.FC<Props> = ({ entity, allEntities, o
                         )}
                         {entity.spellDuration && (
                             <StatChip icon={Layers} label="Duration" value={entity.spellDuration} isRoyal={isRoyal} />
+                        )}
+                        {entity.manaOrCost && (
+                            <StatChip icon={Clock} label="Cost" value={entity.manaOrCost} isRoyal={isRoyal} />
+                        )}
+                        {entity.damageOrEffectScale && (
+                            <StatChip icon={Sparkles} label="Effect Scale" value={entity.damageOrEffectScale} isRoyal={isRoyal} />
                         )}
                     </div>
 

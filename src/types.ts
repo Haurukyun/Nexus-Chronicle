@@ -450,6 +450,8 @@ export interface Item extends BaseEntity {
   itemType?: string; // Item category (Weapon/Armour/Wondrous/Tool/Consumable/Artifact/etc.)
   attunementRequired?: boolean; // Requires attunement?
   attunementNotes?: string; // Attunement notes (who can attune, special conditions)
+  weightAndSize?: string; // Weight, dimensions, or encumbrance
+  itemOrigin?: string; // Forged, Grown, Manufactured, Relic, Alchemical, Conjured
 }
 
 export interface Language extends BaseEntity {
@@ -640,6 +642,12 @@ export interface Magic extends BaseEntity {
   pairedConnectedItems?: string[]; // Connected to Items
   pairedConnectedProfessions?: string[]; // Connected to Occupations/Classes
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  // Phase 3 Magic System fields
+  magicSource?: string; // Innate Mana, Bloodline / Genetic, Elemental, Divine / Pact, Artifact, Sacrificial, Psionic
+  castingMedium?: string; // Wand, staff, ring, incantation, runes, hand signs
+  coreLawsAndRules?: string; // Structured TraitList of hard rules & conservation laws
+  costsAndBacklash?: string; // Structured TraitList of mana drain, corruption, risks
+  signatureTechniques?: string; // Structured TraitList of iconic spells or applications
 }
 
 export interface Myth extends BaseEntity {
@@ -946,6 +954,13 @@ export interface Tech extends BaseEntity {
   pairedEnemyTechGroups?: string[]; // Enemy Sciences/Technological groups
   pairedConnectedItems?: string[]; // Connected to Items
   pairedConnectedProfessions?: string[]; // Connected to Occupations/Classes
+  // Phase 3 Technology & Science fields
+  techTier?: string; // Primitive, Medieval, Industrial, Modern, Sci-Fi / Futuristic, Arcane-Tech, Lost / Mythic
+  availability?: string; // Ubiquitous, Common, Restricted, Military / Elite, Prototype, Unique
+  powerSource?: string; // Fuel, mana crystals, electricity, biological, etc.
+  capabilities?: string; // Structured TraitList of key specifications & functions
+  limitationsAndFlaws?: string; // Structured TraitList of failure modes, vulnerabilities, maintenance
+  inventorOrOrigin?: string; // Creator, manufacturer, or discovery era
 }
 
 export interface Ability extends BaseEntity {
@@ -990,6 +1005,9 @@ export interface Ability extends BaseEntity {
   pairedMagicGroupsSkills?: string[]; // Connected to Schools of Magic/Magical groups
   pairedTechGroupsSkills?: string[]; // Connected to Sciences/Technological groups
   spoilerNotes?: string; // Secrets/Spoilers/DM notes
+  // Phase 3 Ability polish fields
+  manaOrCost?: string; // Mana, stamina, cooldown, or resource cost
+  damageOrEffectScale?: string; // Damage dice, potency tier, or area/effect scale
 }
 
 

@@ -2,10 +2,12 @@ import React from 'react';
 import { Magic, WorldEntity, EntityType } from '../../../types';
 import { FormInput, SmartSelect, MarkdownEditor } from '../../ui';
 import { EditorGroup } from '../EditorGroup';
+import { TraitListEditor } from '../TraitListEditor';
 import { useTheme } from '../../../theme';
 import { useWorldStore } from '../../../store/useWorldStore';
+import { mergeSuggestions } from '../../../utils/suggestionUtils';
 import { isFieldVisible } from '../../../utils/fieldVisibilityUtils';
-import { Anchor, Gem, Globe, Info, Scroll, Tent, Zap } from 'lucide-react';
+import { Anchor, Gem, Globe, Scroll, Sparkles, Tent, Zap } from 'lucide-react';
 
 interface Props {
     entity: Magic;
@@ -17,6 +19,7 @@ interface Props {
 export const MagicSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, onCreateNew }) => {
     const { themeId } = useTheme();
     const world = useWorldStore(state => state.world);
+    const customSuggestions = world.customSuggestions || {};
     const show = (key: string) => isFieldVisible(world, 'magic', key);
     const isRoyal = themeId === 'royal-codex';
 
@@ -26,40 +29,89 @@ export const MagicSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate,
 
     return (
         <>
-            <EditorGroup title="Governance" icon={Anchor}>
-                <FormInput label="Leading Figures" value={entity.leaders || ''} onChange={(v: string) => onUpdate({ ...entity, leaders: v })} />
-                <SmartSelect label="Magic/Spell Users" ids={entity.pairedCharacter || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedCharacter: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Succeeding Schools of Magic/Magical groups" ids={entity.succedingMagicGroup || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, succedingMagicGroup: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Preceding Schools of Magic/Magical groups" ids={entity.preceedingMagicGroup || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, preceedingMagicGroup: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Headquarters" ids={entity.headquarters || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...entity, headquarters: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Related Schools of Magic" ids={entity.pairedSpells || []} type="ability" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedSpells: ids })} onCreate={onCreateNew} />
-                <FormInput label="General schools of magic" value={entity.formMagic || ''} onChange={(v: string) => onUpdate({ ...entity, formMagic: v })} />
-                <SmartSelect label="Ruled/Influenced Locations" ids={entity.governLocations || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...entity, governLocations: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Connected Teachings/Religious groups" ids={entity.pairedConnectedReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedReligiousGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Allied Teachings/Religious groups" ids={entity.pairedAllyReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedAllyReligiousGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Enemy Teachings/Religious groups" ids={entity.pairedEnemyReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEnemyReligiousGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Connected Schools of Magic/Magical groups" ids={entity.pairedConnectedMagicalGroups || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedMagicalGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Allied Schools of Magic/Magical groups" ids={entity.pairedAllyMagicalGroups || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedAllyMagicalGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Enemy Schools of Magic/Magical groups" ids={entity.pairedEnemyMagicalGroups || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEnemyMagicalGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Connected Sciences/Technological groups" ids={entity.pairedConnectedTechGroups || []} type="tech" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedTechGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Allied Sciences/Technological groups" ids={entity.pairedAllyTechGroups || []} type="tech" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedAllyTechGroups: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Enemy Sciences/Technological groups" ids={entity.pairedEnemyTechGroups || []} type="tech" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEnemyTechGroups: ids })} onCreate={onCreateNew} />
+            <EditorGroup title="Magic System & Arcane Mechanics" icon={Sparkles}>
+                {show('magicSource') && (
+                    <>
+                        <FormInput label="Magic Source" value={entity.magicSource || ''} options={['Innate Mana', 'Bloodline / Genetic', 'Elemental', 'Divine / Pact', 'Artifact', 'Sacrificial', 'Psionic']} onChange={(v: string) => onUpdate({ ...entity, magicSource: v })} gridSpan={6} />
+                        <FormInput label="Casting Medium / Focus" value={entity.castingMedium || ''} placeholder="Wand, staff, ring, incantation, runes, hand signs..." onChange={(v: string) => onUpdate({ ...entity, castingMedium: v })} gridSpan={6} />
+                    </>
+                )}
+                <FormInput label="Type" value={entity.typeMagic || ''} onChange={(v: string) => onUpdate({ ...entity, typeMagic: v })} gridSpan={6} />
+                <FormInput label="General Schools of Magic" value={entity.formMagic || ''} onChange={(v: string) => onUpdate({ ...entity, formMagic: v })} gridSpan={6} />
+                <FormInput label="Date of origin / creation" value={entity.creationTime || ''} onChange={(v: string) => onUpdate({ ...entity, creationTime: v })} gridSpan={6} />
+                <FormInput label="Date of end / loss" value={entity.endTIme || ''} onChange={(v: string) => onUpdate({ ...entity, endTIme: v })} gridSpan={6} />
+
+                {show('coreLawsAndRules') && (
+                    <>
+                        <TraitListEditor
+                            label="Core Laws & Rules"
+                            value={entity.coreLawsAndRules || ''}
+                            onChange={(v) => onUpdate({ ...entity, coreLawsAndRules: v })}
+                            suggestions={mergeSuggestions(['Conservation of Mana', 'Verbal Incantation Required', 'Line of Sight Only', 'Cannot Resurrect the Dead', 'Bloodline Exclusive'], customSuggestions['magic'])}
+                            placeholder="Add a rule, law, or hard limit..."
+                            gridSpan={4}
+                            suggestionCategory="magic"
+                        />
+                        <TraitListEditor
+                            label="Costs & Backlash"
+                            value={entity.costsAndBacklash || ''}
+                            onChange={(v) => onUpdate({ ...entity, costsAndBacklash: v })}
+                            suggestions={mergeSuggestions(['Mana Exhaustion', 'Physical Aging', 'Wicked Phase Stress', 'Self-Detonation Risk', 'Sanity Erosion', 'Material Reagent Consumed'], customSuggestions['magic'])}
+                            placeholder="Add a casting cost or backlash risk..."
+                            gridSpan={4}
+                            suggestionCategory="magic"
+                        />
+                        <TraitListEditor
+                            label="Signature Techniques"
+                            value={entity.signatureTechniques || ''}
+                            onChange={(v) => onUpdate({ ...entity, signatureTechniques: v })}
+                            suggestions={mergeSuggestions(['Barrier Ward', 'Elemental Invocation', 'Familiar Summoning', 'Telekinetic Crush', 'Illusion Weaving', 'Healing Surge'], customSuggestions['magic'])}
+                            placeholder="Add iconic spell or application..."
+                            gridSpan={4}
+                            suggestionCategory="magic"
+                        />
+                    </>
+                )}
+
+                <SmartSelect label="Magic/Spell Users" ids={entity.pairedCharacter || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedCharacter: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Related Spells / Abilities" ids={entity.pairedSpells || []} type="ability" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedSpells: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Common Languages" ids={entity.localLanguages || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localLanguages: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Connected to Myths, legends and stories" ids={entity.pairedConnectedMyths || []} type="myth" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedMyths: ids })} onCreate={onCreateNew} gridSpan={6} />
+            </EditorGroup>
+
+            <EditorGroup title="Circle / Order Governance (Optional)" icon={Anchor}>
+                <details className="col-span-12 group">
+                    <summary className="cursor-pointer select-none text-xs font-bold uppercase tracking-wider opacity-75 hover:opacity-100 py-1">
+                        Expand Order Hierarchy, Headquarters &amp; Faction Links
+                    </summary>
+                    <div className="grid grid-cols-12 gap-4 pt-4">
+                        <FormInput label="Leading Figures (legacy)" value={entity.leaders || ''} onChange={(v: string) => onUpdate({ ...entity, leaders: v })} gridSpan={4} />
+                        <FormInput label="Name for members/followers" value={entity.followerName || ''} onChange={(v: string) => onUpdate({ ...entity, followerName: v })} gridSpan={4} />
+                        <FormInput label="Member/User count" value={entity.users || ''} onChange={(v: string) => onUpdate({ ...entity, users: v })} gridSpan={4} />
+                        <FormInput label="Follower/Subject count" value={entity.followers || ''} onChange={(v: string) => onUpdate({ ...entity, followers: v })} gridSpan={6} />
+                        <SmartSelect label="Leading Figures" ids={entity.leadingCharacters || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, leadingCharacters: ids })} onCreate={onCreateNew} gridSpan={6} />
+                        <SmartSelect label="Headquarters" ids={entity.headquarters || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...entity, headquarters: ids })} onCreate={onCreateNew} gridSpan={6} />
+                        <SmartSelect label="Ruled/Influenced Locations" ids={entity.governLocations || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...entity, governLocations: ids })} onCreate={onCreateNew} gridSpan={6} />
+                        <SmartSelect label="Succeeding Schools of Magic/Magical groups" ids={entity.succedingMagicGroup || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, succedingMagicGroup: ids })} onCreate={onCreateNew} gridSpan={6} />
+                        <SmartSelect label="Preceding Schools of Magic/Magical groups" ids={entity.preceedingMagicGroup || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, preceedingMagicGroup: ids })} onCreate={onCreateNew} gridSpan={6} />
+                        <SmartSelect label="Connected Teachings/Religious groups" ids={entity.pairedConnectedReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedReligiousGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Allied Teachings/Religious groups" ids={entity.pairedAllyReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedAllyReligiousGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Enemy Teachings/Religious groups" ids={entity.pairedEnemyReligiousGroups || []} type="religious" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEnemyReligiousGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Connected Schools of Magic/Magical groups" ids={entity.pairedConnectedMagicalGroups || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedMagicalGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Allied Schools of Magic/Magical groups" ids={entity.pairedAllyMagicalGroups || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedAllyMagicalGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Enemy Schools of Magic/Magical groups" ids={entity.pairedEnemyMagicalGroups || []} type="magic" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEnemyMagicalGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Connected Sciences/Technological groups" ids={entity.pairedConnectedTechGroups || []} type="tech" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedTechGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Allied Sciences/Technological groups" ids={entity.pairedAllyTechGroups || []} type="tech" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedAllyTechGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                        <SmartSelect label="Enemy Sciences/Technological groups" ids={entity.pairedEnemyTechGroups || []} type="tech" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedEnemyTechGroups: ids })} onCreate={onCreateNew} gridSpan={4} />
+                    </div>
+                </details>
             </EditorGroup>
             <EditorGroup title="Possessions" icon={Gem}>
                 <SmartSelect label="Important items" ids={entity.pairedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedItems: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Important Resources/Materials" ids={entity.pairedConnectedResources || []} type="resource" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedResources: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Items" ids={entity.pairedConnectedItems || []} type="item" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedItems: ids })} onCreate={onCreateNew} />
             </EditorGroup>
-            <EditorGroup title="Basic" icon={Info}>
-                <FormInput label="Date of creation" value={entity.creationTime || ''} onChange={(v: string) => onUpdate({ ...entity, creationTime: v })} />
-                <FormInput label="Date of end" value={entity.endTIme || ''} onChange={(v: string) => onUpdate({ ...entity, endTIme: v })} />
-                <FormInput label="Type" value={entity.typeMagic || ''} onChange={(v: string) => onUpdate({ ...entity, typeMagic: v })} />
-                <SmartSelect label="Common Languages" ids={entity.localLanguages || []} type="language" all={allEntities} onChange={(ids) => onUpdate({ ...entity, localLanguages: ids })} onCreate={onCreateNew} />
-                <SmartSelect label="Connected to Myths, legends and stories" ids={entity.pairedConnectedMyths || []} type="myth" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedMyths: ids })} onCreate={onCreateNew} />
-            </EditorGroup>
             <EditorGroup title="Connections" icon={Globe}>
-                <FormInput label="Name for members/followers" value={entity.followerName || ''} onChange={(v: string) => onUpdate({ ...entity, followerName: v })} />
-                <FormInput label="Member/User count" value={entity.users || ''} onChange={(v: string) => onUpdate({ ...entity, users: v })} />
                 <SmartSelect label="Connected to Afflictions/Boons/Conditions" ids={entity.pairedConditions || []} type="condition" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConditions: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Common Species/Races/Flora/Fauna" ids={entity.connectedRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...entity, connectedRaces: ids })} onCreate={onCreateNew} />
                 <SmartSelect label="Connected to Lore notes/Other notes" ids={entity.pairedConnectedNotes || []} type="note" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedNotes: ids })} onCreate={onCreateNew} />
@@ -78,8 +130,6 @@ export const MagicSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate,
                 <SmartSelect label="Connected to Occupations/Classes" ids={entity.pairedConnectedProfessions || []} type="occupation" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConnectedProfessions: ids })} onCreate={onCreateNew} />
             </EditorGroup>
             <EditorGroup title="Details" icon={Scroll}>
-                <FormInput label="Follower/Subject count" value={entity.followers || ''} onChange={(v: string) => onUpdate({ ...entity, followers: v })} />
-                <SmartSelect label="Leading Figures" ids={entity.leadingCharacters || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...entity, leadingCharacters: ids })} onCreate={onCreateNew} />
                 <div className="col-span-12 space-y-1.5">
                     <label className={labelClass}>Secrets / Spoilers / DM Notes</label>
                     <MarkdownEditor

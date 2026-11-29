@@ -123,6 +123,22 @@ export const ItemSpecifics: React.FC<Props> = ({ entity, allEntities, onUpdate, 
                     onChange={v => onUpdate({ ...entity, itemType: v })}
                 />
                 <div className="lg:col-span-3 flex flex-col gap-3">
+                    {show('weightAndSize') && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <FormInput
+                                label="Item Origin"
+                                value={entity.itemOrigin || ''}
+                                options={['Forged', 'Grown', 'Manufactured', 'Relic', 'Alchemical', 'Conjured']}
+                                onChange={(v: string) => onUpdate({ ...entity, itemOrigin: v })}
+                            />
+                            <FormInput
+                                label="Weight & Dimensions"
+                                value={entity.weightAndSize || ''}
+                                placeholder="e.g. 3 lbs, One-handed, Pocket-sized..."
+                                onChange={(v: string) => onUpdate({ ...entity, weightAndSize: v })}
+                            />
+                        </div>
+                    )}
                     <FormToggle
                         label="Requires Attunement"
                         checked={entity.attunementRequired || false}

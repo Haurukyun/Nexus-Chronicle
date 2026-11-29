@@ -141,6 +141,22 @@ export const AbilitySpecifics: React.FC<Props> = ({ entity, allEntities, onUpdat
                     value={entity.spellDuration || ''}
                     onChange={v => onUpdate({ ...entity, spellDuration: v })}
                 />
+                {show('manaOrCost') && (
+                    <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormInput
+                            label="Mana / Stamina / Cooldown Cost"
+                            value={entity.manaOrCost || ''}
+                            placeholder="e.g. 20 MP, 1/Short Rest, High Fatigue..."
+                            onChange={(v: string) => onUpdate({ ...entity, manaOrCost: v })}
+                        />
+                        <FormInput
+                            label="Damage / Effect Scale"
+                            value={entity.damageOrEffectScale || ''}
+                            placeholder="e.g. 3d8 Fire, 30ft Cone, Rank 4 Tier..."
+                            onChange={(v: string) => onUpdate({ ...entity, damageOrEffectScale: v })}
+                        />
+                    </div>
+                )}
             </EditorGroup>
 
             {/* ── Stats ───────────────────────────────────────────────── */}

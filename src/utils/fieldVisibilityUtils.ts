@@ -41,6 +41,7 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'coordinates', label: 'Atlas Coordinates' },
     ],
     item: [
+        { key: 'weightAndSize', label: 'Weight, Size & Origin' },
         { key: 'priceInCurrencies', label: 'Price & Cost in Currencies' },
         { key: 'traditions', label: 'Traditions & Customs' },
         { key: 'statsListRequired', label: 'Required Attributes' },
@@ -109,15 +110,20 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'traditions', label: 'Economic Traditions' },
     ],
     magic: [
+        { key: 'magicSource', label: 'Source & Casting Medium' },
+        { key: 'coreLawsAndRules', label: 'Core Laws, Costs & Signature Techniques' },
         { key: 'traditions', label: 'Traditions & Teachings' },
     ],
     science: [
         { key: 'traditions', label: 'Scientific Traditions' },
     ],
     tech: [
+        { key: 'techTier', label: 'Tech Tier, Availability & Power Source' },
+        { key: 'capabilities', label: 'Capabilities & Limitations' },
         { key: 'traditions', label: 'Engineering & Usage Notes' },
     ],
     ability: [
+        { key: 'manaOrCost', label: 'Cost & Effect Scale' },
         { key: 'traits', label: 'Traits & Effects' },
         { key: 'traditions', label: 'Lore & Origins' },
         { key: 'statsList', label: 'Stat Modifiers & Scaling' },
