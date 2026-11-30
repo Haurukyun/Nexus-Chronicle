@@ -23,6 +23,7 @@ import { generateRelationSheetHtml, openPrintableDocument } from '../../utils/ch
 import { isModuleActive } from '../../utils/realmConfig';
 import { shouldHideEmptyFields } from '../../utils/fieldVisibilityUtils';
 import { getEntityContinuityIssues } from '../../utils/continuityDetector';
+import { getAttributeType, parseBooleanValue, parseMeterValue } from '../../utils/customAttributeUtils';
 
 export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate, onFocusMap }: EntityViewerProps) => {
     const isChar = entity.type === 'character';
@@ -552,52 +553,136 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                     </>
                 )}
 
-                {/* Custom Attributes (All Themes) */}
-                {entity.customAttributes && Object.keys(entity.customAttributes).length > 0 && (
-                    <div id="section-attributes" className={`p-4 rounded-xl border space-y-2.5 ${
-                        isRoyal
-                            ? 'bg-[#fbf6ea] text-[#2b1810] border-[#c8a96e]/60 shadow-sm'
-                            : isWiki
-                                ? 'bg-[#fdfcf0] text-[#2b1810] border-[#d4c8af]'
-                                : isVoyager
-                                    ? 'bg-[#091617]/90 text-[#f5e9d0] border-[#2dd4bf]/30'
-                                    : 'bg-slate-900/40 text-slate-100 border-slate-800'
-                    }`}>
-                        <h4 className={`text-[10px] font-black uppercase tracking-widest border-b pb-2 flex items-center gap-1.5 ${
+                {/* Custom Attributes (All Themes — unpinned attributes, typed rendering) */}
+                {(() => {
+                    const pinnedSet = new Set(world?.pinnedCustomAttributes || []);
+                    const unpinnedEntries = entity.customAttributes
+                        ? Object.entries(entity.customAttributes).filter(([k]) => !pinnedSet.has(k))
+                        : [];
+                    if (unpinnedEntries.length === 0) return null;
+
+                    const renderAttrValue = (key: string, value: string) => {
+                        const attrType = getAttributeType(entity, world, key);
+                        if (attrType === 'boolean') {
+                            const yes = parseBooleanValue(value);
+                            return (
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                    yes ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500' : 'bg-black/10 border-current/15 opacity-60'
+                                }`}>
+                                    {yes ? '✓ Yes' : '✗ No'}
+                                </span>
+                            );
+                        }
+                        if (attrType === 'tag') {
+                            return (
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                                    isRoyal
+                                        ? 'bg-[#70121e]/10 border-[#70121e]/30 text-[#70121e]'
+                                        : isVoyager
+                                            ? 'bg-[#2dd4bf]/15 border-[#2dd4bf]/40 text-[#2dd4bf]'
+                                            : 'bg-amber-500/15 border-amber-500/30 text-amber-500'
+                                }`}>
+                                    {value || '—'}
+                                </span>
+                            );
+                        }
+                        if (attrType === 'number') {
+                            const meter = parseMeterValue(value);
+                            if (meter) {
+                                return (
+                                    <div className="min-w-[90px] text-right space-y-1">
+                                        <span className="text-xs font-mono font-bold">{value}</span>
+                                        <div className="w-full h-1.5 rounded-full bg-black/15 dark:bg-black/50 overflow-hidden">
+                                            <div
+                                                className={`h-full rounded-full ${isRoyal ? 'bg-[#70121e]' : isVoyager ? 'bg-[#2dd4bf]' : 'bg-amber-400'}`}
+                                                style={{ width: `${meter.percent}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                );
+                            }
+                        }
+                        // Support [[Entity Name]] clickable links inside text values
+                        if (value && value.includes('[[')) {
+                            const parts = value.split(/(\[\[[^\]]+\]\])/g);
+                            return (
+                                <span className="text-xs text-right break-words">
+                                    {parts.map((part, idx) => {
+                                        const match = part.match(/^\[\[([^\]]+)\]\]$/);
+                                        if (match) {
+                                            const target = allEntities.find(e => e.name.toLowerCase() === match[1].trim().toLowerCase());
+                                            if (target) {
+                                                return (
+                                                    <button
+                                                        key={idx}
+                                                        type="button"
+                                                        onClick={() => onNavigate(target.id)}
+                                                        className={`font-bold hover:underline cursor-pointer ${
+                                                            isRoyal ? 'text-[#70121e]' : isWiki ? 'text-[#b91c1c]' : isVoyager ? 'text-[#2dd4bf]' : 'text-[#fef08a]'
+                                                        }`}
+                                                    >
+                                                        {target.name}
+                                                    </button>
+                                                );
+                                            }
+                                            return <span key={idx} className="opacity-70">{match[1]}</span>;
+                                        }
+                                        return <React.Fragment key={idx}>{part}</React.Fragment>;
+                                    })}
+                                </span>
+                            );
+                        }
+                        return (
+                            <span className={`text-xs text-right break-words ${
+                                isRoyal || isWiki ? 'text-[#2b1810]' : isVoyager ? 'text-[#f5e9d0]' : 'text-slate-200'
+                            }`}>
+                                {value || '—'}
+                            </span>
+                        );
+                    };
+
+                    return (
+                        <div id="section-attributes" className={`p-4 rounded-xl border space-y-2.5 ${
                             isRoyal
-                                ? 'text-[#70121e] border-[#c8a96e]/35 font-serif'
+                                ? 'bg-[#fbf6ea] text-[#2b1810] border-[#c8a96e]/60 shadow-sm'
                                 : isWiki
-                                    ? 'text-[#b91c1c] border-[#d4c8af]'
+                                    ? 'bg-[#fdfcf0] text-[#2b1810] border-[#d4c8af]'
                                     : isVoyager
-                                        ? 'text-[#2dd4bf] border-[#2dd4bf]/20'
-                                        : 'text-[#fef08a] border-slate-800'
+                                        ? 'bg-[#091617]/90 text-[#f5e9d0] border-[#2dd4bf]/30'
+                                        : 'bg-slate-900/40 text-slate-100 border-slate-800'
                         }`}>
-                            <Hash size={12} /> Custom Attributes
-                        </h4>
-                        <div className="divide-y divide-current/10">
-                            {Object.entries(entity.customAttributes).map(([key, value]) => (
-                                <div key={key} className="py-1.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-3">
-                                    <span className={`text-[11px] font-mono font-bold shrink-0 ${
-                                        isRoyal
-                                            ? 'text-[#70121e]'
-                                            : isWiki
-                                                ? 'text-[#854d0e]'
-                                                : isVoyager
-                                                    ? 'text-[#2dd4bf]'
-                                                    : 'text-[#fef08a]'
-                                    }`}>
-                                        {key}
-                                    </span>
-                                    <span className={`text-xs text-right break-words ${
-                                        isRoyal || isWiki ? 'text-[#2b1810]' : isVoyager ? 'text-[#f5e9d0]' : 'text-slate-200'
-                                    }`}>
-                                        {value || '—'}
-                                    </span>
-                                </div>
-                            ))}
+                            <h4 className={`text-[10px] font-black uppercase tracking-widest border-b pb-2 flex items-center gap-1.5 ${
+                                isRoyal
+                                    ? 'text-[#70121e] border-[#c8a96e]/35 font-serif'
+                                    : isWiki
+                                        ? 'text-[#b91c1c] border-[#d4c8af]'
+                                        : isVoyager
+                                            ? 'text-[#2dd4bf] border-[#2dd4bf]/20'
+                                            : 'text-[#fef08a] border-slate-800'
+                            }`}>
+                                <Hash size={12} /> Custom Attributes
+                            </h4>
+                            <div className="divide-y divide-current/10">
+                                {unpinnedEntries.map(([key, value]) => (
+                                    <div key={key} className="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                                        <span className={`text-[11px] font-mono font-bold shrink-0 ${
+                                            isRoyal
+                                                ? 'text-[#70121e]'
+                                                : isWiki
+                                                    ? 'text-[#854d0e]'
+                                                    : isVoyager
+                                                        ? 'text-[#2dd4bf]'
+                                                        : 'text-[#fef08a]'
+                                        }`}>
+                                            {key}
+                                        </span>
+                                        {renderAttrValue(key, value)}
+                                    </div>
+                                ))}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    );
+                })()}
             </aside>
         </div>
     );

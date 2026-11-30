@@ -27,7 +27,7 @@ describe('Flexible Stat Block Engine (Approach 4)', () => {
             statBlockMode: 'none'
         };
         const html = renderToString(
-            <CharacterStatBlock entity={narrativeChar} allEntities={[narrativeChar]} onNavigate={() => {}} />
+            <CharacterStatBlock entity={narrativeChar} allEntities={[narrativeChar]} onNavigate={() => { }} />
         );
         expect(html).toContain('Living');
         expect(html).not.toContain('Combat Specs');
@@ -46,7 +46,7 @@ describe('Flexible Stat Block Engine (Approach 4)', () => {
             ]
         };
         const html = renderToString(
-            <CharacterStatBlock entity={sciFiChar} allEntities={[sciFiChar]} onNavigate={() => {}} />
+            <CharacterStatBlock entity={sciFiChar} allEntities={[sciFiChar]} onNavigate={() => { }} />
         );
         expect(html).toContain('Cyberware Capacity');
         expect(html).toContain('Street Cred');
@@ -58,7 +58,7 @@ describe('Flexible Stat Block Engine (Approach 4)', () => {
 
     it('renders standard D20 radar and attributes by default when statBlockMode is undefined or "rpg-d20"', () => {
         const html = renderToString(
-            <CharacterStatBlock entity={baseChar} allEntities={[baseChar]} onNavigate={() => {}} />
+            <CharacterStatBlock entity={baseChar} allEntities={[baseChar]} onNavigate={() => { }} />
         );
         expect(html).toContain('STR');
         expect(html).toContain('DEX');

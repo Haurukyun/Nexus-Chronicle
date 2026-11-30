@@ -88,9 +88,10 @@ export const CharacterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                 )}
 
                 {showField('sex') && <FormInput label="Sex" value={entity.sex || ""} options={['Male', 'Female', 'Non-binary', 'Fluid', 'Other']} onChange={(v: string) => onUpdate({ ...entity, sex: v })} gridSpan={3} />}
-                {showField('age') && <FormInput label="Age" value={entity.age || ""} onChange={(v: string) => onUpdate({ ...entity, age: v })} gridSpan={3} />}
-                {showField('height') && <FormInput label="Height" value={entity.height || ""} onChange={(v: string) => onUpdate({ ...entity, height: v })} gridSpan={3} />}
-                {showField('weight') && <FormInput label="Weight" value={entity.weight || ""} onChange={(v: string) => onUpdate({ ...entity, weight: v })} gridSpan={3} />}
+                {showField('age') && <FormInput label="Age" value={entity.age || ""} onChange={(v: string) => onUpdate({ ...entity, age: v })} gridSpan={2} />}
+                {showField('height') && <FormInput label="Height" value={entity.height || ""} onChange={(v: string) => onUpdate({ ...entity, height: v })} gridSpan={2} />}
+                {showField('weight') && <FormInput label="Weight" value={entity.weight || ""} onChange={(v: string) => onUpdate({ ...entity, weight: v })} gridSpan={2} />}
+                {showField('bloodType') && <FormInput label="Blood Type" value={entity.bloodType || ""} options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'A', 'B', 'AB', 'O', 'Unknown']} onChange={(v: string) => onUpdate({ ...entity, bloodType: v })} gridSpan={3} />}
 
                 {/* ── CHARACTER LIFECYCLE DATE COMPOSER ── */}
                 <FantasyDatePicker
@@ -120,6 +121,60 @@ export const CharacterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                         <SmartSelect label="Affected by Afflictions" ids={entity.pairedConditionsNegative || []} type="condition" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConditionsNegative: ids })} onCreate={onCreateNew} gridSpan={4} />
                         <SmartSelect label="Affected by Other conditions" ids={entity.pairedConditionsOther || []} type="condition" all={allEntities} onChange={(ids) => onUpdate({ ...entity, pairedConditionsOther: ids })} onCreate={onCreateNew} gridSpan={4} />
                     </>
+                )}
+
+                {/* ── PERSONALITY & TYPOLOGY MINI-CATEGORY ── */}
+                {showField('typology') && (
+                    <div className={`col-span-12 grid grid-cols-12 gap-4 p-4 rounded-xl border mt-2 ${isRoyal ? 'border-[#c8a96e]/35 bg-[#fbf8ef]/70' : isWiki ? 'border-[#d4c8af]/60 bg-white/70' : 'border-slate-500/20 bg-black/10'}`}>
+                        <div className="col-span-12 flex items-center justify-between border-b border-current/10 pb-1.5">
+                            <span className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 ${isRoyal ? 'text-[#70121e] font-serif' : isWiki ? 'text-[#854d0e]' : 'text-amber-400'}`}>
+                                <Sparkles size={11} /> Personality & Typology
+                            </span>
+                            <span className="text-[9px] font-mono opacity-50">
+                                Lives in Vital Records (toggleable for sidebar)
+                            </span>
+                        </div>
+                        <FormInput
+                            label="MBTI"
+                            value={entity.mbti || ""}
+                            options={['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP']}
+                            placeholder="e.g. INFJ"
+                            onChange={(v: string) => onUpdate({ ...entity, mbti: v })}
+                            gridSpan={4}
+                        />
+                        <FormInput
+                            label="Enneagram"
+                            value={entity.enneagram || ""}
+                            options={['1w9', '1w2', '2w1', '2w3', '3w2', '3w4', '4w3', '4w5', '5w4', '5w6', '6w5', '6w7', '7w6', '7w8', '8w7', '8w9', '9w8', '9w1']}
+                            placeholder="e.g. 4w5 sx/sp"
+                            onChange={(v: string) => onUpdate({ ...entity, enneagram: v })}
+                            gridSpan={4}
+                        />
+                        <FormInput
+                            label="Socionics"
+                            value={entity.socionics || ""}
+                            options={['ILE', 'SEI', 'ESE', 'LII', 'EIE', 'LSI', 'SLE', 'IEI', 'SEE', 'ILI', 'LIE', 'ESI', 'LSE', 'EII', 'IEE', 'SLI']}
+                            placeholder="e.g. IEI, ILE"
+                            onChange={(v: string) => onUpdate({ ...entity, socionics: v })}
+                            gridSpan={4}
+                        />
+                        <FormInput
+                            label="Temperament"
+                            value={entity.temperament || ""}
+                            options={['Sanguine', 'Choleric', 'Melancholic', 'Phlegmatic', 'Sanguine-Choleric', 'Choleric-Melancholic', 'Melancholic-Phlegmatic', 'Phlegmatic-Sanguine']}
+                            placeholder="e.g. Melancholic"
+                            onChange={(v: string) => onUpdate({ ...entity, temperament: v })}
+                            gridSpan={6}
+                        />
+                        <FormInput
+                            label="Zodiac"
+                            value={entity.zodiac || ""}
+                            options={['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']}
+                            placeholder="e.g. Libra / Year of the Dragon"
+                            onChange={(v: string) => onUpdate({ ...entity, zodiac: v })}
+                            gridSpan={6}
+                        />
+                    </div>
                 )}
 
                 {/* Legacy String fields from FAv1 */}

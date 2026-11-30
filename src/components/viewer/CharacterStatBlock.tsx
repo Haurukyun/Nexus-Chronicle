@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Maximize2, Printer } from 'lucide-react';
+import { Users, Maximize2, Printer, SlidersHorizontal, X, Pin, RotateCcw } from 'lucide-react';
 import { TaperedDivider, WikiStatRow, LinksDisplay, RadarChart, EmeraldGem, VectorFiligreeCorner } from '../ui';
 import { NexusImage } from '../ui/NexusImage';
 import { ExpandedImageModal } from '../ui/ExpandedImageModal';
@@ -8,6 +8,15 @@ import { CategorizedBacklinks } from '../../utils/backlinkUtils';
 import { generateCharacterSheetHtml, generateRelationSheetHtml, openPrintableDocument } from '../../utils/characterSheetUtils';
 import { useWorldStore } from '../../store/useWorldStore';
 import { isModuleActive } from '../../utils/realmConfig';
+import {
+    SIDEBAR_VITAL_FIELDS,
+    DEFAULT_SIDEBAR_CHARACTER_VITALS,
+    isSidebarVitalEnabled,
+    toggleSidebarVital,
+    isCustomAttributePinned,
+    togglePinnedCustomAttribute
+} from '../../utils/sidebarVitalsUtils';
+import { getAttributeType, parseBooleanValue, parseMeterValue } from '../../utils/customAttributeUtils';
 
 interface CharacterStatBlockProps {
     entity: WorldEntity;
@@ -22,10 +31,12 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
     const char = entity as Character;
     const theme = useWorldStore(state => state.theme);
     const world = useWorldStore(state => state.world);
+    const setWorld = useWorldStore(state => state.setWorld);
     const showCombatStats = isModuleActive(world, 'combatStats') && char.statBlockMode !== 'none';
     const isRoyal = theme === 'royal-codex';
     const isWikiMode = theme === 'wiki';
     const [expandedImg, setExpandedImg] = useState<string | null>(null);
+    const [showVitalsConfig, setShowVitalsConfig] = useState<boolean>(false);
 
     const speciesIds = char.pairedRace || char.speciesIds || [];
     const occupationIds = char.pairedProfession || char.occupationIds || [];
@@ -84,6 +95,18 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
 
         const speciesLinks = renderQuickLinks(speciesIds, linkCls);
         const occupationLinks = renderQuickLinks(occupationIds, linkCls);
+        const showVital = (k: string) => isSidebarVitalEnabled(world, k);
+        const pinnedKeys = (world?.pinnedCustomAttributes || []).filter(
+            (k) => char.customAttributes && k in char.customAttributes && String(char.customAttributes[k]).trim() !== ''
+        );
+
+        const allCharacterAttrKeys = Array.from(
+            new Set(
+                allEntities
+                    .filter((e) => e.type === 'character' && e.customAttributes)
+                    .flatMap((e) => Object.keys(e.customAttributes || {}))
+            )
+        );
 
         return (
             <div className={`${
@@ -93,64 +116,308 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         ? 'px-3.5 py-2 bg-[#fdfcf0] border-b border-[#d4c8af] [&>*:last-child]:border-b-0'
                         : 'bg-slate-950/45 rounded-xl border border-slate-800/70 px-3.5 py-2 [&>*:last-child]:border-b-0'
             } text-xs`}>
-                <div className={`flex items-center justify-between gap-3 py-2 ${rowBorder}`}>
-                    <span className={labelCls}>Status</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeCls}`}>
-                        {statusText}
-                    </span>
+                <div className="flex items-center justify-between py-1 mb-0.5 opacity-60 hover:opacity-100 transition-opacity">
+                    <span className="text-[9px] font-mono uppercase tracking-widest">Vital Records</span>
+                    <button
+                        type="button"
+                        onClick={() => setShowVitalsConfig(true)}
+                        className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider hover:underline cursor-pointer"
+                        title="Configure which vital records & custom attributes appear in this sidebar (Realm-wide)"
+                    >
+                        <SlidersHorizontal size={10} /> Customize
+                    </button>
                 </div>
-                {speciesLinks && (
+                {showVital('status') && (
+                    <div className={`flex items-center justify-between gap-3 py-2 ${rowBorder}`}>
+                        <span className={labelCls}>Status</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeCls}`}>
+                            {statusText}
+                        </span>
+                    </div>
+                )}
+                {showVital('species') && speciesLinks && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Species</span>
                         <div className="text-right">{speciesLinks}</div>
                     </div>
                 )}
-                {occupationLinks && (
+                {showVital('occupation') && occupationLinks && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Occupation</span>
                         <div className="text-right">{occupationLinks}</div>
                     </div>
                 )}
-                {char.sex && (
+                {showVital('sex') && char.sex && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Gender</span>
                         <span className={valCls}>{char.sex}</span>
                     </div>
                 )}
-                {char.age && (
+                {showVital('age') && char.age && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Age</span>
                         <span className={valCls}>{char.age}</span>
                     </div>
                 )}
-                {(char.height || char.weight) && (
+                {showVital('heightWeight') && (char.height || char.weight) && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>{char.height && char.weight ? 'Height / Weight' : char.height ? 'Height' : 'Weight'}</span>
                         <span className={valCls}>{[char.height, char.weight].filter(Boolean).join(' • ')}</span>
                     </div>
                 )}
-                {char.powerLevel && (
+                {showVital('bloodType') && char.bloodType && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Blood Type</span>
+                        <span className={valCls}>{char.bloodType}</span>
+                    </div>
+                )}
+                {showVital('birthDate') && char.birthDate && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Birth Date</span>
+                        <span className={valCls}>{char.birthDate}</span>
+                    </div>
+                )}
+                {showVital('deathDate') && (char.deathDate || char.dateOfDeath) && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Death Date</span>
+                        <span className={valCls}>{char.deathDate || char.dateOfDeath}</span>
+                    </div>
+                )}
+                {showVital('ethnicity') && char.ethnicity && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Ethnicity</span>
+                        <span className={valCls}>{char.ethnicity}</span>
+                    </div>
+                )}
+                {showVital('powerLevel') && char.powerLevel && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Combat Rating</span>
                         <span className={valCls}>{char.powerLevel}</span>
                     </div>
                 )}
-                {char.combatRole && (
+                {showVital('combatRole') && char.combatRole && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Combat Role</span>
                         <span className={valCls}>{char.combatRole}</span>
                     </div>
                 )}
-                {char.alignment && (
+                {showVital('alignment') && char.alignment && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Alignment</span>
                         <span className={valCls}>{char.alignment}</span>
                     </div>
                 )}
-                {char.firstAppearance && (
-                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder} last:border-b-0`}>
+                {showVital('debut') && char.firstAppearance && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Debut</span>
                         <span className={valCls}>{char.firstAppearance}</span>
+                    </div>
+                )}
+                {showVital('mbti') && char.mbti && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>MBTI</span>
+                        <span className={valCls}>{char.mbti}</span>
+                    </div>
+                )}
+                {showVital('enneagram') && char.enneagram && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Enneagram</span>
+                        <span className={valCls}>{char.enneagram}</span>
+                    </div>
+                )}
+                {showVital('socionics') && char.socionics && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Socionics</span>
+                        <span className={valCls}>{char.socionics}</span>
+                    </div>
+                )}
+                {showVital('temperament') && char.temperament && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Temperament</span>
+                        <span className={valCls}>{char.temperament}</span>
+                    </div>
+                )}
+                {showVital('zodiac') && char.zodiac && (
+                    <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                        <span className={labelCls}>Zodiac</span>
+                        <span className={valCls}>{char.zodiac}</span>
+                    </div>
+                )}
+                {pinnedKeys.map((attrKey) => {
+                    const rawVal = char.customAttributes![attrKey];
+                    const attrType = getAttributeType(char, world, attrKey);
+                    const meter = attrType === 'number' ? parseMeterValue(rawVal) : null;
+                    const boolVal = attrType === 'boolean' ? parseBooleanValue(rawVal) : false;
+
+                    return (
+                        <div key={attrKey} className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
+                            <span className={`${labelCls} flex items-center gap-1`}>
+                                <Pin size={9} className="opacity-60" /> {attrKey}
+                            </span>
+                            {attrType === 'boolean' ? (
+                                <span className={`text-[10px] font-bold ${boolVal ? 'text-emerald-400' : 'opacity-60'}`}>
+                                    {boolVal ? '✓ Yes' : '✗ No'}
+                                </span>
+                            ) : meter ? (
+                                <div className="text-right min-w-[70px]">
+                                    <span className={valCls}>{rawVal}</span>
+                                    <div className="w-full h-1 rounded-full bg-black/40 overflow-hidden mt-0.5">
+                                        <div className="h-full bg-amber-400 rounded-full" style={{ width: `${meter.percent}%` }} />
+                                    </div>
+                                </div>
+                            ) : (
+                                <span className={valCls}>{rawVal}</span>
+                            )}
+                        </div>
+                    );
+                })}
+
+                {/* Per-Realm Sidebar Vitals Config Modal */}
+                {showVitalsConfig && (
+                    <div
+                        className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+                        onClick={() => setShowVitalsConfig(false)}
+                    >
+                        <div
+                            className={`w-full max-w-md rounded-2xl border p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto ${
+                                isRoyal
+                                    ? 'bg-[#1a1008] border-[#c8a96e]/60 text-[#f5ebd7]'
+                                    : isWikiMode
+                                        ? 'bg-[#fbf6ea] border-[#d4c8af] text-[#2b1810]'
+                                        : 'bg-slate-900 border-slate-700 text-slate-100'
+                            }`}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex items-center justify-between border-b border-current/15 pb-3">
+                                <div>
+                                    <h4 className="text-sm font-serif font-black uppercase tracking-wider">
+                                        Sidebar Vital Records
+                                    </h4>
+                                    <p className="text-[10px] opacity-65">
+                                        Choose which fields appear under character portraits across this realm.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowVitalsConfig(false)}
+                                    className="p-1 rounded-lg hover:bg-white/10 cursor-pointer"
+                                >
+                                    <X size={16} />
+                                </button>
+                            </div>
+
+                            <div className="space-y-3">
+                                <div>
+                                    <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
+                                        Vital Records
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'vital').map(field => {
+                                            const enabled = showVital(field.key);
+                                            return (
+                                                <label
+                                                    key={field.key}
+                                                    className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={enabled}
+                                                        onChange={() => setWorld(prev => ({
+                                                            ...prev,
+                                                            sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
+                                                        }))}
+                                                    />
+                                                    <span className="truncate">{field.label}</span>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
+                                        Personality & Typology (Off by Default)
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'typology').map(field => {
+                                            const enabled = showVital(field.key);
+                                            return (
+                                                <label
+                                                    key={field.key}
+                                                    className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={enabled}
+                                                        onChange={() => setWorld(prev => ({
+                                                            ...prev,
+                                                            sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
+                                                        }))}
+                                                    />
+                                                    <span className="truncate">{field.label}</span>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {allCharacterAttrKeys.length > 0 && (
+                                    <div>
+                                        <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5 flex items-center gap-1">
+                                            <Pin size={10} /> Pinned Custom Attributes
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-1.5">
+                                            {allCharacterAttrKeys.map(attrKey => {
+                                                const pinned = isCustomAttributePinned(world, attrKey);
+                                                return (
+                                                    <label
+                                                        key={attrKey}
+                                                        className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs font-mono"
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={pinned}
+                                                            onChange={() => setWorld(prev => ({
+                                                                ...prev,
+                                                                pinnedCustomAttributes: togglePinnedCustomAttribute(prev, attrKey)
+                                                            }))}
+                                                        />
+                                                        <span className="truncate">{attrKey}</span>
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex items-center justify-between pt-2 border-t border-current/15">
+                                <button
+                                    type="button"
+                                    onClick={() => setWorld(prev => ({
+                                        ...prev,
+                                        sidebarCharacterVitals: [...DEFAULT_SIDEBAR_CHARACTER_VITALS],
+                                        pinnedCustomAttributes: []
+                                    }))}
+                                    className="inline-flex items-center gap-1.5 text-[11px] opacity-70 hover:opacity-100 cursor-pointer"
+                                >
+                                    <RotateCcw size={11} /> Reset Defaults
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowVitalsConfig(false)}
+                                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                        isRoyal
+                                            ? 'bg-[#70121e] text-[#fff8e7] border border-[#c8a96e]/60'
+                                            : isWikiMode
+                                                ? 'bg-[#b91c1c] text-white'
+                                                : 'bg-[#fef08a] text-black'
+                                    }`}
+                                >
+                                    Done
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 )}
             </div>

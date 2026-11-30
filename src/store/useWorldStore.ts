@@ -251,9 +251,23 @@ export const useWorldStore = create<WorldStore>()(
                     name = candidate;
                 }
 
+                const templateList = world.customAttributeTemplates?.[type] || [];
+                const seededCustomAttributes: Record<string, string> = {};
+                const seededCustomAttributeTypes: Record<string, 'text' | 'number' | 'tag' | 'boolean'> = {};
+                for (const tpl of templateList) {
+                    seededCustomAttributes[tpl.key] = tpl.type === 'boolean' ? 'No' : '';
+                    if (tpl.type && tpl.type !== 'text') {
+                        seededCustomAttributeTypes[tpl.key] = tpl.type;
+                    }
+                }
+
                 const newEntity: any = {
                     id, name, type, description: "",
                     lastModified: Date.now(),
+                    ...(templateList.length > 0 ? {
+                        customAttributes: seededCustomAttributes,
+                        customAttributeTypes: seededCustomAttributeTypes
+                    } : {}),
                     isFinished: false,
                     orderNumber: "",
                     documentTemplate: "None",

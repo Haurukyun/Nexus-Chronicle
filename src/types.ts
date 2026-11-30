@@ -98,6 +98,7 @@ export interface BaseEntity {
 
   // Freeform custom attributes for flexible lore data (key-value pairs)
   customAttributes?: Record<string, string>;
+  customAttributeTypes?: Record<string, 'text' | 'number' | 'tag' | 'boolean'>;
 
   // UI state & compatibility aliases
   isFinished?: boolean;
@@ -140,6 +141,12 @@ export interface Character extends BaseEntity {
   age?: string; // Age
   height?: string; // Height
   weight?: string; // Weight
+  bloodType?: string; // Blood type (health vital record)
+  mbti?: string; // MBTI 16-type personality
+  enneagram?: string; // Enneagram type + wing + instinctual variant
+  socionics?: string; // Socionics type
+  temperament?: string; // Four temperaments
+  zodiac?: string; // Zodiac sign
   birthDate?: string; // Date of birth
   deathDate?: string; // Date of death
   pairedRace?: string[]; // Species/Races
@@ -1200,6 +1207,9 @@ export interface WorldData {
   hiddenFields?: Partial<Record<EntityType, string[]>>;
   genreTemplate?: 'fantasy' | 'scifi' | 'modern' | 'horror' | 'universal';
   customSuggestions?: Partial<Record<EntityType, string[]>>;
+  customAttributeTemplates?: Partial<Record<EntityType, Array<{ key: string; type?: 'text' | 'number' | 'tag' | 'boolean' }>>>;
+  sidebarCharacterVitals?: string[];
+  pinnedCustomAttributes?: string[];
 }
 
 export interface UniverseArchive {

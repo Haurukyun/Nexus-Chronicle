@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Maximize2, MapPin } from 'lucide-react';
+import { Maximize2, MapPin, Pin } from 'lucide-react';
 import { EntityType, WorldEntity } from '../../types';
 import { TYPE_LABELS } from '../../constants';
 import { NexusImage } from '../ui/NexusImage';
 import { ExpandedImageModal } from '../ui/ExpandedImageModal';
 import { useWorldStore } from '../../store/useWorldStore';
+import { getAttributeType, parseBooleanValue } from '../../utils/customAttributeUtils';
 
 interface EntityQuickInfoboxProps {
     entity: WorldEntity;
@@ -169,10 +170,14 @@ function getSpecificVitals(entity: WorldEntity): Array<{ label: string; value: s
 }
 
 export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, parentEntity, themeId, layoutMode, onNavigate, onFocusMap }) => {
+    const world = useWorldStore(s => s.world);
     const isRoyal = themeId === 'royal-codex';
     const isWiki = layoutMode === 'wiki' || themeId === 'wiki';
     const [expandedImg, setExpandedImg] = useState<string | null>(null);
     const specificRows = getSpecificVitals(entity);
+    const pinnedAttrs = (world?.pinnedCustomAttributes || []).filter(
+        (k) => entity.customAttributes && k in entity.customAttributes && String(entity.customAttributes[k]).trim() !== ''
+    );
 
     const containerCls = isRoyal
         ? 'bg-gradient-to-b from-[#4a0d1b] via-[#300611] to-[#1b0207] text-[#fff8e7] border-2 border-[#c8a96e] rounded-2xl p-6 shadow-2xl space-y-4'
@@ -275,6 +280,22 @@ export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, 
                         </button>
                     </div>
                 )}
+
+                {pinnedAttrs.map((attrKey) => {
+                    const rawVal = entity.customAttributes![attrKey];
+                    const attrType = getAttributeType(entity, world, attrKey);
+                    const boolVal = attrType === 'boolean' ? parseBooleanValue(rawVal) : false;
+                    return (
+                        <div key={attrKey} className={`flex items-baseline justify-between gap-3 py-2 ${rowBorder}`}>
+                            <span className={`${labelCls} flex items-center gap-1`}>
+                                <Pin size={9} className="opacity-60" /> {attrKey}
+                            </span>
+                            <span className={valCls}>
+                                {attrType === 'boolean' ? (boolVal ? '✓ Yes' : '✗ No') : rawVal}
+                            </span>
+                        </div>
+                    );
+                })}
             </div>
         </div>
         {expandedImg && (

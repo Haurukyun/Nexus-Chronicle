@@ -15,6 +15,8 @@ export const CONFIGURABLE_FIELDS: Partial<Record<EntityType, ConfigurableField[]
         { key: 'age', label: 'Age' },
         { key: 'height', label: 'Height' },
         { key: 'weight', label: 'Weight' },
+        { key: 'bloodType', label: 'Blood Type' },
+        { key: 'typology', label: 'Personality & Typology (MBTI, Enneagram, Socionics)' },
         { key: 'ethnicity', label: 'Ethnicity / Sub-race' },
         { key: 'powerLevel', label: 'Combat Rating / Power Level' },
         { key: 'demise', label: 'Place & Date of Demise' },

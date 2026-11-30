@@ -333,7 +333,12 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
                         <EditorGroup id="section-attributes" title="Custom Attributes" icon={Hash}>
                             <CustomAttributesEditor
                                 attributes={entity.customAttributes || {}}
-                                onChange={(attrs) => onUpdate({ ...entity, customAttributes: attrs })}
+                                attributeTypes={entity.customAttributeTypes || {}}
+                                onChange={(attrs, types) => onUpdate({
+                                    ...entity,
+                                    customAttributes: attrs,
+                                    ...(types !== undefined ? { customAttributeTypes: types } : {})
+                                })}
                                 themeId={themeId}
                                 entityType={entity.type}
                                 allEntities={allEntities}

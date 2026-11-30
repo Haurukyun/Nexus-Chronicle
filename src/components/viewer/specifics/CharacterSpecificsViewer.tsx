@@ -76,13 +76,18 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
     const show = (fieldKey: string) => isFieldVisible(world, 'character', fieldKey);
     const genre = getActiveGenreTemplate(world, entity);
 
+    const hasTypology =
+        show('typology') && hasAnyContent(entity.mbti, entity.enneagram, entity.socionics, entity.temperament, entity.zodiac);
+
     const hasVitals =
         (show('titles') && !isFieldValueEmpty(entity.titles)) ||
         (show('ethnicity') && !isFieldValueEmpty(entity.ethnicity)) ||
+        (show('bloodType') && !isFieldValueEmpty(entity.bloodType)) ||
         (show('origin') && (!isFieldValueEmpty(entity.pairedOriginLocationNew) || Boolean((entity as any).placeOfOrigin))) ||
         (show('residence') && (!isFieldValueEmpty(entity.pairedCurrentLocationNew) || Boolean((entity as any).placeOfResidence))) ||
         (show('birthDate') && !isFieldValueEmpty(entity.birthDate)) ||
-        (show('demise') && isDeceased && (!isFieldValueEmpty(entity.deathDate || (entity as any).dateOfDeath) || !isFieldValueEmpty(entity.pairedDemiseLocationNew)));
+        (show('demise') && isDeceased && (!isFieldValueEmpty(entity.deathDate || (entity as any).dateOfDeath) || !isFieldValueEmpty(entity.pairedDemiseLocationNew))) ||
+        hasTypology;
 
     return (
         <div className="space-y-6">
@@ -100,6 +105,12 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                             <div className="flex items-baseline gap-2.5 border-b border-[#c8a96e]/20 pb-1.5">
                                 <span className="font-bold text-[#2b1810] text-sm shrink-0">Ethnicity:</span>
                                 <span className="text-[#3d271d] text-sm font-medium min-w-0 break-words">{entity.ethnicity}</span>
+                            </div>
+                        )}
+                        {show('bloodType') && !isFieldValueEmpty(entity.bloodType) && (
+                            <div className="flex items-baseline gap-2.5 border-b border-[#c8a96e]/20 pb-1.5">
+                                <span className="font-bold text-[#2b1810] text-sm shrink-0">Blood Type:</span>
+                                <span className="text-[#3d271d] text-sm font-medium min-w-0 break-words">{entity.bloodType}</span>
                             </div>
                         )}
                         {show('origin') && (!isFieldValueEmpty(entity.pairedOriginLocationNew) || Boolean((entity as any).placeOfOrigin)) && (
@@ -136,13 +147,67 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                                 )}
                             </>
                         )}
+                        {hasTypology && (
+                            <div className="md:col-span-2 mt-2 pt-2 border-t border-[#c8a96e]/35">
+                                <div className="text-[10px] font-black uppercase tracking-widest text-[#70121e] mb-2">
+                                    Personality & Typology
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2">
+                                    {!isFieldValueEmpty(entity.mbti) && (
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">MBTI:</span>
+                                            <span className="text-[#3d271d] text-xs font-mono font-bold">{entity.mbti}</span>
+                                        </div>
+                                    )}
+                                    {!isFieldValueEmpty(entity.enneagram) && (
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Enneagram:</span>
+                                            <span className="text-[#3d271d] text-xs font-mono font-bold">{entity.enneagram}</span>
+                                        </div>
+                                    )}
+                                    {!isFieldValueEmpty(entity.socionics) && (
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Socionics:</span>
+                                            <span className="text-[#3d271d] text-xs font-mono font-bold">{entity.socionics}</span>
+                                        </div>
+                                    )}
+                                    {!isFieldValueEmpty(entity.temperament) && (
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Temperament:</span>
+                                            <span className="text-[#3d271d] text-xs font-medium">{entity.temperament}</span>
+                                        </div>
+                                    )}
+                                    {!isFieldValueEmpty(entity.zodiac) && (
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Zodiac:</span>
+                                            <span className="text-[#3d271d] text-xs font-medium">{entity.zodiac}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
                         {show('titles') && !isFieldValueEmpty(entity.titles) && <FieldRow label="Titles" value={entity.titles} fullWidth />}
                         {show('ethnicity') && !isFieldValueEmpty(entity.ethnicity) && <FieldRow label="Ethnicity" value={entity.ethnicity} />}
+                        {show('bloodType') && !isFieldValueEmpty(entity.bloodType) && <FieldRow label="Blood Type" value={entity.bloodType} />}
                         {show('birthDate') && !isFieldValueEmpty(entity.birthDate) && <FieldRow label="Birth" value={entity.birthDate} />}
                         {show('demise') && !isFieldValueEmpty(entity.deathDate) && <FieldRow label="Death" value={entity.deathDate} />}
+                        {hasTypology && (
+                            <div className="col-span-full mt-2 pt-3 border-t border-current/10">
+                                <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-2">
+                                    Personality & Typology
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2">
+                                    {!isFieldValueEmpty(entity.mbti) && <FieldRow label="MBTI" value={entity.mbti} />}
+                                    {!isFieldValueEmpty(entity.enneagram) && <FieldRow label="Enneagram" value={entity.enneagram} />}
+                                    {!isFieldValueEmpty(entity.socionics) && <FieldRow label="Socionics" value={entity.socionics} />}
+                                    {!isFieldValueEmpty(entity.temperament) && <FieldRow label="Temperament" value={entity.temperament} />}
+                                    {!isFieldValueEmpty(entity.zodiac) && <FieldRow label="Zodiac" value={entity.zodiac} />}
+                                </div>
+                            </div>
+                        )}
                         {( (show('residence') && !isFieldValueEmpty(entity.pairedCurrentLocationNew)) || (show('origin') && !isFieldValueEmpty(entity.pairedOriginLocationNew)) || (show('demise') && !isFieldValueEmpty(entity.pairedDemiseLocationNew)) ) && (
                         <div className="col-span-full mt-2 space-y-3 border-t border-current/10 pt-3">
                             {show('residence') && !isFieldValueEmpty(entity.pairedCurrentLocationNew) && (
