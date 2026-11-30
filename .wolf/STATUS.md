@@ -6,7 +6,7 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (05:44)
+> Last updated: 2026-11-30 (05:57)
 
 ---
 
@@ -21,6 +21,19 @@ Ideas for follow-up (not yet requested):
 ---
 
 ## ✅ Done
+
+- **fix: unified pixel-accurate RoyalSidebarFrame & portal Customize modal (`RoyalSidebarFrame.tsx`, `CharacterStatBlock.tsx`, `EntityQuickInfobox.tsx`) (2026-11-30)**:
+  - Created `RoyalSidebarFrame.tsx` using `ResizeObserver`-measured pixel coordinates and concentric rounded top-corner + 24px bottom-chevron SVG `<path>` borders, eliminating height-dependent percentage distortion (`viewBox="0 0 100 100"`) and sharp-corner vs `rounded-t-2xl` mismatches.
+  - Wrapped both `CharacterStatBlock.tsx` (Royal Codex) and `EntityQuickInfobox.tsx` (Royal Codex, with matching portrait `VectorFiligreeCorner`s) in `RoyalSidebarFrame` so characters, locations, and all entries share identical sidebar contours and spacing.
+  - Fixed Customize modal crash/clipping in `CharacterStatBlock.tsx`: replaced inline nested `QuickIntelSection` component with `renderQuickIntelSection()` and portaled `vitalsConfigModal` via `createPortal(..., document.body)` outside the `clipPath` / `overflow-hidden` container.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (126/126 passing), `npm run build` (clean).
+
+- **fix: custom attrs to center column; preview auto-scales (`EntityViewer.tsx`, `MarkdownEditor.tsx`) (2026-11-30) — commit `7671e23`**:
+  - Moved both custom attribute blocks (categorized extra-category + uncategorized `custom`) out of `<aside>` and into the main content `<div>` in `EntityViewer.tsx`, placed after DM Confidential Notes.
+  - Both blocks guarded with `!isChar` — characters have all custom attrs rendered inline by `CharacterSpecificsViewer`.
+  - Fixed jump-nav `section-attributes` entry to also check `!isChar`, preventing a dead scroll target for characters.
+  - `MarkdownEditor.tsx` preview pane: removed fixed `minHeight` class from preview `<div>` in preview mode so it wraps tightly to content; `minHeight` kept in split mode only.
+  - Verified: 0 TS errors, 126/126 tests passing, clean build.
 
 - **feat: UI consistency rule, auto-scaling MarkdownEditor & categorized Custom Attributes (`OPENWOLF.md`, `cerebrum.md`, `CharacterSpecificsViewer.tsx`, `MarkdownEditor.tsx`, `CustomAttributesEditor.tsx`, `CustomAttributeGrid.tsx`, `EntityViewer.tsx`, `CharacterStatBlock.tsx`, `EntityQuickInfobox.tsx`, `customAttributeUtils.ts`) (2026-11-30)**:
   - Added mandatory UI & Presentation Craft rule to `.wolf/OPENWOLF.md` and `.wolf/cerebrum.md` (uniform typography, canonical components, smart space usage).

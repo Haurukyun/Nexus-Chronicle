@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Users, Maximize2, Printer, SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 import { TaperedDivider, WikiStatRow, LinksDisplay, RadarChart, EmeraldGem, VectorFiligreeCorner } from '../ui';
 import { NexusImage } from '../ui/NexusImage';
 import { ExpandedImageModal } from '../ui/ExpandedImageModal';
+import { RoyalSidebarFrame } from './RoyalSidebarFrame';
 import { Character, WorldEntity } from '../../types';
 import { CategorizedBacklinks } from '../../utils/backlinkUtils';
 import { generateCharacterSheetHtml, generateRelationSheetHtml, openPrintableDocument } from '../../utils/characterSheetUtils';
@@ -64,7 +66,130 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
         );
     };
 
-    const QuickIntelSection = () => {
+    const showVital = (k: string) => isSidebarVitalEnabled(world, k);
+
+    const vitalsConfigModal = showVitalsConfig && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+                className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+                onClick={() => setShowVitalsConfig(false)}
+            >
+                <div
+                    className={`w-full max-w-md rounded-2xl border p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto ${
+                        isRoyal
+                            ? 'bg-[#1a1008] border-[#c8a96e]/60 text-[#f5ebd7]'
+                            : isWikiMode
+                                ? 'bg-[#fbf6ea] border-[#d4c8af] text-[#2b1810]'
+                                : 'bg-slate-900 border-slate-700 text-slate-100'
+                    }`}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <div className="flex items-center justify-between border-b border-current/15 pb-3">
+                        <div>
+                            <h4 className="text-sm font-serif font-black uppercase tracking-wider">
+                                Sidebar Vital Records
+                            </h4>
+                            <p className="text-[10px] opacity-65">
+                                Choose which fields appear under character portraits across this realm.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowVitalsConfig(false)}
+                            className="p-1 rounded-lg hover:bg-white/10 cursor-pointer"
+                        >
+                            <X size={16} />
+                        </button>
+                    </div>
+
+                    <div className="space-y-3">
+                        <div>
+                            <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
+                                Vital Records
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                                {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'vital').map(field => {
+                                    const enabled = showVital(field.key);
+                                    return (
+                                        <label
+                                            key={field.key}
+                                            className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={enabled}
+                                                onChange={() => setWorld(prev => ({
+                                                    ...prev,
+                                                    sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
+                                                }))}
+                                            />
+                                            <span className="truncate">{field.label}</span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
+                                Personality & Typology (Off by Default)
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                                {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'typology').map(field => {
+                                    const enabled = showVital(field.key);
+                                    return (
+                                        <label
+                                            key={field.key}
+                                            className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={enabled}
+                                                onChange={() => setWorld(prev => ({
+                                                    ...prev,
+                                                    sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
+                                                }))}
+                                            />
+                                            <span className="truncate">{field.label}</span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-current/15">
+                        <button
+                            type="button"
+                            onClick={() => setWorld(prev => ({
+                                ...prev,
+                                sidebarCharacterVitals: [...DEFAULT_SIDEBAR_CHARACTER_VITALS]
+                            }))}
+                            className="inline-flex items-center gap-1.5 text-[11px] opacity-70 hover:opacity-100 cursor-pointer"
+                        >
+                            <RotateCcw size={11} /> Reset Defaults
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setShowVitalsConfig(false)}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                isRoyal
+                                    ? 'bg-[#70121e] text-[#fff8e7] border border-[#c8a96e]/60'
+                                    : isWikiMode
+                                        ? 'bg-[#b91c1c] text-white'
+                                        : 'bg-[#fef08a] text-black'
+                            }`}
+                        >
+                            Done
+                        </button>
+                    </div>
+                </div>
+            </div>,
+            document.body
+        )
+        : null;
+
+    const renderQuickIntelSection = () => {
         const labelCls = isRoyal
             ? 'text-[10px] font-serif font-bold uppercase tracking-wider text-[#c8a96e] shrink-0'
             : isWikiMode
@@ -92,7 +217,6 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
 
         const speciesLinks = renderQuickLinks(speciesIds, linkCls);
         const occupationLinks = renderQuickLinks(occupationIds, linkCls);
-        const showVital = (k: string) => isSidebarVitalEnabled(world, k);
 
         return (
             <div className={`${
@@ -108,7 +232,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         type="button"
                         onClick={() => setShowVitalsConfig(true)}
                         className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider hover:underline cursor-pointer"
-                        title="Configure which vital records & custom attributes appear in this sidebar (Realm-wide)"
+                        title="Configure which vital records appear in this sidebar (Realm-wide)"
                     >
                         <SlidersHorizontal size={10} /> Customize
                     </button>
@@ -229,125 +353,6 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         <span className={valCls}>{char.zodiac}</span>
                     </div>
                 )}
-
-                {/* Per-Realm Sidebar Vitals Config Modal */}
-                {showVitalsConfig && (
-                    <div
-                        className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-                        onClick={() => setShowVitalsConfig(false)}
-                    >
-                        <div
-                            className={`w-full max-w-md rounded-2xl border p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto ${
-                                isRoyal
-                                    ? 'bg-[#1a1008] border-[#c8a96e]/60 text-[#f5ebd7]'
-                                    : isWikiMode
-                                        ? 'bg-[#fbf6ea] border-[#d4c8af] text-[#2b1810]'
-                                        : 'bg-slate-900 border-slate-700 text-slate-100'
-                            }`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <div className="flex items-center justify-between border-b border-current/15 pb-3">
-                                <div>
-                                    <h4 className="text-sm font-serif font-black uppercase tracking-wider">
-                                        Sidebar Vital Records
-                                    </h4>
-                                    <p className="text-[10px] opacity-65">
-                                        Choose which fields appear under character portraits across this realm.
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowVitalsConfig(false)}
-                                    className="p-1 rounded-lg hover:bg-white/10 cursor-pointer"
-                                >
-                                    <X size={16} />
-                                </button>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div>
-                                    <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
-                                        Vital Records
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-1.5">
-                                        {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'vital').map(field => {
-                                            const enabled = showVital(field.key);
-                                            return (
-                                                <label
-                                                    key={field.key}
-                                                    className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={enabled}
-                                                        onChange={() => setWorld(prev => ({
-                                                            ...prev,
-                                                            sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
-                                                        }))}
-                                                    />
-                                                    <span className="truncate">{field.label}</span>
-                                                </label>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
-                                        Personality & Typology (Off by Default)
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-1.5">
-                                        {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'typology').map(field => {
-                                            const enabled = showVital(field.key);
-                                            return (
-                                                <label
-                                                    key={field.key}
-                                                    className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={enabled}
-                                                        onChange={() => setWorld(prev => ({
-                                                            ...prev,
-                                                            sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
-                                                        }))}
-                                                    />
-                                                    <span className="truncate">{field.label}</span>
-                                                </label>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center justify-between pt-2 border-t border-current/15">
-                                <button
-                                    type="button"
-                                    onClick={() => setWorld(prev => ({
-                                        ...prev,
-                                        sidebarCharacterVitals: [...DEFAULT_SIDEBAR_CHARACTER_VITALS]
-                                    }))}
-                                    className="inline-flex items-center gap-1.5 text-[11px] opacity-70 hover:opacity-100 cursor-pointer"
-                                >
-                                    <RotateCcw size={11} /> Reset Defaults
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowVitalsConfig(false)}
-                                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                                        isRoyal
-                                            ? 'bg-[#70121e] text-[#fff8e7] border border-[#c8a96e]/60'
-                                            : isWikiMode
-                                                ? 'bg-[#b91c1c] text-white'
-                                                : 'bg-[#fef08a] text-black'
-                                    }`}
-                                >
-                                    Done
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
         );
     };
@@ -375,28 +380,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
 
         return (
             <>
-                <div 
-                    className="bg-gradient-to-b from-[#4a0d1b] via-[#300611] to-[#1b0207] rounded-t-2xl shadow-2xl px-7 pt-8 pb-14 text-[#fff8e7] font-sans relative overflow-hidden"
-                    style={{ clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 24px), 50% 100%, 0 calc(100% - 24px))' }}
-                >
-                    {/* Full 5-sided Pennant Vector Contour (Dual Gold Filigree Borders) */}
-                    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-                        <polygon
-                            points="1.5,1 98.5,1 98.5,97.2 50,99.4 1.5,97.2"
-                            fill="none"
-                            stroke="#c8a96e"
-                            strokeWidth="3.5"
-                            vectorEffect="non-scaling-stroke"
-                        />
-                        <polygon
-                            points="3.2,2.2 96.8,2.2 96.8,96 50,98.2 3.2,96"
-                            fill="none"
-                            stroke="#c8a96e"
-                            strokeOpacity="0.35"
-                            strokeWidth="1"
-                            vectorEffect="non-scaling-stroke"
-                        />
-                    </svg>
+                <RoyalSidebarFrame>
 
                     {/* Royal Portrait Frame */}
                     <div className="relative w-full aspect-square rounded-xl overflow-hidden border-2 border-[#c8a96e]/90 bg-[#24050b] shadow-2xl mb-5 group">
@@ -431,7 +415,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                     </div>
 
                     {/* Wikia/Fandom Quick Intel under Portrait */}
-                    <QuickIntelSection />
+                    {renderQuickIntelSection()}
 
                     {/* Banner Header & Stats */}
                     {showCombatStats && (
@@ -565,8 +549,9 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                             <span>Print Relation Sheet</span>
                         </button>
                     </div>
-                </div>
+                </RoyalSidebarFrame>
 
+                {vitalsConfigModal}
                 {expandedImg && (
                     <ExpandedImageModal
                         imageUri={expandedImg}
@@ -619,7 +604,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                 </div>
 
                 {/* Wikia/Fandom Quick Intel under Portrait */}
-                <QuickIntelSection />
+                {renderQuickIntelSection()}
 
                 {/* Wiki Header & Combat Stats */}
                 {showCombatStats && (
@@ -787,6 +772,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                     </button>
                 </div>
             </div>
+            {vitalsConfigModal}
             {expandedImg && (
                 <ExpandedImageModal
                     imageUri={expandedImg}
@@ -824,7 +810,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
             </div>
 
             {/* Wikia/Fandom Quick Intel under Portrait */}
-            <QuickIntelSection />
+            {renderQuickIntelSection()}
 
             {/* Header / Vitals row & Combat Stats */}
             {showCombatStats && (
@@ -1002,6 +988,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                 </button>
             </div>
         </div>
+        {vitalsConfigModal}
         {expandedImg && (
             <ExpandedImageModal
                 imageUri={expandedImg}

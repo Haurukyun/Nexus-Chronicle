@@ -4,6 +4,8 @@ import { EntityType, WorldEntity } from '../../types';
 import { TYPE_LABELS } from '../../constants';
 import { NexusImage } from '../ui/NexusImage';
 import { ExpandedImageModal } from '../ui/ExpandedImageModal';
+import { VectorFiligreeCorner } from '../ui';
+import { RoyalSidebarFrame } from './RoyalSidebarFrame';
 import { useWorldStore } from '../../store/useWorldStore';
 
 interface EntityQuickInfoboxProps {
@@ -202,12 +204,19 @@ export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, 
             ? 'text-xs text-[#1a1a1a] font-medium text-right break-words min-w-0'
             : 'text-xs text-slate-200 font-medium text-right break-words min-w-0';
 
-    return (
+    const innerContent = (
         <>
-        <div className={containerCls}>
             {entity.imageUri && (
-                <div className={`w-full aspect-square rounded-xl overflow-hidden shadow-xl border relative group ${isRoyal ? 'border-[#c8a96e]/60' : isWiki ? 'border-[#d4c8af]' : 'border-slate-700/60'}`}>
-                    <NexusImage src={entity.imageUri} className="w-full h-full object-cover" containerClassName="w-full h-full" />
+                <div className={`w-full aspect-square rounded-xl overflow-hidden shadow-xl border relative group ${isRoyal ? 'border-2 border-[#c8a96e]/90 bg-[#24050b] shadow-2xl mb-5' : isWiki ? 'border-[#d4c8af]' : 'border-slate-700/60'}`}>
+                    <NexusImage src={entity.imageUri} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" containerClassName="w-full h-full" />
+                    {isRoyal && (
+                        <>
+                            <VectorFiligreeCorner position="top-left"     size={16} color="#c8a96e" className="absolute top-1.5 left-1.5"     />
+                            <VectorFiligreeCorner position="top-right"    size={16} color="#c8a96e" className="absolute top-1.5 right-1.5"    />
+                            <VectorFiligreeCorner position="bottom-left"  size={16} color="#c8a96e" className="absolute bottom-1.5 left-1.5"  />
+                            <VectorFiligreeCorner position="bottom-right" size={16} color="#c8a96e" className="absolute bottom-1.5 right-1.5" />
+                        </>
+                    )}
                     <button
                         type="button"
                         onClick={() => setExpandedImg(entity.imageUri!)}
@@ -219,7 +228,7 @@ export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, 
                 </div>
             )}
 
-            <div className={`text-center border-b pb-3 ${isRoyal ? 'border-[#c8a96e]/30' : isWiki ? 'border-[#d4c8af] bg-[#fef9c3] -mx-4 -mt-4 px-4 pt-3 mb-2' : 'border-slate-800/70'}`}>
+            <div className={`text-center border-b pb-3 ${isRoyal ? 'border-[#c8a96e]/30 mb-4' : isWiki ? 'border-[#d4c8af] bg-[#fef9c3] -mx-4 -mt-4 px-4 pt-3 mb-2' : 'border-slate-800/70'}`}>
                 <span className={`text-[9px] font-black uppercase tracking-[0.25em] ${isRoyal ? 'text-[#e6c687]' : isWiki ? 'text-[#854d0e]' : 'text-[#fef08a]'}`}>
                     Record Vitals
                 </span>
@@ -276,7 +285,16 @@ export const EntityQuickInfobox: React.FC<EntityQuickInfoboxProps> = ({ entity, 
                     </div>
                 )}
             </div>
-        </div>
+        </>
+    );
+
+    return (
+        <>
+        {isRoyal ? (
+            <RoyalSidebarFrame>{innerContent}</RoyalSidebarFrame>
+        ) : (
+            <div className={containerCls}>{innerContent}</div>
+        )}
         {expandedImg && (
             <ExpandedImageModal
                 imageUri={expandedImg}
