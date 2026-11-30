@@ -6,7 +6,7 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (06:02)
+> Last updated: 2026-11-30 (06:12)
 
 ---
 
@@ -21,6 +21,12 @@ Ideas for follow-up (not yet requested):
 ---
 
 ## ✅ Done
+
+- **fix: default custom attrs visibility, MainView remount & CodexCheckbox (`EntityViewer.tsx`, `CodexCheckbox.tsx`, `CodexCheckbox.test.tsx`) (2026-11-30)**:
+  - Fixed Sidebar Customize modal closing on any click: replaced inline `const MainView = () => (...)` + `<MainView />` in `EntityViewer.tsx` with `renderMainView()` so `setWorld` updates no longer unmount/remount `CharacterStatBlock` and wipe `showVitalsConfig`.
+  - Restored default (`custom`) and `lore` custom attribute visibility for all entity types (including characters) in `EntityViewer.tsx`, wrapped in `<ViewerSectionCard>` for consistent themed framing.
+  - Upgraded `CodexCheckbox.tsx` (`sm: w-4 h-4`, `md: w-[18px] h-[18px]`, `lg: w-5 h-5`) with a geometrically centered SVG checkmark (`shapeRendering="geometricPrecision"`) replacing the off-center 9px Lucide check.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (126/126 passing), `npm run build` (clean).
 
 - **style: premium themed Sidebar Vitals modal & OpenWolf UI Craft rule (`CharacterStatBlock.tsx`, `OPENWOLF.md`, `cerebrum.md`) (2026-11-30)**:
   - Strengthened mandatory UI & Presentation Craft rules in `.wolf/OPENWOLF.md` and `.wolf/cerebrum.md` forbidding raw `<input type="checkbox">`, generic white borders (`border-current/10`), and unstyled controls.

@@ -21,8 +21,8 @@ describe('CodexCheckbox Component', () => {
         const mdHtml = renderToString(<CodexCheckbox checked={true} size="md" />);
         const lgHtml = renderToString(<CodexCheckbox checked={true} size="lg" />);
 
-        expect(smHtml).toContain('w-3 h-3');
-        expect(mdHtml).toContain('w-3.5 h-3.5');
-        expect(lgHtml).toContain('w-4 h-4');
+        expect(smHtml).toContain('w-4 h-4');
+        expect(mdHtml).toContain('w-[18px] h-[18px]');
+        expect(lgHtml).toContain('w-5 h-5');
     });
 });

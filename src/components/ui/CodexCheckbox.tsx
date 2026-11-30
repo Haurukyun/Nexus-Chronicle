@@ -1,5 +1,4 @@
 import React from 'react';
-import { Check } from 'lucide-react';
 import { useTheme } from '../../theme';
 
 interface CodexCheckboxProps {
@@ -22,15 +21,15 @@ export const CodexCheckbox: React.FC<CodexCheckboxProps> = ({
     const { themeId, layoutMode } = useTheme();
 
     const sizeClasses = {
-        sm: 'w-3 h-3 rounded-[2.5px]',
-        md: 'w-3.5 h-3.5 rounded-[3px]',
-        lg: 'w-4 h-4 rounded-[4px]',
+        sm: 'w-4 h-4 rounded-[4px]',
+        md: 'w-[18px] h-[18px] rounded-[4px]',
+        lg: 'w-5 h-5 rounded-[5px]',
     }[size];
 
     const iconSizes = {
-        sm: 9,
-        md: 11,
-        lg: 13,
+        sm: 11,
+        md: 13,
+        lg: 15,
     }[size];
 
     let themeStyle = '';
@@ -64,7 +63,24 @@ export const CodexCheckbox: React.FC<CodexCheckboxProps> = ({
             className={`border flex items-center justify-center shrink-0 transition-all select-none pointer-events-none ${sizeClasses} ${themeStyle} ${className}`}
             title={title}
         >
-            {checked && <Check size={iconSizes} strokeWidth={3} className="shrink-0" />}
+            {checked && (
+                <svg
+                    width={iconSizes}
+                    height={iconSizes}
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    shapeRendering="geometricPrecision"
+                    className="block shrink-0"
+                >
+                    <path
+                        d="M3.25 8.25 L6.5 11.5 L12.75 4.5"
+                        stroke="currentColor"
+                        strokeWidth="2.25"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            )}
         </span>
     );
 

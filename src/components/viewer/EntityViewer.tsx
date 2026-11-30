@@ -185,8 +185,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
             items.push({ id: 'section-private-notes', label: 'DM Confidential', icon: EyeOff });
         }
 
-        // Characters: custom attrs rendered inline by CharacterSpecificsViewer; no separate jump target
-        if (!isChar && getAttributesForCategory(entity, world, 'custom').length > 0) {
+        if (getAttributesForCategory(entity, world, 'custom').length > 0) {
             items.push({ id: 'section-attributes', label: 'Custom Attributes', icon: Hash });
         }
 
@@ -257,7 +256,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
 
     const royalTabs = ['Overview', 'Biography', 'Relations', 'Inventory'];
 
-    const MainView = () => (
+    const renderMainView = () => (
         <div className="flex flex-col xl:flex-row gap-6 lg:gap-8 items-start relative min-w-0 w-full">
             {/* Desktop Sticky Quick-Jump Navigation Rail */}
             <aside className={`hidden 2xl:block shrink-0 sticky top-6 z-20 transition-all duration-200 self-start ${isNavExpanded ? 'w-52' : 'w-11'}`}>
@@ -528,9 +527,11 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                 )}
 
                 {/* Custom Attributes — center column only, never in sidebar */}
-                {/* Characters: CharacterSpecificsViewer handles categorized attrs; only show 'lore' + uncategorized fallback for non-characters */}
-                {!isChar && (() => {
-                    const extraCategoryIds = getAvailableAttributeCategories(entity.type).map(c => c.id).filter(id => id !== 'custom');
+                {/* Characters: CharacterSpecificsViewer handles vitals/psychology/inventory/interpersonal/affiliations; render 'lore' here for characters and all non-'custom' categories for other types */}
+                {(() => {
+                    const extraCategoryIds = isChar
+                        ? ['lore']
+                        : getAvailableAttributeCategories(entity.type).map(c => c.id).filter(id => id !== 'custom');
                     const catLabelMap = new Map(getAvailableAttributeCategories(entity.type).map(c => [c.id, c.label]));
                     const populated = extraCategoryIds
                         .map(id => ({ id, label: catLabelMap.get(id) || id, entries: getAttributesForCategory(entity, world, id) }))
@@ -539,26 +540,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                     return (
                         <div className="space-y-4">
                             {populated.map(group => (
-                                <div key={group.id} className={`p-5 rounded-xl border space-y-3 ${
-                                    isRoyal
-                                        ? 'bg-[#fbf6ea] text-[#2b1810] border-[#c8a96e]/60 shadow-sm'
-                                        : isWiki
-                                            ? 'bg-[#fdfcf0] text-[#2b1810] border-[#d4c8af]'
-                                            : isVoyager
-                                                ? 'bg-[#091617]/90 text-[#f5e9d0] border-[#2dd4bf]/30'
-                                                : 'bg-slate-900/40 text-slate-100 border-slate-800'
-                                }`}>
-                                    <h4 className={`text-xs font-bold uppercase tracking-wider border-b pb-2 flex items-center gap-1.5 ${
-                                        isRoyal
-                                            ? 'text-[#70121e] border-[#c8a96e]/35 font-serif'
-                                            : isWiki
-                                                ? 'text-[#b91c1c] border-[#d4c8af]'
-                                                : isVoyager
-                                                    ? 'text-[#2dd4bf] border-[#2dd4bf]/20'
-                                                    : 'text-[#fef08a] border-slate-800'
-                                    }`}>
-                                        {group.label} — Custom Fields
-                                    </h4>
+                                <ViewerSectionCard key={group.id} title={`${group.label} — Custom Fields`}>
                                     <CustomAttributeGrid
                                         entries={group.entries}
                                         entity={entity}
@@ -566,37 +548,18 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                                         allEntities={allEntities}
                                         onNavigate={onNavigate}
                                     />
-                                </div>
+                                </ViewerSectionCard>
                             ))}
                         </div>
                     );
                 })()}
 
-                {/* Uncategorized custom attributes fallback — all entity types (characters get this via CharacterSpecificsViewer already) */}
-                {!isChar && (() => {
+                {/* Default / Uncategorized Custom Attributes — center column for ALL entity types */}
+                {(() => {
                     const customEntries = getAttributesForCategory(entity, world, 'custom');
                     if (customEntries.length === 0) return null;
                     return (
-                        <div id="section-attributes" className={`p-5 rounded-xl border space-y-3 ${
-                            isRoyal
-                                ? 'bg-[#fbf6ea] text-[#2b1810] border-[#c8a96e]/60 shadow-sm'
-                                : isWiki
-                                    ? 'bg-[#fdfcf0] text-[#2b1810] border-[#d4c8af]'
-                                    : isVoyager
-                                        ? 'bg-[#091617]/90 text-[#f5e9d0] border-[#2dd4bf]/30'
-                                        : 'bg-slate-900/40 text-slate-100 border-slate-800'
-                        }`}>
-                            <h4 className={`text-xs font-bold uppercase tracking-wider border-b pb-2 flex items-center gap-1.5 ${
-                                isRoyal
-                                    ? 'text-[#70121e] border-[#c8a96e]/35 font-serif'
-                                    : isWiki
-                                        ? 'text-[#b91c1c] border-[#d4c8af]'
-                                        : isVoyager
-                                            ? 'text-[#2dd4bf] border-[#2dd4bf]/20'
-                                            : 'text-[#fef08a] border-slate-800'
-                        }`}>
-                                <Hash size={13} /> Custom Attributes
-                            </h4>
+                        <ViewerSectionCard id="section-attributes" title="Custom Attributes">
                             <CustomAttributeGrid
                                 entries={customEntries}
                                 entity={entity}
@@ -604,7 +567,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                                 allEntities={allEntities}
                                 onNavigate={onNavigate}
                             />
-                        </div>
+                        </ViewerSectionCard>
                     );
                 })()}
             </div>
@@ -705,7 +668,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                     )}
                 </div>
             )}
-            <MainView />
+            {renderMainView()}
 
             {/* Mobile / Tablet Floating Quick Jump Button */}
             <div className="xl:hidden fixed bottom-6 right-6 z-40">
