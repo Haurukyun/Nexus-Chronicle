@@ -185,7 +185,8 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
             items.push({ id: 'section-private-notes', label: 'DM Confidential', icon: EyeOff });
         }
 
-        if (getAttributesForCategory(entity, world, 'custom').length > 0) {
+        // Characters: custom attrs rendered inline by CharacterSpecificsViewer; no separate jump target
+        if (!isChar && getAttributesForCategory(entity, world, 'custom').length > 0) {
             items.push({ id: 'section-attributes', label: 'Custom Attributes', icon: Hash });
         }
 
@@ -525,40 +526,11 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         />
                     </div>
                 )}
-            </div>
 
-            {/* Right Column Stat Block / Infobox */}
-            <aside className="w-full xl:w-80 2xl:w-96 shrink-0 space-y-6 min-w-0 max-w-full">
-                {(themeId === 'royal-codex') ? (
-                    <>
-                        {showCharacterStatBlock ? (
-                            <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
-                        ) : (
-                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
-                        )}
-                    </>
-                ) : isWiki ? (
-                    <>
-                        {showCharacterStatBlock ? (
-                            <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
-                        ) : (
-                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
-                        )}
-                    </>
-                ) : (
-                    <>
-                        {showCharacterStatBlock && <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />}
-                        {!showCharacterStatBlock && (
-                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
-                        )}
-                    </>
-                )}
-
-                {/* Categorized Custom Attributes for Lore & Non-Character Sections */}
-                {(() => {
-                    const extraCategoryIds = isChar
-                        ? ['lore']
-                        : getAvailableAttributeCategories(entity.type).map(c => c.id).filter(id => id !== 'custom');
+                {/* Custom Attributes — center column only, never in sidebar */}
+                {/* Characters: CharacterSpecificsViewer handles categorized attrs; only show 'lore' + uncategorized fallback for non-characters */}
+                {!isChar && (() => {
+                    const extraCategoryIds = getAvailableAttributeCategories(entity.type).map(c => c.id).filter(id => id !== 'custom');
                     const catLabelMap = new Map(getAvailableAttributeCategories(entity.type).map(c => [c.id, c.label]));
                     const populated = extraCategoryIds
                         .map(id => ({ id, label: catLabelMap.get(id) || id, entries: getAttributesForCategory(entity, world, id) }))
@@ -600,11 +572,10 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                     );
                 })()}
 
-                {/* Custom Attributes (All Themes — uncategorized attributes only; never in sidebar) */}
-                {(() => {
+                {/* Uncategorized custom attributes fallback — all entity types (characters get this via CharacterSpecificsViewer already) */}
+                {!isChar && (() => {
                     const customEntries = getAttributesForCategory(entity, world, 'custom');
                     if (customEntries.length === 0) return null;
-
                     return (
                         <div id="section-attributes" className={`p-5 rounded-xl border space-y-3 ${
                             isRoyal
@@ -623,7 +594,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                                         : isVoyager
                                             ? 'text-[#2dd4bf] border-[#2dd4bf]/20'
                                             : 'text-[#fef08a] border-slate-800'
-                            }`}>
+                        }`}>
                                 <Hash size={13} /> Custom Attributes
                             </h4>
                             <CustomAttributeGrid
@@ -636,6 +607,34 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         </div>
                     );
                 })()}
+            </div>
+
+            {/* Right Column Stat Block / Infobox */}
+            <aside className="w-full xl:w-80 2xl:w-96 shrink-0 space-y-6 min-w-0 max-w-full">
+                {(themeId === 'royal-codex') ? (
+                    <>
+                        {showCharacterStatBlock ? (
+                            <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
+                        ) : (
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
+                        )}
+                    </>
+                ) : isWiki ? (
+                    <>
+                        {showCharacterStatBlock ? (
+                            <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />
+                        ) : (
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
+                        )}
+                    </>
+                ) : (
+                    <>
+                        {showCharacterStatBlock && <CharacterStatBlock entity={entity} allEntities={allEntities} onNavigate={onNavigate} hideName={true} backlinks={backlinks} />}
+                        {!showCharacterStatBlock && (
+                            <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
+                        )}
+                    </>
+                )}
             </aside>
         </div>
     );

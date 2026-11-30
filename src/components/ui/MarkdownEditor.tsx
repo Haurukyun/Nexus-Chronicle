@@ -315,7 +315,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                 {/* Preview pane */}
                 {(mode === 'preview' || mode === 'split') && (
                     <div 
-                        className={`flex-1 ${minHeight} px-5 py-4 ${previewBg} ${mode === 'preview' ? 'cursor-text group/preview relative' : ''}`}
+                        className={`flex-1 ${mode === 'split' ? minHeight : ''} px-5 py-4 ${previewBg} ${mode === 'preview' ? 'cursor-text group/preview relative' : ''}`}
                         onClick={(e) => {
                             if ((e.target as HTMLElement).closest('a, button')) return;
                             if (mode === 'preview') {
