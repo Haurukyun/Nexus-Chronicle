@@ -6,11 +6,31 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (04:50)
+> Last updated: 2026-11-30 (05:17)
+
+---
+
+## 🔜 Next Quest
+
+Ideas for follow-up (not yet requested):
+- `attr:key=value` range filtering for meter-typed attributes in sidebar search
+- Export: include Blood Type + Typology fields in `exportUtils.ts` markdown/HTML output for characters
+- Enrich `mairimashitaWorld.ts` with Blood Type, MBTI, Enneagram, Socionics, Temperament, Zodiac values per character
 
 ---
 
 ## ✅ Done
+
+- **feat: typed custom attrs, typology vitals & per-realm sidebar toggle (`customAttributeUtils.ts`, `sidebarVitalsUtils.ts`, `CustomAttributesEditor.tsx`, `CharacterSpecifics.tsx`, `CharacterSpecificsViewer.tsx`, `CharacterStatBlock.tsx`, `EntityViewer.tsx`, `EntityQuickInfobox.tsx`, `types.ts`, `fieldVisibilityUtils.ts`, `useWorldStore.ts`) (2026-11-30) — commit `a6bcb00`**:
+  - Typed custom attributes (text/number/tag/boolean): meter progress bars, tag pills, boolean badges, `[[Entity]]` clickable deep-links
+  - Category schema templates: `world.customAttributeTemplates` seeded on new entity creation in `useWorldStore`
+  - Bulk rename: `renameCustomAttributeAcrossWorld()` renames a key across all entities in one pass
+  - Pin custom attributes to sidebar infobox; unpinned attrs stay in `#section-attributes` card
+  - Blood Type added to normal vital records (editor + viewer)
+  - MBTI, Enneagram, Socionics, Temperament, Zodiac as Typology mini-category panel (preset chips, disabled by default in sidebar)
+  - Per-realm Sidebar Vitals Customize modal on `CharacterStatBlock`: toggle each vital row, typology toggles, pinned custom attr checkboxes, Reset Defaults
+  - New utils: `sidebarVitalsUtils.ts`, `customAttributeUtils.ts`; 3 new unit tests each
+  - 125/125 tests across 28 files, 0 TS errors, clean build
 
 - **fix: overhaul Custom Attributes editor, viewer, search & export (`CustomAttributesEditor.tsx`, `EntityEditor.tsx`, `EntityViewer.tsx`, `Sidebar.tsx`, `exportUtils.ts`) (2026-11-30)**:
   - **Fixed invisible Custom Attributes in Royal Codex & Wiki Viewers (`EntityViewer.tsx`)**:
