@@ -375,7 +375,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                                     className="flex-1 min-w-0"
                                 />
                             ) : (
-                                <p className={`flex-1 text-base leading-relaxed opacity-40 italic ${(themeId === 'royal-codex') ? 'font-serif text-[#2b1810]' : isWiki ? 'text-[#2d2d2d] font-serif' : 'text-slate-300 font-light'}`}>
+                                <p className={`flex-1 text-sm leading-relaxed opacity-40 italic ${(themeId === 'royal-codex') ? 'font-serif text-[#2b1810]' : isWiki ? 'text-[#2d2d2d] font-serif' : 'text-slate-300 font-light'}`}>
                                     No description provided yet.
                                 </p>
                             )}

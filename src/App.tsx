@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState } from 'react';
+import React, { useMemo, useEffect, useState, lazy, Suspense } from 'react';
 import {
     Search, Plus, Globe, Trash2, Settings,
     BookMarked, Compass, Eye, Edit3, BarChart3, History, GitMerge, Footprints, Keyboard,
@@ -8,17 +8,17 @@ import { useWorldStore } from './store/useWorldStore';
 import { useTheme } from './theme';
 import { HIERARCHY_CONFIG, TYPE_LABELS } from './constants';
 import { isModuleActive } from './utils/realmConfig';
-import { WorldMap } from './views/WorldMap';
-import { TrashView } from './views/TrashView';
-import { OptionsView } from './views/OptionsView';
-import { DashboardView } from './views/DashboardView';
-import { TimelineView } from './views/TimelineView';
-import { NexusTreeView } from './views/NexusTreeView';
-import { JourneyView } from './views/JourneyView';
-import { SessionLogView } from './views/SessionLogView';
-import { PlotThreadsView } from './views/PlotThreadsView';
-import { FactionMatrixView } from './views/FactionMatrixView';
-import { GazetteView } from './views/GazetteView';
+const WorldMap = lazy(() => import('./views/WorldMap').then(m => ({ default: m.WorldMap })));
+const TrashView = lazy(() => import('./views/TrashView').then(m => ({ default: m.TrashView })));
+const OptionsView = lazy(() => import('./views/OptionsView').then(m => ({ default: m.OptionsView })));
+const DashboardView = lazy(() => import('./views/DashboardView').then(m => ({ default: m.DashboardView })));
+const TimelineView = lazy(() => import('./views/TimelineView').then(m => ({ default: m.TimelineView })));
+const NexusTreeView = lazy(() => import('./views/NexusTreeView').then(m => ({ default: m.NexusTreeView })));
+const JourneyView = lazy(() => import('./views/JourneyView').then(m => ({ default: m.JourneyView })));
+const SessionLogView = lazy(() => import('./views/SessionLogView').then(m => ({ default: m.SessionLogView })));
+const PlotThreadsView = lazy(() => import('./views/PlotThreadsView').then(m => ({ default: m.PlotThreadsView })));
+const FactionMatrixView = lazy(() => import('./views/FactionMatrixView').then(m => ({ default: m.FactionMatrixView })));
+const GazetteView = lazy(() => import('./views/GazetteView').then(m => ({ default: m.GazetteView })));
 import { EntityViewer } from './components/viewer/EntityViewer';
 import { EntityEditor } from './components/editor/EntityEditor';
 import { Sidebar } from './components/layout/Sidebar';
@@ -670,17 +670,19 @@ const App = () => {
 
                         {/* Body Content */}
                     <div className={`grow shrink-0 min-w-0 flex flex-col ${['map', 'timeline', 'nexus'].includes(activeTabId) ? 'min-h-0 p-2 sm:p-3 overflow-hidden shrink' : 'p-2 sm:p-4 md:p-6'}`}>
-                        {activeTabId === 'map' && <WorldMap world={world} setWorld={setWorld} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'trash' && <TrashView trash={world.trash} setWorld={setWorld} />}
-                        {activeTabId === 'options' && <OptionsView world={world} setWorld={setWorld} />}
-                        {activeTabId === 'dashboard' && <DashboardView world={world} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'timeline' && <TimelineView world={world} setWorld={setWorld} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'nexus' && <NexusTreeView world={world} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'journey' && <JourneyView world={world} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'session-logs' && <SessionLogView world={world} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'plot-threads' && <PlotThreadsView world={world} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'faction-matrix' && <FactionMatrixView world={world} onNavigate={handleOpenEntity} />}
-                        {activeTabId === 'gazette' && <GazetteView world={world} onNavigate={handleOpenEntity} />}
+                        <Suspense fallback={<div className="p-8 text-xs font-serif uppercase tracking-widest opacity-50">Opening Codex Chapter...</div>}>
+                            {activeTabId === 'map' && <WorldMap world={world} setWorld={setWorld} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'trash' && <TrashView trash={world.trash} setWorld={setWorld} />}
+                            {activeTabId === 'options' && <OptionsView world={world} setWorld={setWorld} />}
+                            {activeTabId === 'dashboard' && <DashboardView world={world} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'timeline' && <TimelineView world={world} setWorld={setWorld} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'nexus' && <NexusTreeView world={world} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'journey' && <JourneyView world={world} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'session-logs' && <SessionLogView world={world} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'plot-threads' && <PlotThreadsView world={world} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'faction-matrix' && <FactionMatrixView world={world} onNavigate={handleOpenEntity} />}
+                            {activeTabId === 'gazette' && <GazetteView world={world} onNavigate={handleOpenEntity} />}
+                        </Suspense>
 
                         {activeEntity && (
                             isManuscript ? (

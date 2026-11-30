@@ -5,7 +5,7 @@ import {
     Footprints, Globe, Settings, BookMarked, Compass, 
     ChevronRight, ChevronDown, GripVertical, Folder,
     CheckSquare, Square, Tag, ArrowRightLeft, Download, X, Layers, Check, BookOpen,
-    Lightbulb, Swords, Sliders, Eye, EyeOff, ArrowUp, ArrowDown, RotateCcw
+    Lightbulb, Swords, Sliders, Eye, EyeOff, ArrowUp, ArrowDown, RotateCcw, HelpCircle
 } from 'lucide-react';
 import { isEntityDeceased, isEntityCategory, isEntityFinished, isEntityMinor, getEntityAliases } from '../../utils/documentModeUtils';
 import { EntityType, ThemeMode, WorldData, WorldEntity } from '../../types';
@@ -449,6 +449,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const [selectedEntityIds, setSelectedEntityIds] = useState<Set<string>>(new Set());
     const [isSelectMode, setIsSelectMode] = useState<boolean>(false);
     const [showCategoryManager, setShowCategoryManager] = useState<boolean>(false);
+    const [showSearchHints, setShowSearchHints] = useState<boolean>(false);
+
+    const insertSearchToken = (token: string) => {
+        const trimmed = searchQuery.trim();
+        const next = trimmed ? `${trimmed} ${token}` : token;
+        setSearchQuery(next);
+        setTimeout(() => document.getElementById('sidebar-search-input')?.focus(), 0);
+    };
     const [showMoveModal, setShowMoveModal] = useState<boolean>(false);
     const [showTagModal, setShowTagModal] = useState<boolean>(false);
     const [tagInput, setTagInput] = useState<string>('');
@@ -709,7 +717,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             placeholder="type:location tag:urban... (Ctrl+K)"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className={`w-full border rounded-xl py-2 pl-9 pr-3 text-xs focus:ring-1 outline-none transition-all ${
+                            className={`w-full border rounded-xl py-2 pl-9 pr-8 text-xs focus:ring-1 outline-none transition-all ${
                                 (themeId === 'grand-voyager')
                                     ? 'bg-[#0b0805]/80 border-[#3d2617] text-[#e0f2fe] placeholder-amber-200/30 focus:ring-[#14b8a6]/50'
                                     : (themeId === 'royal-codex')
@@ -718,6 +726,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     : 'bg-white/5 border-none focus:ring-yellow-500/50'
                             }`}
                         />
+                        <button
+                            type="button"
+                            onClick={() => setShowSearchHints(prev => !prev)}
+                            className={`absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-md transition-colors cursor-pointer ${
+                                showSearchHints
+                                    ? (themeId === 'royal-codex' ? 'text-[#fef08a]' : themeId === 'grand-voyager' ? 'text-[#2dd4bf]' : 'text-amber-400')
+                                    : (themeId === 'royal-codex' ? 'text-[#c8a96e]/50 hover:text-[#fef08a]' : themeId === 'grand-voyager' ? 'text-[#2dd4bf]/50 hover:text-[#2dd4bf]' : 'opacity-40 hover:opacity-100')
+                            }`}
+                            title="Search filter syntax & quick tokens"
+                        >
+                            <HelpCircle size={13} />
+                        </button>
                     </div>
                     <button
                         type="button"
@@ -773,6 +793,62 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <CodexCheckbox checked={isSelectMode || selectedEntityIds.size > 0} size="sm" />
                     </button>
                 </div>
+
+                {/* Quick-Syntax Filter Hints Bar */}
+                {showSearchHints && (
+                    <div className={`p-2.5 rounded-xl border space-y-2 text-[10px] animate-in fade-in duration-150 ${
+                        themeId === 'royal-codex'
+                            ? 'bg-[#180d07] border-[#c8a96e]/35 text-[#ebd9bd]'
+                            : themeId === 'grand-voyager'
+                                ? 'bg-[#081517] border-[#2dd4bf]/30 text-[#f5e9d0]'
+                                : layoutMode === 'wiki'
+                                    ? 'bg-[#fdfcf0] border-[#d4c8af] text-[#2b1810]'
+                                    : 'bg-slate-900/90 border-slate-700 text-slate-200'
+                    }`}>
+                        <div className="flex items-center justify-between">
+                            <span className="font-bold uppercase tracking-wider opacity-75">Quick Filter Syntax</span>
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery('')}
+                                    className="text-[9px] uppercase font-bold opacity-60 hover:opacity-100 cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                            {[
+                                { token: 'type:character', hint: 'Filter by type' },
+                                { token: 'tag:', hint: 'Filter by tag' },
+                                { token: 'attr:power>=80', hint: 'Meter/number range' },
+                                { token: 'is:alive', hint: 'Living entries' },
+                                { token: 'is:dead', hint: 'Deceased / fallen' },
+                                { token: 'is:finished', hint: 'Completed codex' },
+                                { token: 'is:minor', hint: 'Minor entries' },
+                                { token: 'is:cat', hint: 'Folder containers' },
+                            ].map(item => (
+                                <button
+                                    key={item.token}
+                                    type="button"
+                                    onClick={() => insertSearchToken(item.token)}
+                                    title={item.hint}
+                                    className={`px-1.5 py-0.5 rounded-md font-mono text-[10px] border transition-colors cursor-pointer ${
+                                        themeId === 'royal-codex'
+                                            ? 'bg-[#2a1911] border-[#c8a96e]/30 text-[#fef08a] hover:border-[#c8a96e]/70'
+                                            : themeId === 'grand-voyager'
+                                                ? 'bg-[#0f2c30] border-[#2dd4bf]/30 text-[#2dd4bf] hover:border-[#2dd4bf]/70'
+                                                : layoutMode === 'wiki'
+                                                    ? 'bg-white border-[#d4c8af] text-[#7a200d] hover:border-[#b91c1c]'
+                                                    : 'bg-slate-800 border-slate-700 text-[#fef08a] hover:border-slate-500'
+                                    }`}
+                                >
+                                    {item.token}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {/* Category & Blueprints Customization Modal */}
                 <CategoryManagerModal

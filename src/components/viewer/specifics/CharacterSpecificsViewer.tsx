@@ -280,7 +280,7 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     return (
                         <ul className="space-y-2">
                             {list.map((item, idx) => (
-                                <li key={idx} className="flex items-start gap-2 text-base font-serif leading-relaxed">
+                                <li key={idx} className="flex items-start gap-2 text-sm font-serif leading-relaxed">
                                     <span className={`${isRoyal ? 'text-[#70121e]' : 'text-amber-500'} select-none shrink-0 font-bold`}>•</span>
                                     <div className="flex-1 min-w-0 break-words">
                                         <span>{item.name}</span>

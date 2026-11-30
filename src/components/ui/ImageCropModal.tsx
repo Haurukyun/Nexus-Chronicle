@@ -102,9 +102,10 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         }
     }, [aspectMode, resetPosition, imageDimensions]);
 
-    // Mouse / Touch Dragging
-    const handleMouseDown = (e: React.MouseEvent) => {
+    // Pointer Dragging with Pointer Capture (zero stutter, tracks outside crop box)
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
         e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
         isDraggingRef.current = true;
         dragStartRef.current = {
             x: e.clientX,
@@ -114,43 +115,61 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         };
     };
 
-    const handleMouseMove = (e: React.MouseEvent) => {
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
         if (!isDraggingRef.current || !imageDimensions.width) return;
         const dx = e.clientX - dragStartRef.current.x;
         const dy = e.clientY - dragStartRef.current.y;
-        
+
         const baseScale = Math.max(boxWidth / imageDimensions.width, boxHeight / imageDimensions.height);
         const currentScale = baseScale * zoom;
         const displayW = imageDimensions.width * currentScale;
         const displayH = imageDimensions.height * currentScale;
 
-        // Allow panning with bounding clamp so image always covers crop area
         const newX = Math.min(0, Math.max(boxWidth - displayW, dragStartRef.current.panX + dx));
         const newY = Math.min(0, Math.max(boxHeight - displayH, dragStartRef.current.panY + dy));
 
         setPan({ x: newX, y: newY });
     };
 
-    const handleMouseUp = () => {
-        isDraggingRef.current = false;
+    const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (isDraggingRef.current) {
+            isDraggingRef.current = false;
+            try {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                }
+            } catch {
+                // ignore if pointer already released
+            }
+        }
     };
 
-    // Zoom handler with re-clamping
+    // Center-anchored zoom handler with re-clamping
     const handleZoomChange = (newZoom: number) => {
         const clampedZoom = Math.max(1, Math.min(3.5, newZoom));
-        setZoom(clampedZoom);
+        if (clampedZoom === zoom) return;
 
         if (imageDimensions.width && imageDimensions.height) {
             const baseScale = Math.max(boxWidth / imageDimensions.width, boxHeight / imageDimensions.height);
-            const currentScale = baseScale * clampedZoom;
-            const displayW = imageDimensions.width * currentScale;
-            const displayH = imageDimensions.height * currentScale;
+            const oldScale = baseScale * zoom;
+            const newScale = baseScale * clampedZoom;
+            const displayW = imageDimensions.width * newScale;
+            const displayH = imageDimensions.height * newScale;
 
-            setPan(prev => ({
-                x: Math.min(0, Math.max(boxWidth - displayW, prev.x)),
-                y: Math.min(0, Math.max(boxHeight - displayH, prev.y))
-            }));
+            // Keep the crop box center point anchored on the same source pixel
+            const cx = boxWidth / 2;
+            const cy = boxHeight / 2;
+            setPan(prev => {
+                const ratio = newScale / oldScale;
+                const nextX = cx - (cx - prev.x) * ratio;
+                const nextY = cy - (cy - prev.y) * ratio;
+                return {
+                    x: Math.min(0, Math.max(boxWidth - displayW, nextX)),
+                    y: Math.min(0, Math.max(boxHeight - displayH, nextY))
+                };
+            });
         }
+        setZoom(clampedZoom);
     };
 
     const handleWheel = (e: React.WheelEvent) => {
@@ -220,8 +239,6 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 className={`w-full max-w-xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col ${
                     isWikiMode ? 'bg-[#fefce8] border-[#d4c8af] text-[#1a1a1a]' : 'bg-slate-900 border-slate-700/80 text-white'
                 }`}
-                onMouseUp={handleMouseUp}
-                onMouseLeave={handleMouseUp}
             >
                 {/* Header */}
                 <div className={`px-6 py-4 border-b flex items-center justify-between ${
@@ -264,12 +281,14 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
                         {resolvedUrl && (
                             <div 
-                                className="relative overflow-hidden cursor-grab active:cursor-grabbing border-2 border-dashed border-yellow-400/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.65)] rounded-xl"
+                                className="relative overflow-hidden cursor-grab active:cursor-grabbing border-2 border-dashed border-yellow-400/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.65)] rounded-xl touch-none"
                                 style={{ width: boxWidth, height: boxHeight }}
-                                onMouseDown={handleMouseDown}
-                                onMouseMove={handleMouseMove}
+                                onPointerDown={handlePointerDown}
+                                onPointerMove={handlePointerMove}
+                                onPointerUp={handlePointerUp}
+                                onPointerCancel={handlePointerUp}
                             >
-                                {/* The movable image */}
+                                {/* The movable image — no CSS transition on transform so drag is 1:1 */}
                                 <img
                                     ref={imageRef}
                                     src={resolvedUrl}
@@ -277,8 +296,10 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                                     crossOrigin="anonymous"
                                     onLoad={handleImageLoad}
                                     draggable={false}
-                                    className="absolute max-w-none pointer-events-none transition-transform"
+                                    className="absolute max-w-none pointer-events-none select-none will-change-transform"
                                     style={{
+                                        width: imageDimensions.width || undefined,
+                                        height: imageDimensions.height || undefined,
                                         transform: `translate3d(${pan.x}px, ${pan.y}px, 0px) scale(${currentScale})`,
                                         transformOrigin: 'top left'
                                     }}

@@ -855,6 +855,22 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-11-30T06:12:00.000Z"
+    },
+    {
+      "id": "bug-041",
+      "timestamp": "2026-11-30T06:40:00.000Z",
+      "error_message": "ImageCropModal drag stutters and zooms off-center",
+      "file": "src/components/ui/ImageCropModal.tsx",
+      "root_cause": "Preview <img> had CSS class transition-transform causing a 150ms rubber-band lag on every mousemove, used mouse events without pointer capture, and zoomed around top-left instead of crop-box center.",
+      "fix": "Removed transition-transform, added explicit natural width/height with will-change-transform, switched to PointerEvents with setPointerCapture, and anchored zoom around crop-box center.",
+      "tags": [
+        "image-crop",
+        "pointer-capture",
+        "performance"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T06:40:00.000Z"
     }
   ],
   "applied_observations": {

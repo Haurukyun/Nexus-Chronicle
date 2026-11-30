@@ -6,7 +6,7 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (06:28)
+> Last updated: 2026-11-30 (06:41)
 
 ---
 
@@ -18,6 +18,13 @@ Ideas for follow-up (not yet requested):
 ---
 
 ## ✅ Done
+
+- **feat: uniform text-sm, crop drag fix, search hints & code-split (`index.css`, `BulletListDisplay.tsx`, `EntityViewer.tsx`, `*SpecificsViewer.tsx`, `ImageCropModal.tsx`, `Sidebar.tsx`, `App.tsx`, `vite.config.ts`) (2026-11-30)**:
+  - **Uniform Center-Page Typography (`text-sm`)**: Standardized `.prose-nexus` (`0.875rem`), `BulletListDisplay.tsx`, `CharacterSpecificsViewer.tsx` trait list, `EntityViewer.tsx` empty placeholder, and non-character specifics viewers (`Location`, `Organization`, `Item`, `Ability`) to `text-sm`, matching `FieldRow`.
+  - **ImageCropModal Drag & Zoom Fix (`ImageCropModal.tsx`)**: Removed `transition-transform` stutter, added `setPointerCapture` pointer dragging, explicit natural dimensions, and center-anchored zoom (`bug-041`).
+  - **Sidebar Search Filter Hints (`Sidebar.tsx`)**: Added `?` toggle button + themed Quick-Syntax Bar with 1-click filter tokens (`type:`, `tag:`, `attr:power>=80`, `is:alive`, `is:dead`, `is:finished`, `is:minor`, `is:cat`).
+  - **Bundle Code-Splitting (`App.tsx`, `vite.config.ts`)**: Lazy-loaded 11 heavy views via `React.lazy` + `<Suspense>` and configured `manualChunks` (`react-vendor`, `ui-vendor`, `mairimashita-realm`), cutting main bundle from 1,812 kB to 1,144 kB (275 kB gzip).
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (127/127 passing), `npm run build` (clean).
 
 - **feat: Document Settings cleanup, Export/Print parity & attr meter filter (`EntityEditor.tsx`, `exportUtils.ts`, `characterSheetUtils.ts`, `customAttributeUtils.ts`, `Sidebar.tsx`, `buglog.json`) (2026-11-30)**:
   - **Document Settings Cleanup (`EntityEditor.tsx`)**: Replaced broken `<input type="color">` flat bar with a real color swatch + 6 sigil presets + Clear button; removed obsolete `Archetype / Template` dropdown; arranged document toggles into a 2×2 grid and hid `Dead / Fallen / Ruined` on non-applicable types; upgraded `Tags` to interactive removable tag chips with realm tag `<datalist>` autocomplete.

@@ -66,7 +66,7 @@ const StructuredListDisplay: React.FC<{
                     <div className="flex-1 min-w-0">
                         <div className="font-bold leading-snug">{item.name}</div>
                         {item.note && (
-                            <div className={`text-xs mt-1 leading-relaxed italic opacity-85 ${
+                            <div className={`text-sm mt-1 leading-relaxed italic opacity-85 ${
                                 isRoyal ? 'text-[#5c2a12]' : 'text-slate-400'
                             }`}>
                                 {item.note}

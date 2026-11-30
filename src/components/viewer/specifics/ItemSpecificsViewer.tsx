@@ -54,7 +54,7 @@ const StructuredListDisplay: React.FC<{
                 <div className="min-w-0">
                     <p className="font-semibold leading-snug break-words">{item.name}</p>
                     {item.note && (
-                        <p className={`text-xs mt-0.5 leading-relaxed break-words ${
+                        <p className={`text-sm mt-0.5 leading-relaxed break-words ${
                             isRoyal ? 'text-[#2b1810]/60' : 'opacity-60'
                         }`}>{item.note}</p>
                     )}
@@ -78,7 +78,7 @@ const Chip: React.FC<{ label: string; value: string; isRoyal: boolean; accent?: 
         <span className={`text-[9px] font-black uppercase tracking-widest mb-0.5 ${
             isRoyal ? 'text-[#70121e]' : 'text-yellow-400'
         }`}>{label}</span>
-        <span className={`text-xs font-bold leading-tight break-words ${
+        <span className={`text-sm font-bold leading-tight break-words ${
             isRoyal ? 'text-[#2b1810]' : 'text-inherit'
         }`}>{value}</span>
     </div>

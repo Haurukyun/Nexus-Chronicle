@@ -52,7 +52,7 @@ const StructuredListDisplay: React.FC<{
                 <div className="min-w-0">
                     <p className="font-semibold leading-snug break-words">{item.name}</p>
                     {item.note && (
-                        <p className={`text-xs mt-0.5 leading-relaxed break-words ${isRoyal ? 'text-[#2b1810]/60' : 'opacity-60'}`}>{item.note}</p>
+                        <p className={`text-sm mt-0.5 leading-relaxed break-words ${isRoyal ? 'text-[#2b1810]/60' : 'opacity-60'}`}>{item.note}</p>
                     )}
                 </div>
             </li>
@@ -68,7 +68,7 @@ const StatChip: React.FC<{ icon: React.ComponentType<{ size?: number; className?
         <div className={`shrink-0 ${isRoyal ? 'text-[#70121e]' : 'text-yellow-400'}`}><Icon size={13} /></div>
         <div>
             <span className={`text-[9px] font-black uppercase tracking-widest block ${isRoyal ? 'text-[#70121e]' : 'text-yellow-400'}`}>{label}</span>
-            <span className="font-bold text-xs">{value}</span>
+            <span className="font-bold text-sm">{value}</span>
         </div>
     </div>
 );

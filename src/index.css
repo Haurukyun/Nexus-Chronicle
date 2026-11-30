@@ -17,8 +17,8 @@ html, body {
 
 /* ─── Prose / Markdown Renderer ───────────────────────────────────────── */
 .prose-nexus {
-  font-size: 0.9rem;
-  line-height: 1.75;
+  font-size: 0.875rem;
+  line-height: 1.7;
   word-break: break-word;
 }
 .prose-nexus h1, .prose-nexus h2, .prose-nexus h3,

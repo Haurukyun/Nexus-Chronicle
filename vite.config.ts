@@ -49,5 +49,16 @@ export default defineConfig({
         alias: {
             '@': path.resolve(__dirname, '.'),
         }
+    },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    'react-vendor': ['react', 'react-dom'],
+                    'ui-vendor': ['lucide-react', 'zustand'],
+                    'mairimashita-realm': ['./src/data/mairimashitaWorld.ts'],
+                }
+            }
+        }
     }
 });
