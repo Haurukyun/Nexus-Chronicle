@@ -19,6 +19,7 @@ import { CategoryManagerModal } from './CategoryManagerModal';
 import { VectorFiligreeCorner } from '../ui/VectorFiligreeCorner';
 import { CodexCheckbox } from '../ui/CodexCheckbox';
 import { generateEntityMarkdown, downloadTextFile } from '../../utils/exportUtils';
+import { matchesAttrFilter } from '../../utils/customAttributeUtils';
 
 interface SidebarProps {
     world: WorldData;
@@ -580,17 +581,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     return templates.some(t => t?.toLowerCase().includes(searchTemp));
                 }
                 if (token.startsWith('attr:')) {
-                    const attrTerm = token.slice(5);
-                    if (!entity.customAttributes) return false;
-                    if (attrTerm.includes('=')) {
-                        const [k, v] = attrTerm.split('=');
-                        return Object.entries(entity.customAttributes).some(([key, val]) =>
-                            key.toLowerCase().includes(k) && String(val).toLowerCase().includes(v)
-                        );
-                    }
-                    return Object.entries(entity.customAttributes).some(([key, val]) =>
-                        key.toLowerCase().includes(attrTerm) || String(val).toLowerCase().includes(attrTerm)
-                    );
+                    return matchesAttrFilter(entity.customAttributes, token.slice(5));
                 }
                 if (token === 'is:finished' || token === 'is:completed') return isFin;
                 if (token === 'is:minor') return isMin;

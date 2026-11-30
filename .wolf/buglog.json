@@ -805,6 +805,56 @@
       "related_bugs": [],
       "occurrences": 2,
       "last_seen": "2026-11-15T07:35:23.501Z"
+    },
+    {
+      "id": "bug-038",
+      "timestamp": "2026-11-30T05:57:00.000Z",
+      "error_message": "Sidebar Customize modal trapped/blurred inside clipPath container & Royal pennant contours distorted across heights",
+      "file": "src/components/viewer/CharacterStatBlock.tsx",
+      "root_cause": "vitalsConfigModal was rendered inline inside QuickIntelSection inside a clipPath + overflow-hidden container (trapping fixed inset-0), and Royal Codex pennant SVG used viewBox='0 0 100 100' preserveAspectRatio='none' with sharp corners inside rounded-t-2xl.",
+      "fix": "Portaled vitalsConfigModal via createPortal(..., document.body), converted QuickIntelSection to renderQuickIntelSection(), and created RoyalSidebarFrame.tsx with ResizeObserver pixel-measured rounded+chevron SVG paths shared by CharacterStatBlock and EntityQuickInfobox.",
+      "tags": [
+        "portal",
+        "clip-path",
+        "svg-contour",
+        "royal-codex"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T05:57:00.000Z"
+    },
+    {
+      "id": "bug-039",
+      "timestamp": "2026-11-30T06:12:00.000Z",
+      "error_message": "Clicking any checkbox in Sidebar Customize closes the modal immediately",
+      "file": "src/components/viewer/EntityViewer.tsx",
+      "root_cause": "EntityViewer declared const MainView = () => (...) inside its render body and mounted <MainView />. Calling setWorld() on checkbox toggle re-rendered EntityViewer, recreating MainView's identity and unmounting/remounting CharacterStatBlock, resetting showVitalsConfig to false.",
+      "fix": "Replaced inline <MainView /> component with renderMainView() helper call.",
+      "tags": [
+        "react",
+        "in-render-component",
+        "remount",
+        "modal"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T06:12:00.000Z"
+    },
+    {
+      "id": "bug-040",
+      "timestamp": "2026-11-30T06:12:00.000Z",
+      "error_message": "Default ('custom') custom attributes hidden on character entries and CodexCheckbox checkmarks off-center/blurry",
+      "file": "src/components/viewer/EntityViewer.tsx",
+      "root_cause": "Guard !isChar hid both #section-attributes ('custom') and 'lore' custom attrs on characters even though CharacterSpecificsViewer only renders 5 character-specific categories; CodexCheckbox used w-3 h-3 with 9px Lucide Check SVG.",
+      "fix": "Restored 'custom' and 'lore' custom attribute rendering for characters in EntityViewer center column inside ViewerSectionCard, and upgraded CodexCheckbox to 16-20px with a geometrically centered SVG checkmark.",
+      "tags": [
+        "custom-attributes",
+        "checkbox",
+        "ui-polish"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T06:12:00.000Z"
     }
   ],
   "applied_observations": {

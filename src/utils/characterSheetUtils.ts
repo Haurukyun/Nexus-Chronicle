@@ -83,7 +83,10 @@ export function generateCharacterSheetHtml(
     const stats: Array<{ key: string; val: string }> = [];
     if (anyChar.customAttributes && typeof anyChar.customAttributes === 'object') {
         Object.entries(anyChar.customAttributes).forEach(([k, v]) => {
-            if (v && String(v).trim()) stats.push({ key: k, val: String(v).trim() });
+            if (v && String(v).trim()) {
+                const note = anyChar.customAttributeNotes?.[k];
+                stats.push({ key: k, val: note ? `${String(v).trim()} (${note})` : String(v).trim() });
+            }
         });
     }
 
@@ -95,6 +98,7 @@ export function generateCharacterSheetHtml(
         { label: 'Age', value: anyChar.age ? `${anyChar.age} years` : 'Unspecified' },
         ...(anyChar.height ? [{ label: 'Height', value: String(anyChar.height) }] : []),
         ...(anyChar.weight ? [{ label: 'Weight', value: String(anyChar.weight) }] : []),
+        ...(anyChar.bloodType ? [{ label: 'Blood Type', value: String(anyChar.bloodType) }] : []),
         { label: 'Birth Date', value: anyChar.birthDate || anyChar.dateOfBirth || 'Unknown' },
         ...(isDeceased ? [{ label: 'Death Date', value: anyChar.deathDate || anyChar.dateOfDeath || 'Unknown' }] : []),
         { label: 'Status', value: anyChar.characterStatus || (isDeceased ? 'Deceased / Fallen †' : 'Living') },
@@ -105,6 +109,11 @@ export function generateCharacterSheetHtml(
         { label: 'Current Anchor', value: currentLocation.join(', ') || 'Wandering' },
         ...(demiseLocation.length > 0 ? [{ label: 'Resting Place', value: demiseLocation.join(', ') }] : []),
         ...(anyChar.powerLevel ? [{ label: 'Power / Rating', value: String(anyChar.powerLevel) }] : []),
+        ...(anyChar.mbti ? [{ label: 'MBTI', value: String(anyChar.mbti) }] : []),
+        ...(anyChar.enneagram ? [{ label: 'Enneagram', value: String(anyChar.enneagram) }] : []),
+        ...(anyChar.socionics ? [{ label: 'Socionics', value: String(anyChar.socionics) }] : []),
+        ...(anyChar.temperament ? [{ label: 'Temperament', value: String(anyChar.temperament) }] : []),
+        ...(anyChar.zodiac ? [{ label: 'Zodiac', value: String(anyChar.zodiac) }] : []),
     ];
 
     const personalityList = parseTraitList(anyChar.personalityTraits);

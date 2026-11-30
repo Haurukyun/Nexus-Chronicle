@@ -6,7 +6,8 @@ import {
   getAvailableAttributeCategories,
   getAttributeCategory,
   getAttributesForCategory,
-  renameCustomAttributeAcrossWorld
+  renameCustomAttributeAcrossWorld,
+  matchesAttrFilter
 } from './customAttributeUtils';
 import { WorldData } from '../types';
 
@@ -99,5 +100,20 @@ describe('customAttributeUtils', () => {
     expect(getAttributesForCategory(entity, undefined, 'vitals')).toEqual([['Demon Rank', 'He (5)']]);
     expect(getAttributesForCategory(entity, undefined, 'interpersonal')).toEqual([['Soulmate Pact', 'Clara']]);
     expect(getAttributesForCategory(entity, undefined, 'custom')).toEqual([['Favorite Snack', 'Hellberries']]);
+  });
+
+  it('supports attr: meter range and value filtering', () => {
+    const attrs = {
+      'Ring Charge': '85/100',
+      'Mana': '40',
+      'Rank': 'He (5)'
+    };
+    expect(matchesAttrFilter(attrs, 'ring>=80')).toBe(true);
+    expect(matchesAttrFilter(attrs, 'ring>90')).toBe(false);
+    expect(matchesAttrFilter(attrs, 'mana<=40')).toBe(true);
+    expect(matchesAttrFilter(attrs, 'mana<40')).toBe(false);
+    expect(matchesAttrFilter(attrs, 'rank=he')).toBe(true);
+    expect(matchesAttrFilter(attrs, 'mana')).toBe(true);
+    expect(matchesAttrFilter(undefined, 'mana>=10')).toBe(false);
   });
 });

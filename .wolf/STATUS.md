@@ -6,21 +6,25 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (06:12)
+> Last updated: 2026-11-30 (06:28)
 
 ---
 
 ## 🔜 Next Quest
 
 Ideas for follow-up (not yet requested):
-- Clean up Document Settings (`EntityEditor.tsx`) based on the Image 1 audit (remove/rework `Archetype / Template`, fix `Accent / Sigil Color` thin bar, hide `Dead/Fallen/Ruined` on non-applicable types)
-- `attr:key=value` range filtering for meter-typed attributes in sidebar search
-- Export: include Blood Type + Typology fields in `exportUtils.ts` markdown/HTML output for characters
-- Enrich `mairimashitaWorld.ts` with Blood Type, MBTI, Enneagram, Socionics, Temperament, Zodiac values per character
+- Enrich `mairimashitaWorld.ts` with Blood Type, MBTI, Enneagram, Socionics, Temperament, Zodiac values and sample categorized Custom Attributes per character
 
 ---
 
 ## ✅ Done
+
+- **feat: Document Settings cleanup, Export/Print parity & attr meter filter (`EntityEditor.tsx`, `exportUtils.ts`, `characterSheetUtils.ts`, `customAttributeUtils.ts`, `Sidebar.tsx`, `buglog.json`) (2026-11-30)**:
+  - **Document Settings Cleanup (`EntityEditor.tsx`)**: Replaced broken `<input type="color">` flat bar with a real color swatch + 6 sigil presets + Clear button; removed obsolete `Archetype / Template` dropdown; arranged document toggles into a 2×2 grid and hid `Dead / Fallen / Ruined` on non-applicable types; upgraded `Tags` to interactive removable tag chips with realm tag `<datalist>` autocomplete.
+  - **Export & Print Parity (`exportUtils.ts`, `characterSheetUtils.ts`)**: Added `Blood Type`, `Height`, `Weight`, `Alignment`, `Combat Role`, `First Appearance`, and `Personality & Typology` (`MBTI`, `Enneagram`, `Socionics`, `Temperament`, `Zodiac`) plus `customAttributeNotes` to Markdown/HTML exports and printable Character Sheets.
+  - **Sidebar Meter Range Filtering (`customAttributeUtils.ts`, `Sidebar.tsx`)**: Added `matchesAttrFilter()` supporting `attr:key>=num`, `<=`, `>`, `<`, `=`, and plain `term` (evaluating meter values like `85/100` against `85`), with unit tests in `customAttributeUtils.test.ts`.
+  - Recorded `bug-038`, `bug-039`, `bug-040` in `.wolf/buglog.json`.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (127/127 passing), `npm run build` (clean).
 
 - **fix: default custom attrs visibility, MainView remount & CodexCheckbox (`EntityViewer.tsx`, `CodexCheckbox.tsx`, `CodexCheckbox.test.tsx`) (2026-11-30)**:
   - Fixed Sidebar Customize modal closing on any click: replaced inline `const MainView = () => (...)` + `<MainView />` in `EntityViewer.tsx` with `renderMainView()` so `setWorld` updates no longer unmount/remount `CharacterStatBlock` and wipe `showVitalsConfig`.

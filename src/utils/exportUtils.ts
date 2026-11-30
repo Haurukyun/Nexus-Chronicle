@@ -79,9 +79,15 @@ export function generateEntityMarkdown(entity: WorldEntity, allEntities: WorldEn
             ['Occupation / Class', anyEnt.pairedProfession?.map((id: string) => allEntities.find(e => e.id === id)?.name).filter(Boolean).join(', ')],
             ['Sex / Gender', anyEnt.sex],
             ['Age', anyEnt.age],
+            ['Height', anyEnt.height],
+            ['Weight', anyEnt.weight],
+            ['Blood Type', anyEnt.bloodType],
             ['Birth Date', anyEnt.birthDate],
             ['Death Date', anyEnt.deathDate],
             ['Combat Rating', anyEnt.powerLevel],
+            ['Combat Role', anyEnt.combatRole],
+            ['Alignment', anyEnt.alignment],
+            ['First Appearance', anyEnt.firstAppearance],
         ] as [string, string | undefined][]).filter(([_, v]) => Boolean(v && typeof v === 'string' && v.trim()));
 
         if (vitals.length > 0) {
@@ -90,6 +96,23 @@ export function generateEntityMarkdown(entity: WorldEntity, allEntities: WorldEn
             bodyLines.push('| Attribute | Value |');
             bodyLines.push('| :--- | :--- |');
             vitals.forEach(([k, v]) => bodyLines.push(`| **${k}** | ${v} |`));
+            bodyLines.push('');
+        }
+
+        const typology = ([
+            ['MBTI', anyEnt.mbti],
+            ['Enneagram', anyEnt.enneagram],
+            ['Socionics', anyEnt.socionics],
+            ['Temperament', anyEnt.temperament],
+            ['Zodiac', anyEnt.zodiac],
+        ] as [string, string | undefined][]).filter(([_, v]) => Boolean(v && typeof v === 'string' && v.trim()));
+
+        if (typology.length > 0) {
+            bodyLines.push('### Personality & Typology');
+            bodyLines.push('');
+            bodyLines.push('| System | Type |');
+            bodyLines.push('| :--- | :--- |');
+            typology.forEach(([k, v]) => bodyLines.push(`| **${k}** | ${v} |`));
             bodyLines.push('');
         }
     } else if (entity.type === 'location') {
@@ -163,7 +186,8 @@ export function generateEntityMarkdown(entity: WorldEntity, allEntities: WorldEn
         bodyLines.push('## Custom Attributes');
         bodyLines.push('');
         Object.entries(entity.customAttributes).forEach(([k, v]) => {
-            bodyLines.push(`- **${k}:** ${v}`);
+            const note = entity.customAttributeNotes?.[k];
+            bodyLines.push(`- **${k}:** ${v}${note ? ` *(${note})*` : ''}`);
         });
         bodyLines.push('');
     }
@@ -404,6 +428,43 @@ export function generateEntityHtml(
     </div>\n`;
     }
 
+    // Character Vitals & Typology in HTML
+    if (entity.type === 'character') {
+        const htmlVitals = ([
+            ['Species / Race', anyEnt.pairedRace?.map((id: string) => allEntities.find(e => e.id === id)?.name).filter(Boolean).join(', ')],
+            ['Occupation', anyEnt.pairedProfession?.map((id: string) => allEntities.find(e => e.id === id)?.name).filter(Boolean).join(', ')],
+            ['Gender', anyEnt.sex],
+            ['Age', anyEnt.age],
+            ['Height', anyEnt.height],
+            ['Weight', anyEnt.weight],
+            ['Blood Type', anyEnt.bloodType],
+            ['Combat Rating', anyEnt.powerLevel],
+            ['Combat Role', anyEnt.combatRole],
+            ['Alignment', anyEnt.alignment],
+            ['MBTI', anyEnt.mbti],
+            ['Enneagram', anyEnt.enneagram],
+            ['Socionics', anyEnt.socionics],
+            ['Temperament', anyEnt.temperament],
+            ['Zodiac', anyEnt.zodiac],
+        ] as [string, string | undefined][]).filter(([_, v]) => Boolean(v && typeof v === 'string' && v.trim()));
+
+        if (htmlVitals.length > 0) {
+            html += `
+    <div class="card">
+      <h2>Vitals &amp; Typology</h2>
+      <div class="rel-list">
+`;
+            htmlVitals.forEach(([k, v]) => {
+                html += `        <div class="rel-item">
+          <span class="rel-role">${escapeHtml(k)}</span>
+          <span class="rel-name">${escapeHtml(String(v))}</span>
+        </div>\n`;
+            });
+            html += `      </div>
+    </div>\n`;
+        }
+    }
+
     // Custom Attributes in HTML
     if (entity.customAttributes && Object.keys(entity.customAttributes).length > 0) {
         html += `
@@ -412,9 +473,11 @@ export function generateEntityHtml(
       <div class="rel-list">
 `;
         Object.entries(entity.customAttributes).forEach(([k, v]) => {
+            const note = entity.customAttributeNotes?.[k];
             html += `        <div class="rel-item">
           <span class="rel-role">${escapeHtml(k)}</span>
           <span class="rel-name">${escapeHtml(v)}</span>
+          ${note ? `<span class="rel-note">— ${escapeHtml(note)}</span>` : ''}
         </div>\n`;
         });
         html += `      </div>

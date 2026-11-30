@@ -23,13 +23,36 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
     const { themeId, layoutMode } = useTheme();
     const isWikiMode = layoutMode === 'wiki';
     const isRoyal = themeId === 'royal-codex';
+    const isVoyager = themeId === 'grand-voyager';
     const isLocation = entity.type === 'location';
     const loc = entity as Location;
+    const canBeDeadOrFallen = ['character', 'location', 'organization', 'political', 'religious', 'magic', 'science', 'species', 'culture', 'language', 'item'].includes(entity.type);
 
     const handleOpenEntity = onNavigate || useWorldStore(s => s.handleOpenEntity);
     const backlinks = React.useMemo(() => getCategorizedBacklinks(entity.id, allEntities), [entity.id, allEntities]);
     const [activeSection, setActiveSection] = useState<string>('section-doc-settings');
     const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
+    const [tagInput, setTagInput] = useState<string>('');
+
+    const realmTags = useMemo(() => {
+        const set = new Set<string>();
+        allEntities.forEach(e => e.tags?.forEach(t => { if (t.trim()) set.add(t.trim()); }));
+        return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }, [allEntities]);
+
+    const addTag = (raw: string) => {
+        const cleaned = raw.trim().replace(/^,+|,+$/g, '');
+        if (!cleaned) return;
+        const current = entity.tags || [];
+        if (!current.some(t => t.toLowerCase() === cleaned.toLowerCase())) {
+            onUpdate({ ...entity, tags: [...current, cleaned] });
+        }
+        setTagInput('');
+    };
+
+    const removeTag = (tagToRemove: string) => {
+        onUpdate({ ...entity, tags: (entity.tags || []).filter(t => t !== tagToRemove) });
+    };
 
     const resolveEntities = (ids: string[]): WorldEntity[] => {
         return ids.map(id => allEntities.find(e => e.id === id)).filter(Boolean) as WorldEntity[];
@@ -206,8 +229,8 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
                                 excludeIds={[entity.id]}
                             />
                             
-                            <div className={`col-span-12 grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl border ${
-                                isRoyal ? 'border-[#c8a96e]/40 bg-[#ede2cc]/60 shadow-inner' : 'border-slate-500/10 bg-black/5'
+                            <div className={`col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl border ${
+                                isRoyal ? 'border-[#c8a96e]/40 bg-[#ede2cc]/60 shadow-inner' : isVoyager ? 'border-[#2dd4bf]/20 bg-[#041012]/40' : 'border-slate-500/15 bg-black/5'
                             }`}>
                                 <FormToggle 
                                     label="Clean Codex (Finished)" 
@@ -221,12 +244,14 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
                                     checked={Boolean(entity.isCategory || entity.categorySwitch)} 
                                     onChange={(v: boolean) => onUpdate({ ...entity, isCategory: v, categorySwitch: v })} 
                                 />
-                                <FormToggle 
-                                    label="Dead / Fallen / Ruined" 
-                                    icon={Skull} 
-                                    checked={Boolean(entity.isDead || entity.deadSwitch)} 
-                                    onChange={(v: boolean) => onUpdate({ ...entity, isDead: v, deadSwitch: v })} 
-                                />
+                                {canBeDeadOrFallen && (
+                                    <FormToggle 
+                                        label="Dead / Fallen / Ruined" 
+                                        icon={Skull} 
+                                        checked={Boolean(entity.isDead || entity.deadSwitch)} 
+                                        onChange={(v: boolean) => onUpdate({ ...entity, isDead: v, deadSwitch: v })} 
+                                    />
+                                )}
                                 <FormToggle 
                                     label="Minor Background Entry" 
                                     icon={Search} 
@@ -235,31 +260,56 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
                                 />
                             </div>
 
-                            <FormInput 
-                                label="Accent / Sigil color" 
-                                icon={PaintBucket} 
-                                value={entity.documentColor || entity.textColor || ""} 
-                                type="color" 
-                                onChange={(v: string) => onUpdate({ ...entity, documentColor: v, textColor: v })} 
-                                gridSpan={4} 
-                            />
-                            <FormInput 
-                                label="Archetype / Template" 
-                                icon={FileText} 
-                                value={entity.documentTemplate || (entity.docTemplate ? entity.docTemplate[0] : "None")} 
-                                options={['None', 'Protagonist', 'Antagonist', 'Major Ally', 'Major Rival', 'NPC', 'Legendary', 'Deity']} 
-                                onChange={(v: string) => onUpdate({ ...entity, documentTemplate: v, docTemplate: [v] })} 
-                                gridSpan={8} 
-                            />
+                            {/* Accent / Sigil Color Picker */}
+                            <div className="col-span-12 md:col-span-4 space-y-1.5">
+                                <label className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest ${
+                                    isRoyal ? 'text-[#70121e] font-serif' : isWikiMode ? 'text-[#854d0e]' : isVoyager ? 'text-[#2dd4bf]' : 'text-[#fef08a]'
+                                }`}>
+                                    <PaintBucket size={12} /> Accent / Sigil Color
+                                </label>
+                                <div className={`flex items-center gap-2 px-3 py-2 rounded-xl border ${
+                                    isRoyal
+                                        ? 'bg-[#fbf8ef] border-[#c8a96e]/60 text-[#2b1810]'
+                                        : isWikiMode
+                                            ? 'bg-white border-[#d4c8af] text-[#2b1810]'
+                                            : isVoyager
+                                                ? 'bg-[#091c1e] border-[#2dd4bf]/30 text-[#f5e9d0]'
+                                                : 'bg-slate-800/60 border-slate-700 text-slate-100'
+                                }`}>
+                                    <input
+                                        type="color"
+                                        value={entity.documentColor || entity.textColor || '#70121e'}
+                                        onChange={(e) => onUpdate({ ...entity, documentColor: e.target.value, textColor: e.target.value })}
+                                        className="w-7 h-7 rounded-lg cursor-pointer border border-current/20 bg-transparent p-0 shrink-0"
+                                        title="Pick custom sigil color"
+                                    />
+                                    <div className="flex items-center gap-1 flex-1 flex-wrap">
+                                        {['#70121e', '#c8a96e', '#0f766e', '#1d4ed8', '#6b21a8', '#334155'].map(swatch => (
+                                            <button
+                                                key={swatch}
+                                                type="button"
+                                                onClick={() => onUpdate({ ...entity, documentColor: swatch, textColor: swatch })}
+                                                className={`w-4 h-4 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
+                                                    (entity.documentColor || entity.textColor) === swatch ? 'ring-2 ring-offset-1 ring-current scale-110' : 'border-black/20'
+                                                }`}
+                                                style={{ backgroundColor: swatch }}
+                                                title={`Set sigil color ${swatch}`}
+                                            />
+                                        ))}
+                                    </div>
+                                    {(entity.documentColor || entity.textColor) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onUpdate({ ...entity, documentColor: '', textColor: '' })}
+                                            className="text-[10px] font-bold uppercase tracking-wider opacity-60 hover:opacity-100 cursor-pointer px-1"
+                                            title="Reset color"
+                                        >
+                                            Clear
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
 
-                            <FormInput 
-                                label="Tags" 
-                                icon={Tag} 
-                                value={entity.tags?.join(', ') || ""} 
-                                placeholder="Fantasy, Hero, Royal, Arcane..." 
-                                onChange={(v: string) => onUpdate({ ...entity, tags: v.split(',').map(s => s.trim()).filter(Boolean) })} 
-                                gridSpan={6} 
-                            />
                             <FormInput 
                                 label="Other Names & Epithets" 
                                 icon={UserCircle} 
@@ -269,8 +319,80 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
                                     const arr = v.split(',').map(s => s.trim()).filter(Boolean);
                                     onUpdate({ ...entity, otherNamesAndEpithets: v, otherNames: arr });
                                 }} 
-                                gridSpan={6} 
+                                gridSpan={8} 
                             />
+
+                            {/* Interactive Tag Chips */}
+                            <div className="col-span-12 space-y-1.5">
+                                <label className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest ${
+                                    isRoyal ? 'text-[#70121e] font-serif' : isWikiMode ? 'text-[#854d0e]' : isVoyager ? 'text-[#2dd4bf]' : 'text-[#fef08a]'
+                                }`}>
+                                    <Tag size={12} /> Tags
+                                </label>
+                                <div className={`flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-xl border min-h-[42px] ${
+                                    isRoyal
+                                        ? 'bg-[#fbf8ef] border-[#c8a96e]/60 text-[#2b1810]'
+                                        : isWikiMode
+                                            ? 'bg-white border-[#d4c8af] text-[#2b1810]'
+                                            : isVoyager
+                                                ? 'bg-[#091c1e] border-[#2dd4bf]/30 text-[#f5e9d0]'
+                                                : 'bg-slate-800/60 border-slate-700 text-slate-100'
+                                }`}>
+                                    {(entity.tags || []).map(tag => (
+                                        <span
+                                            key={tag}
+                                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                                                isRoyal
+                                                    ? 'bg-[#70121e]/10 border-[#c8a96e]/60 text-[#70121e]'
+                                                    : isWikiMode
+                                                        ? 'bg-[#fef9c3] border-[#d4c8af] text-[#854d0e]'
+                                                        : isVoyager
+                                                            ? 'bg-[#0f766e]/30 border-[#2dd4bf]/40 text-[#2dd4bf]'
+                                                            : 'bg-slate-700 border-slate-600 text-[#fef08a]'
+                                            }`}
+                                        >
+                                            {tag}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeTag(tag)}
+                                                className="opacity-60 hover:opacity-100 cursor-pointer"
+                                                title={`Remove ${tag}`}
+                                            >
+                                                <X size={11} />
+                                            </button>
+                                        </span>
+                                    ))}
+                                    <input
+                                        type="text"
+                                        list="nexus-realm-tags-list"
+                                        value={tagInput}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            if (val.endsWith(',')) {
+                                                addTag(val.slice(0, -1));
+                                            } else {
+                                                setTagInput(val);
+                                            }
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                addTag(tagInput);
+                                            } else if (e.key === 'Backspace' && !tagInput && (entity.tags?.length || 0) > 0) {
+                                                removeTag(entity.tags![entity.tags!.length - 1]);
+                                            }
+                                        }}
+                                        onBlur={() => { if (tagInput.trim()) addTag(tagInput); }}
+                                        placeholder={(entity.tags?.length || 0) === 0 ? 'Type a tag and press Enter...' : 'Add tag...'}
+                                        className="flex-1 min-w-[140px] bg-transparent text-xs outline-none placeholder:opacity-45"
+                                    />
+                                    <datalist id="nexus-realm-tags-list">
+                                        {realmTags.filter(t => !(entity.tags || []).includes(t)).map(t => (
+                                            <option key={t} value={t} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                            </div>
                         </EditorGroup>
 
                         {/* 2. PORTRAIT & IMAGERY (UNIVERSAL) */}

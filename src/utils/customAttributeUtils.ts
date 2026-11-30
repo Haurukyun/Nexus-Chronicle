@@ -203,3 +203,50 @@ export function renameCustomAttributeAcrossWorld(
         ...(nextPinned ? { pinnedCustomAttributes: Array.from(new Set(nextPinned)) } : {})
     };
 }
+
+/**
+ * Matches an `attr:` sidebar search term against an entity's customAttributes.
+ * Supports `key>=num`, `key<=num`, `key>num`, `key<num`, `key=val`, or plain `term`.
+ * For meter values like `85/100`, numeric comparisons evaluate against the current value (`85`).
+ */
+export function matchesAttrFilter(
+    customAttributes: Record<string, string> | undefined,
+    attrTerm: string
+): boolean {
+    if (!customAttributes) return false;
+    const term = attrTerm.trim().toLowerCase();
+    if (!term) return Object.keys(customAttributes).length > 0;
+
+    const rangeMatch = term.match(/^(.+?)(>=|<=|>|<|=)(.+)$/);
+    if (rangeMatch) {
+        const keyQuery = rangeMatch[1].trim();
+        const op = rangeMatch[2];
+        const rawTarget = rangeMatch[3].trim();
+
+        return Object.entries(customAttributes).some(([key, val]) => {
+            if (!key.toLowerCase().includes(keyQuery)) return false;
+            const valStr = String(val).trim();
+
+            if (op === '=') {
+                return valStr.toLowerCase().includes(rawTarget);
+            }
+
+            const targetNum = Number(rawTarget);
+            if (Number.isNaN(targetNum)) return false;
+
+            const meter = parseMeterValue(valStr);
+            const numVal = meter ? meter.current : parseFloat(valStr);
+            if (Number.isNaN(numVal)) return false;
+
+            if (op === '>=') return numVal >= targetNum;
+            if (op === '<=') return numVal <= targetNum;
+            if (op === '>') return numVal > targetNum;
+            if (op === '<') return numVal < targetNum;
+            return false;
+        });
+    }
+
+    return Object.entries(customAttributes).some(([key, val]) =>
+        key.toLowerCase().includes(term) || String(val).toLowerCase().includes(term)
+    );
+}
