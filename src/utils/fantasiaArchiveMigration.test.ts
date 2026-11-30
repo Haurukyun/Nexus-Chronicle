@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { zipSync, strToU8 } from 'fflate';
 import {
     importFantasiaArchiveProject,
+    normalizeLegacyEntityFields,
+    migrateWorldLegacyFields,
     convertFaDocToEntity,
     parseFaRawFiles,
     FA_TYPE_MAP
@@ -211,5 +213,55 @@ describe('Fantasia Archive Project Migration', () => {
         expect(result.realmName).toBe('Sovereign of Sol');
         expect(result.entities).toHaveLength(1);
         expect(result.entities[0].name).toBe('Empress Lunaria');
+    });
+
+    it('converts legacy @deprecated Character and Location fields into canonical Nexus fields', () => {
+        const legacyChar: any = {
+            id: 'char-legacy-1',
+            name: 'Legacy Hero',
+            type: 'character',
+            tags: [],
+            lastModified: 1,
+            placeOfResidenceId: ['loc-1'],
+            speciesIds: ['spc-1'],
+            dateOfBirth: 'Year 102',
+            equipmentIds: ['item-1']
+        };
+        const normalizedChar: any = normalizeLegacyEntityFields(legacyChar);
+        expect(normalizedChar.pairedCurrentLocationNew).toEqual(['loc-1']);
+        expect(normalizedChar.pairedRace).toEqual(['spc-1']);
+        expect(normalizedChar.birthDate).toBe('Year 102');
+        expect(normalizedChar.pairedConnectedItems).toEqual(['item-1']);
+        expect(normalizedChar.placeOfResidenceId).toBeUndefined();
+        expect(normalizedChar.dateOfBirth).toBeUndefined();
+
+        const legacyLoc: any = {
+            id: 'loc-1',
+            name: 'Old Citadel',
+            type: 'location',
+            tags: [],
+            lastModified: 1,
+            livingCharacterIds: ['char-legacy-1'],
+            dateOfCreation: 'First Age',
+            unusualFeatures: 'Floating spires'
+        };
+        const { world, migratedCount } = migrateWorldLegacyFields({
+            id: 'w-legacy',
+            name: 'Legacy Realm',
+            description: '',
+            createdAt: 1,
+            lastModified: 1,
+            entities: [legacyChar, legacyLoc],
+            trash: [],
+            mapConnections: [],
+            worldPhase: 'golden'
+        });
+
+        expect(migratedCount).toBe(2);
+        const upgradedLoc: any = world.entities.find(e => e.id === 'loc-1');
+        expect(upgradedLoc.pairedCurrentCharactersNew).toEqual(['char-legacy-1']);
+        expect(upgradedLoc.creationTime).toBe('First Age');
+        expect(upgradedLoc.features).toBe('Floating spires');
+        expect(upgradedLoc.livingCharacterIds).toBeUndefined();
     });
 });

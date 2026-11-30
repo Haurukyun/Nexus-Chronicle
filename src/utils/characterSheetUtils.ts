@@ -99,8 +99,8 @@ export function generateCharacterSheetHtml(
         ...(anyChar.height ? [{ label: 'Height', value: String(anyChar.height) }] : []),
         ...(anyChar.weight ? [{ label: 'Weight', value: String(anyChar.weight) }] : []),
         ...(anyChar.bloodType ? [{ label: 'Blood Type', value: String(anyChar.bloodType) }] : []),
-        { label: 'Birth Date', value: anyChar.birthDate || anyChar.dateOfBirth || 'Unknown' },
-        ...(isDeceased ? [{ label: 'Death Date', value: anyChar.deathDate || anyChar.dateOfDeath || 'Unknown' }] : []),
+        { label: 'Birth Date', value: anyChar.birthDate || 'Unknown' },
+        ...(isDeceased ? [{ label: 'Death Date', value: anyChar.deathDate || 'Unknown' }] : []),
         { label: 'Status', value: anyChar.characterStatus || (isDeceased ? 'Deceased / Fallen †' : 'Living') },
         ...(anyChar.alignment ? [{ label: 'Alignment', value: String(anyChar.alignment) }] : []),
         ...(anyChar.combatRole ? [{ label: 'Combat Role', value: String(anyChar.combatRole) }] : []),
@@ -1123,14 +1123,11 @@ function openWindowFallback(html: string, filename: string): void {
     try {
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
-        const win = window.open(url, '_blank');
-        if (!win) {
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${filename}-${Date.now()}.html`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-        }
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${filename}-${Date.now()}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (e) {
         console.error('All printable document opening methods failed:', e);
     }

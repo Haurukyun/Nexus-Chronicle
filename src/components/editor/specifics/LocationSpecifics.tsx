@@ -202,17 +202,17 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
             </EditorGroup>
 
             <EditorGroup title="Basic information" icon={Info}>
-                <SmartSelect label="Succeeding Locations" icon={MapPin} ids={loc.succeedingLocationIds || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...loc, succeedingLocationIds: ids })} onCreate={onCreateNew} gridSpan={6} />
-                <SmartSelect label="Preceding Locations" icon={MapPin} ids={loc.precedingLocationIds || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...loc, precedingLocationIds: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Succeeding Locations" icon={MapPin} ids={loc.succedingLocations || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...loc, succedingLocations: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Preceding Locations" icon={MapPin} ids={loc.preceedingLocations || []} type="location" all={allEntities} onChange={(ids) => onUpdate({ ...loc, preceedingLocations: ids })} onCreate={onCreateNew} gridSpan={6} />
 
-                <FormInput label="Date of creation" icon={Calendar} value={loc.dateOfCreation || ""} onChange={(v: string) => onUpdate({ ...loc, dateOfCreation: v })} gridSpan={6} />
-                <FormInput label="Date of end" icon={Hourglass} value={loc.dateOfEnd || ""} onChange={(v: string) => onUpdate({ ...loc, dateOfEnd: v })} gridSpan={6} />
+                <FormInput label="Date of creation" icon={Calendar} value={loc.creationTime || ""} onChange={(v: string) => onUpdate({ ...loc, creationTime: v })} gridSpan={6} />
+                <FormInput label="Date of end" icon={Hourglass} value={loc.endTIme || ""} onChange={(v: string) => onUpdate({ ...loc, endTIme: v })} gridSpan={6} />
 
                 <div className="col-span-12">
                     <TraitListEditor
                         label="Unusual features / Traits"
-                        value={loc.unusualFeatures || ""}
-                        onChange={(v) => onUpdate({ ...loc, unusualFeatures: v })}
+                        value={loc.features || ""}
+                        onChange={(v) => onUpdate({ ...loc, features: v })}
                         suggestions={mergeSuggestions(['Floating Spires', 'Perpetual Twilight', 'Subterranean Vaults', 'Mana-Rich Soil', 'Shifting Corridors', 'Ancient Runes'], customSuggestions['location'])}
                         placeholder="Add an unusual feature..."
                         suggestionCategory="location"
@@ -350,11 +350,11 @@ export const LocationSpecifics: React.FC<Props> = ({ entity: loc, allEntities, o
             )}
 
             <EditorGroup title="Resident information" icon={UserCircle}>
-                <SmartSelect label="Originated from" icon={User} ids={loc.originatedCharacterIds || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, originatedCharacterIds: ids })} onCreate={onCreateNew} gridSpan={4} />
-                <SmartSelect label="Currently living" icon={User} ids={loc.livingCharacterIds || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, livingCharacterIds: ids })} onCreate={onCreateNew} gridSpan={4} />
-                <SmartSelect label="Deceased here" icon={User} ids={loc.deceasedCharacterIds || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, deceasedCharacterIds: ids })} onCreate={onCreateNew} gridSpan={4} />
-                <SmartSelect label="Other connections" icon={User} ids={loc.connectedCharacterIds || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, connectedCharacterIds: ids })} onCreate={onCreateNew} gridSpan={6} />
-                <SmartSelect label="Local Species/Flora/Fauna" icon={Leaf} ids={loc.localSpeciesIds || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...loc, localSpeciesIds: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Originated from" icon={User} ids={loc.pairedOriginCharactersNew || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, pairedOriginCharactersNew: ids })} onCreate={onCreateNew} gridSpan={4} />
+                <SmartSelect label="Currently living" icon={User} ids={loc.pairedCurrentCharactersNew || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, pairedCurrentCharactersNew: ids })} onCreate={onCreateNew} gridSpan={4} />
+                <SmartSelect label="Deceased here" icon={User} ids={loc.pairedDemiseCharactersNew || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, pairedDemiseCharactersNew: ids })} onCreate={onCreateNew} gridSpan={4} />
+                <SmartSelect label="Other connections" icon={User} ids={loc.pairedConnectedCharacter || []} type="character" all={allEntities} onChange={(ids) => onUpdate({ ...loc, pairedConnectedCharacter: ids })} onCreate={onCreateNew} gridSpan={6} />
+                <SmartSelect label="Local Species/Flora/Fauna" icon={Leaf} ids={loc.pairedConnectedRaces || []} type="species" all={allEntities} onChange={(ids) => onUpdate({ ...loc, pairedConnectedRaces: ids })} onCreate={onCreateNew} gridSpan={6} />
             </EditorGroup>
 
             <EditorGroup title="Governance Connections" icon={Anchor}>

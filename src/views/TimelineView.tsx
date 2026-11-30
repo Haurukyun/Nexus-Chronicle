@@ -224,8 +224,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         world.entities.forEach(e => {
             if (e.type === 'character') {
                 const char = e as Character;
-                const birth = extractYear(char.birthDate || char.dateOfBirth);
-                const death = extractYear(char.deathDate || char.dateOfDeath);
+                const birth = extractYear(char.birthDate);
+                const death = extractYear(char.deathDate);
                 const deceased = isEntityDeceased(char);
 
                 if (birth !== null) {

@@ -96,28 +96,28 @@ export function getCategorizedBacklinks(targetId: string, allEntities: WorldEnti
         // Character specific
         if (entity.type === 'character') {
             const char = entity as Character;
-            const res = char.pairedCurrentLocationNew || char.placeOfResidenceId || [];
+            const res = char.pairedCurrentLocationNew || [];
             if (res.includes(targetId) || char.pairedCurrentLocation === targetId) results.residents.push(entity.id);
 
-            const orig = char.pairedOriginLocationNew || char.placeOfOriginId || [];
+            const orig = char.pairedOriginLocationNew || [];
             if (orig.includes(targetId) || char.pairedOriginLocation === targetId) results.natives.push(entity.id);
 
-            const dem = char.pairedDemiseLocationNew || char.placeOfDemiseId || [];
+            const dem = char.pairedDemiseLocationNew || [];
             if (dem.includes(targetId) || char.pairedDemiseLocation === targetId) results.passedHere.push(entity.id);
             
-            const prof = char.pairedProfession || char.occupationIds || [];
+            const prof = char.pairedProfession || [];
             if (prof.includes(targetId)) results.practitioners.push(entity.id);
 
-            const race = char.pairedRace || char.speciesIds || [];
+            const race = char.pairedRace || [];
             if (race.includes(targetId)) results.members.push(entity.id);
             
-            const skills = char.pairedSkills || char.skillIds || char.spellIds || [];
+            const skills = char.pairedSkills || [];
             if (skills.includes(targetId)) results.practitioners.push(entity.id);
 
             const magicTech = [...(char.pairedMagic || []), ...(char.pairedTech || [])];
             if (magicTech.includes(targetId)) results.practitioners.push(entity.id);
 
-            const items = char.pairedConnectedItems || char.equipmentIds || char.wealthIds || [];
+            const items = char.pairedConnectedItems || [];
             if (items.includes(targetId)) results.referencedIn.push(entity.id);
 
             if (char.pairedResources?.includes(targetId)) results.referencedIn.push(entity.id);

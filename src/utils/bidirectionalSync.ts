@@ -27,25 +27,25 @@ export const RELATION_PAIRS: RelationPairDef[] = [
     { typeA: 'character', fieldA: 'pairedConditionsConnected', typeB: 'condition', fieldB: 'pairedCharactersConnected' },
 
     // 3. Character <-> Location
-    { typeA: 'character', fieldA: 'pairedCurrentLocationNew', legacyFieldA: 'placeOfResidenceId', typeB: 'location', fieldB: 'pairedCurrentCharactersNew', legacyFieldB: 'livingCharacterIds' },
-    { typeA: 'character', fieldA: 'pairedOriginLocationNew', legacyFieldA: 'placeOfOriginId', typeB: 'location', fieldB: 'pairedOriginCharactersNew', legacyFieldB: 'originatedCharacterIds' },
-    { typeA: 'character', fieldA: 'pairedDemiseLocationNew', legacyFieldA: 'placeOfDemiseId', typeB: 'location', fieldB: 'pairedDemiseCharactersNew', legacyFieldB: 'deceasedCharacterIds' },
-    { typeA: 'character', fieldA: 'pairedConnectedPlaces', legacyFieldA: 'locationIds', typeB: 'location', fieldB: 'pairedConnectedCharacter', legacyFieldB: 'connectedCharacterIds' },
+    { typeA: 'character', fieldA: 'pairedCurrentLocationNew', typeB: 'location', fieldB: 'pairedCurrentCharactersNew' },
+    { typeA: 'character', fieldA: 'pairedOriginLocationNew', typeB: 'location', fieldB: 'pairedOriginCharactersNew' },
+    { typeA: 'character', fieldA: 'pairedDemiseLocationNew', typeB: 'location', fieldB: 'pairedDemiseCharactersNew' },
+    { typeA: 'character', fieldA: 'pairedConnectedPlaces', legacyFieldA: 'locationIds', typeB: 'location', fieldB: 'pairedConnectedCharacter' },
 
     // 4. Character <-> Event
     { typeA: 'character', fieldA: 'pairedEvent', legacyFieldA: 'eventIds', typeB: 'event', fieldB: 'pairedCharacter' },
 
     // 5. Character <-> Species
-    { typeA: 'character', fieldA: 'pairedRace', legacyFieldA: 'speciesIds', typeB: 'species', fieldB: 'pairedCharacter' },
+    { typeA: 'character', fieldA: 'pairedRace', typeB: 'species', fieldB: 'pairedCharacter' },
 
     // 6. Character <-> Occupation
-    { typeA: 'character', fieldA: 'pairedProfession', legacyFieldA: 'occupationIds', typeB: 'occupation', fieldB: 'pairedCharacter' },
+    { typeA: 'character', fieldA: 'pairedProfession', typeB: 'occupation', fieldB: 'pairedCharacter' },
 
     // 7. Character <-> Ability / Skill
-    { typeA: 'character', fieldA: 'pairedSkills', legacyFieldA: 'skillIds', typeB: 'ability', fieldB: 'pairedCharacterSkills' },
+    { typeA: 'character', fieldA: 'pairedSkills', typeB: 'ability', fieldB: 'pairedCharacterSkills' },
 
     // 8. Character <-> Item
-    { typeA: 'character', fieldA: 'pairedConnectedItems', legacyFieldA: 'equipmentIds', typeB: 'item', fieldB: 'pairedConnectedCharacter' },
+    { typeA: 'character', fieldA: 'pairedConnectedItems', typeB: 'item', fieldB: 'pairedConnectedCharacter' },
 
     // 9. Character <-> Resource
     { typeA: 'character', fieldA: 'pairedResources', typeB: 'resource', fieldB: 'pairedCharacter' },

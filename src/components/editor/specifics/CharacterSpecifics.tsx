@@ -99,8 +99,8 @@ export const CharacterSpecifics: React.FC<Props> = ({ entity, allEntities, onUpd
                     endDate={entity.deathDate || ""}
                     startLabel="Birth Date"
                     endLabel="Death Date"
-                    onChangeStartDate={(v: string) => onUpdate({ ...entity, birthDate: v, dateOfBirth: v })}
-                    onChangeEndDate={(v: string) => onUpdate({ ...entity, deathDate: v, dateOfDeath: v })}
+                    onChangeStartDate={(v: string) => onUpdate({ ...entity, birthDate: v })}
+                    onChangeEndDate={(v: string) => onUpdate({ ...entity, deathDate: v })}
                     activeCalendar={calendar ?? undefined}
                     customPresets={customPresets ?? undefined}
                 />

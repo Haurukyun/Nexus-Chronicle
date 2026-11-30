@@ -195,7 +195,7 @@ const SessionFormPanel: React.FC<SessionFormPanelProps> = ({
         <label className={`text-[10px] font-black uppercase tracking-widest opacity-60 block mb-2 ${accent}`}>Quest Milestones Achieved</label>
         <div className="space-y-1.5 mb-2">
           {form.milestones.map((m, i) => (
-            <div key={i} className="flex items-center gap-2 text-xs p-1.5 rounded-lg bg-black/5 dark:bg-white/5 border border-current/10">
+            <div key={i} className={`flex items-center gap-2 text-xs p-1.5 rounded-lg border ${inputCls}`}>
               <Star size={11} className={`${accent} shrink-0`} />
               <span className="flex-1 font-medium">{m}</span>
               <button type="button" onClick={() => removeMilestone(i)} className="opacity-40 hover:opacity-100 p-0.5"><X size={12} /></button>
@@ -218,7 +218,7 @@ const SessionFormPanel: React.FC<SessionFormPanelProps> = ({
         </div>
       </div>
       {/* Actions */}
-      <div className="flex justify-end gap-2 pt-2 border-t border-current/10">
+      <div className="flex justify-end gap-2 pt-2 border-t border-[#c8a96e]/30">
         <button type="button" onClick={onCancel} className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border border-current/20 opacity-60 hover:opacity-100">Cancel</button>
         <button type="button" onClick={onSave} disabled={!form.title.trim()} className={`px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 disabled:opacity-30 shadow-md ${accentBg}`}>
           <Save size={13} /> Save Session Record
@@ -276,6 +276,8 @@ export const SessionLogView: React.FC<Props> = ({ world, onNavigate }) => {
   const accent = isRoyal ? 'text-[#70121e]' : isWiki ? 'text-[#b91c1c]' : isGV ? 'text-[#2dd4bf]' : 'text-[#fef08a]';
   const accentBg = isRoyal ? 'bg-[#70121e] text-[#fff8e7]' : isWiki ? 'bg-[#b91c1c] text-white' : isGV ? 'bg-teal-600 text-white' : 'bg-[#fef08a] text-black';
   const inputCls = isRoyal ? 'bg-[#f0e6d0] border-[#c8a96e] text-[#2b1810] placeholder-[#c8a96e]/50' : isWiki ? 'bg-[#f5f0e8] border-[#d4c8af] text-[#2b1810]' : isGV ? 'bg-[#0d2929] border-teal-700 text-[#f5e9d0]' : 'bg-slate-800 border-slate-600 text-slate-100';
+  const pillCls = isRoyal ? 'bg-[#f0e6d0]/70 border-[#c8a96e]/50' : isWiki ? 'bg-[#f5f0e8] border-[#d4c8af]' : isGV ? 'bg-[#0d2929] border-teal-700/60' : 'bg-slate-800/70 border-slate-700';
+  const dividerCls = isRoyal ? 'border-[#c8a96e]/40' : isWiki ? 'border-[#d4c8af]' : isGV ? 'border-teal-800' : 'border-slate-700';
 
   const saveNew = () => {
     if (!form.title.trim()) return;
@@ -460,27 +462,27 @@ export const SessionLogView: React.FC<Props> = ({ world, onNavigate }) => {
               </div>
 
               {/* Meta pills */}
-              <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono opacity-70">
-                <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-current/10">
+              <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono opacity-80">
+                <span className={`flex items-center gap-1 px-2 py-0.5 rounded-md border ${pillCls}`}>
                   <Calendar size={11} className={accent} /> {log.realDate}
                 </span>
                 {log.inGameDate && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-current/10">
+                  <span className={`flex items-center gap-1 px-2 py-0.5 rounded-md border ${pillCls}`}>
                     <Hash size={11} className={accent} /> {log.inGameDate}
                   </span>
                 )}
                 {attendees.length > 0 && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-current/10">
+                  <span className={`flex items-center gap-1 px-2 py-0.5 rounded-md border ${pillCls}`}>
                     <Users size={11} className={accent} /> {attendees.length} character{attendees.length !== 1 ? 's' : ''}
                   </span>
                 )}
                 {keyLocs.length > 0 && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-current/10">
+                  <span className={`flex items-center gap-1 px-2 py-0.5 rounded-md border ${pillCls}`}>
                     <MapPin size={11} className={accent} /> {keyLocs.length} location{keyLocs.length !== 1 ? 's' : ''}
                   </span>
                 )}
                 {(log.milestones || []).length > 0 && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-current/10 font-bold">
+                  <span className={`flex items-center gap-1 px-2 py-0.5 rounded-md border ${pillCls} font-bold`}>
                     <Star size={11} className={accent} /> {log.milestones.length} milestone{log.milestones.length !== 1 ? 's' : ''}
                   </span>
                 )}
@@ -488,9 +490,9 @@ export const SessionLogView: React.FC<Props> = ({ world, onNavigate }) => {
 
               {/* Expanded details */}
               {isExpanded && (
-                <div className="pt-3 space-y-4 border-t border-current/15 animate-in fade-in duration-150">
+                <div className={`pt-3 space-y-4 border-t ${dividerCls} animate-in fade-in duration-150`}>
                   {log.summary && (
-                    <div className="text-xs leading-relaxed p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-current/10">
+                    <div className={`text-xs leading-relaxed p-3 rounded-xl border ${pillCls}`}>
                       <MarkdownRenderer 
                         content={log.summary} 
                         allEntities={world.entities} 

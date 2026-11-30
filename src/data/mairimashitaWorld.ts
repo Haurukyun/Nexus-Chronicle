@@ -384,10 +384,18 @@ export const mairimashitaWorld: WorldData = {
       knownTech: 'Demonic Communicator (Gyphone), Magitools Apparatus & Fireworks Mortar',
       possessedItems: 'The Ring of Gluttony (Solomon’s Ring), First Love Memories (borrowed volumes), Bow of Feather (from Barbatos Bachiko)',
       possessedCurrencies: 'Demonic Credits (Gella), Babyls Merit Points (CP)',
-      description: 'A 15-year-old human sold by his negligent parents to the demon lord Sullivan. Welcomed as Sullivan’s cherished grandson, Iruma attends Babyls Demon School under strict warning that demons will devour him if his human identity is revealed. Through boundless empathy, hard-earned grit, and sheer survival reflex, he wins over rival demons, unites the Misfit Class, and repeatedly shifts the fate of the Netherworld.',
+      description: `A 15-year-old human boy sold by his selfish, negligent parents to the Archdemon Lord Sullivan in exchange for money. Brought to the Netherworld and adopted as Sullivan’s cherished grandson, Iruma enrolls at Babyls Demon School under one absolute rule: if demons discover he is human, they will devour him.
+
+Despite wanting nothing more than a quiet, peaceful life, Iruma’s lifelong survival instincts and inability to turn down a sincere plea thrust him straight into the spotlight. On his very first day, he unwittingly recites the Forbidden Chant, dodges every attack from top freshman Asmodeus Alice, and defeats him in a duel—earning Alice’s undying loyalty. Soon after, he accidentally binds homeroom teacher Naberius Kalego as his fluffy chick familiar and befriends the eccentric Valac Clara, forming the inseparable "Love Trio."
+
+Placed in the Misfit Class, Iruma repeatedly reshapes Babyls and the Netherworld through sheer empathy and grit:
+- **Battler Party (Season 1):** Foils Amy Kiriwo’s plot to destroy the school using the Ring of Gluttony’s mana discharge, earning Rank Gimel (3).
+- **Royal One & Wicked Phase (Season 2):** Temporarily enters his charismatic "Irumean" Wicked Phase (via Alicred), rallying the Misfit Class to secure the legendary Royal One classroom from the Student Council.
+- **Walter Park (Season 2):** Confronts the Six Fingers’ rampaging Magical Beasts alongside his classmates, unlocking the true name of the Ring’s spirit, **Alicred**.
+- **Harvest Festival (Season 3):** Trains in demonic archery under Barbatos Bachiko and blooms the **Legendary Leaf** alongside Shax Lied, earning the title of **Young King** and ascending to **Rank He (5)**.`,
       lastModified: 1710000000000,
-      notes: 'Trained in demonic archery by Barbatos Bachiko, one of the Three Heroes’ clan. Won the Harvest Festival alongside Shax Lied by blooming the Legendary Leaf.',
-      privateNotes: 'Human blood heals demons instantly, as revealed when he healed the Valley Guardian’s chick during the Rank Exam.',
+      notes: 'Trained in demonic archery by Barbatos Bachiko of the Three Heroes’ clan. Co-won the Harvest Festival with Shax Lied by blooming the Legendary Leaf, earning Rank He (5) alongside the entire Misfit Class.',
+      privateNotes: 'Human blood heals demons instantly, as revealed when he healed the Guardian Chick in the Valley during the Rank Exam. Also performed onstage as "Irumi" with Kuromu’s Evidol troupe.',
       spoilerNotes: 'The Ring of Solomon contains Alicred, who shares a direct bond with Derkila’s legacy. Only Sullivan, Opera, Balam Shichiro, Azazel Ameri (suspected/confirmed), and Bachiko know or suspect his humanity.',
       pairedRace: ['spc-human'],
       pairedProfession: ['occ-babyls-student'],
@@ -526,9 +534,14 @@ export const mairimashitaWorld: WorldData = {
       knownTech: 'Demonic Communicator (Gyphone), Magitools Workshop Tools',
       possessedItems: 'Asmodeus Noble Crest Ring, Babyls Uniform',
       possessedCurrencies: 'Demonic Credits (Gella)',
-      description: 'The genius scion of the noble Asmodeus family and son of Thirteen Crowns member Asmodeus Amaryllis. Defeated by Iruma in a German suplex duel during the entrance ceremony, he pledged eternal fealty to Iruma as his sworn spear and closest confidant.',
+      description: `The brilliant, aristocratic scion of the Asmodeus household and son of Thirteen Crowns member Asmodeus Amaryllis. Entering Babyls Demon School as the top-scoring freshman valedictorian, Alice initially planned to assert his dominance—only to be humiliated and cleanly bested by Suzuki Iruma’s Overwhelming Crisis Evasion and a German suplex during the entrance ceremony.
+
+Recognizing Iruma’s apparent "strength" and later falling in awe of his selfless character, Alice pledges himself eternally as Iruma’s most loyal spear and closest confidant. Though fiercely proud, formal, and quick to erupt against anyone who disrespects Iruma, Alice genuinely matures alongside the Misfit Class—even forming a chaotic sibling-like bond with Valac Clara inside the "Love Trio."
+
+In combat, Alice wields devastating high-tier elemental fire magic (such as **Abysmal Flame** and **Phoenix Lance**) and commands a White Gorgon Snake familiar. During preparations for the **Harvest Festival (Season 3)**, he trains under Balam Shichiro alongside Sabnock Sabro to sharpen his mana efficiency and martial discipline, and bravely defends the Walter Park prisoners during the Six Fingers’ attack.`,
       lastModified: 1710000000000,
-      notes: 'Forms the "Love Trio" alongside Iruma and Clara. Trained under Balam Shichiro during Harvest Festival preparations.',
+      notes: 'Forms the "Love Trio" alongside Iruma and Clara. Trained under Balam Shichiro during Harvest Festival preparations and fought alongside Sabnock Sabro against Six Fingers beast-summoners at Walter Park.',
+      privateNotes: 'Despite his noble upbringing, Alice secretly cherishes the simple moments spent eating meals and studying with Iruma and Clara in the Misfit classroom.',
       spoilerNotes: 'His true Asmodeus Bloodline Magic is kept strictly secret and unrevealed even to allies because he finds it unseemly compared to his chosen flame magic.',
       pairedRace: ['spc-demon'],
       pairedProfession: ['occ-babyls-student'],
@@ -642,9 +655,14 @@ export const mairimashitaWorld: WorldData = {
       knownTech: 'Demonic Communicator (Gyphone), Magitools Gadgets',
       possessedItems: 'Connor & Murf (Sentient Slippers), Endless Snacks & Toys',
       possessedCurrencies: 'Babyls Merit Points (CP), Candy wrappers',
-      description: 'A green-haired demon girl from the eccentric Valac clan. Shunned by classmates who only used her to duplicate snacks and valuables, she found genuine friendship when Iruma accepted her unconditionally without exploiting her Toy Box ability.',
+      description: `An irrepressible, lime-haired demon girl from the eccentric Valac clan, famous for her boundless energy, constant singing, and sentient animal slippers (**Connor** and **Murf**). Using her bloodline magic **Toy Box**, Clara can pull exact replicas of any item she has ever seen straight out of her apron pockets.
+
+Before meeting Iruma, classmates only pretended to be her friend so she would hand out free snacks and valuables—leaving her secretly lonely beneath her cheerful chaos. When Iruma genuinely wanted to play with her without asking for anything in return, Clara bonded with him wholeheartedly and adopted both Iruma and Asmodeus Alice ("Azz-Azz") as her lifelong best friends.
+
+During **Season 3**, Clara trains under Raim-sensei to develop her confidence and allure, evolving her magic into **Toy Box: Playroom**—a whimsical, mana-draining labyrinth domain that traps even seasoned Harvest Festival opponents in endless child’s play.`,
       lastModified: 1710000000000,
-      notes: 'Trained with Raim-sensei before the Harvest Festival to master her "womanly charm" and Toy Box Playroom.',
+      notes: 'Trained with Raim-sensei before the Harvest Festival to master her "womanly charm" and Toy Box: Playroom. Her family home in the forest is equally chaotic and musical.',
+      privateNotes: 'Her biggest unspoken fear is being abandoned or treated as a convenient snack dispenser again, though Iruma and Alice have completely erased that loneliness.',
       spoilerNotes: 'Her Toy Box can drain the mana and willpower of even elite hunters if she traps them inside her Playroom domain.',
       pairedRace: ['spc-demon'],
       pairedProfession: ['occ-babyls-student'],
@@ -755,9 +773,14 @@ export const mairimashitaWorld: WorldData = {
       knownTech: 'Demonic Communicator (Gyphone), Student Council Disciplinary Gear',
       possessedItems: 'First Love Memories (Complete Human Manga Collection), Student Council Armband',
       possessedCurrencies: 'Demonic Credits (Gella)',
-      description: 'The formidable president of the Babyls Student Council and daughter of Demon Border Control chief Azazel Henri. Discovering Iruma’s rare literacy in the forbidden "ancient" script of *First Love Memories*, she holds private reading sessions with him while secretly suspecting—and protecting—his human origin.',
+      description: `The commanding, 190 cm tall president of the Babyls Student Council and daughter of Demon Border Control chief Azazel Henri. Revered across the academy for her iron discipline, noble bearing, and Rank **Vav (6)** mastery, Ameri upholds Babyls’ highest standards while harboring a deeply guarded secret: she is utterly obsessed with human shojo manga.
+
+Unable to read the "ancient forbidden script" of *First Love Memories*—confiscated human-world volumes passed down in the Azazel estate—Ameri recruits Iruma to read the chapters aloud in private sessions. Over time, she deduces that Iruma may actually be human, yet chooses to protect his secret and inspire him to climb higher in rank so he can stand beside her as an equal.
+
+Her bloodline magic, **Romantista (King of Illusion)**, amplifies her physical strength in direct proportion to her self-conviction—allowing her to shatter walls, overpower rampaging magical beasts at **Walter Park**, and stand firm even against Iruma’s Wicked Phase.`,
       lastModified: 1710000000000,
-      notes: 'Ranked Vav (6) among the highest-ranked students in Babyls.',
+      notes: 'Ranked Vav (6) among the highest-ranked students in Babyls. Briefly mentored Iruma inside the Student Council to help him discover his own ambition.',
+      privateNotes: 'Genuinely in love with Iruma, though she frequently panics when trying to reconcile her stern Student Council President persona with shojo manga romance tropes.',
       spoilerNotes: 'Her father Henri confiscated human-world artifacts, which is how First Love Memories ended up in the Azazel library.',
       pairedRace: ['spc-demon'],
       pairedProfession: ['occ-babyls-student'],
@@ -872,10 +895,12 @@ export const mairimashitaWorld: WorldData = {
       knownTech: 'Babyls Aegis Ward Generators, Demonic Communicator (Gyphone)',
       possessedItems: 'Iruma Photo Album, Demon-Crest Parchment',
       possessedCurrencies: 'Vast Archdemon Treasury (Gella)',
-      description: 'One of the Three Great Demons of the Netherworld and leading candidate for the Demon King throne. Purchased Iruma’s contract from his human parents to fulfill his lifelong dream of having a doting grandson—while secretly preparing a worthy successor to his late master, Demon King Derkila.',
+      description: `The eccentric Chair-Demon (Headmaster) of Babyls Demon School, a member of the **Thirteen Crowns**, and one of the **Three Greats (San-ketsu)**—the three most powerful archdemons in the Netherworld. Despite possessing strength equal to Rank Yodh (10) and being the leading candidate for the vacant Demon King throne, Sullivan deliberately remains at Rank **Tet (9)** out of unwavering loyalty to his late master, **Demon King Derkila**.
+
+Having grown envious of fellow Three Greats Levi and Belial boasting about their grandchildren, Sullivan illegally crossed into the Human World and purchased Iruma from his negligent parents. In daily life, he dotes on Iruma shamelessly in a round chibi form, showering him with clothes, gourmet feasts, and magical keepsakes. Yet when Babyls or Iruma is threatened—such as during the Walter Park crisis or Border Control’s interrogation—Sullivan reveals his towering, terrifying archdemon aura, capable of freezing time itself.`,
       lastModified: 1710000000000,
-      notes: 'Deliberately remains at Rank Tet (9) despite possessing Rank Yodh (10) power, refusing the Demon King title out of devotion to Derkila.',
-      privateNotes: 'Crossed into the Human World illegally (without Border Control authorization) to adopt Iruma.',
+      notes: 'Deliberately remains at Rank Tet (9) despite possessing Rank Yodh (10) power, refusing the Demon King title out of devotion to Derkila. Shares an unspoken understanding with Demon Border Control chief Azazel Henri.',
+      privateNotes: 'Crossed into the Human World illegally (without Border Control authorization) to adopt Iruma, and secretly hopes Iruma’s kindness and growth will make him worthy of Derkila’s legacy.',
       spoilerNotes: 'Was Derkila’s sworn attendant and closest confidant before Derkila’s disappearance.',
       pairedRace: ['spc-demon'],
       pairedProfession: ['occ-babyls-professor'],
@@ -994,9 +1019,13 @@ export const mairimashitaWorld: WorldData = {
       knownTech: 'Babyls Aegis Ward Generators, Demonic Communicator (Gyphone)',
       possessedItems: 'Cerberus Crest, Grading Ledger, Cactus Collection',
       possessedCurrencies: 'Demonic Credits (Gella)',
-      description: 'The terrifying chief educator of Babyls and homeroom teacher of the Misfit Class. Became Iruma’s summoned familiar by sheer accident after Iruma used Sullivan’s demon-crest summoning paper—forcing the proud Rank 8 demon into a fluffy chick form whenever Iruma calls.',
+      description: `The strict, solemn chief educator of Babyls Demon School and homeroom teacher of the Misfit Class, feared across campus as the **Guard Dog of Babyls**. Holding **Rank Cheth (8)** and commanding the Naberius family’s shadow hound **Cerberion**, Kalego despises disorder, noise, and irresponsible students—yet holds himself to an unyielding code of duty.
+
+During Iruma’s first week, Kalego’s pride suffered a catastrophic blow when Iruma accidentally used Sullivan’s demon-crest parchment during the Familiar Summoning Ritual—binding the terrifying Rank 8 demon as Iruma’s **fluffy purple winged chick familiar ("Eggy-sensei" / Mofuego)** for an entire year.
+
+Beneath his scowling exterior and relentless demerit ledger, Kalego deeply cares for the Misfit Class. He arranges tailored special tutors for every single student ahead of the **Harvest Festival (Season 3)**, inspects their progress relentlessly, and puts his own life on the line at **Walter Park** and across Babyls to ensure his misfits survive and thrive in the Netherworld.`,
       lastModified: 1710000000000,
-      notes: 'Former Babyls classmate of Opera and Balam Shichiro, where Opera relentlessly teased him during their school days.',
+      notes: 'Former Babyls classmate of Opera and Balam Shichiro, where Opera relentlessly teased him during their school days. Tends a prized cactus collection and listens to classical music to unwind.',
       privateNotes: 'Despite claiming to despise the Misfit Class, Kalego personally risks his life to protect them and holds them to elite standards so they can survive Makai.',
       spoilerNotes: 'Bound to Iruma for a full year because Iruma unknowingly used Sullivan’s demon-crest summoning parchment instead of a standard familiar seal.',
       pairedRace: ['spc-demon'],
@@ -2546,3 +2575,43 @@ export const mairimashitaWorld: WorldData = {
     } as Currency
   ]
 };
+
+/**
+ * Refreshes the 6 showcase characters inside an already-persisted Mairimashita! Iruma-kun realm
+ * if they predate the anime-only typology & rich biography enrichment, while preserving any
+ * user-uploaded portraits (`imageUri`) and map coordinates.
+ */
+export function syncMairimashitaShowcaseCharacters(world: WorldData): WorldData {
+  if (!world || world.id !== mairimashitaWorld.id || !Array.isArray(world.entities)) {
+    return world;
+  }
+
+  const canonicalChars = new Map(
+    mairimashitaWorld.entities
+      .filter((e) => e.type === 'character' && e.id.startsWith('char-'))
+      .map((e) => [e.id, e])
+  );
+
+  let changed = false;
+  const nextEntities = world.entities.map((existing) => {
+    const canonical = canonicalChars.get(existing.id);
+    if (!canonical) return existing;
+
+    const existingAny = existing as any;
+    const needsSync =
+      !existingAny.mbti ||
+      !existing.customAttributeCategories ||
+      (existing.description || '').length < 500;
+
+    if (!needsSync) return existing;
+
+    changed = true;
+    return {
+      ...canonical,
+      imageUri: existing.imageUri || canonical.imageUri,
+      coordinates: existing.coordinates || canonical.coordinates,
+    };
+  });
+
+  return changed ? { ...world, entities: nextEntities } : world;
+}

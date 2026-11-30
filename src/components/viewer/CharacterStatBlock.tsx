@@ -50,12 +50,12 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
         return () => window.removeEventListener('keydown', onKey);
     }, [showVitalsConfig]);
 
-    const speciesIds = char.pairedRace || char.speciesIds || [];
-    const occupationIds = char.pairedProfession || char.occupationIds || [];
+    const speciesIds = char.pairedRace || [];
+    const occupationIds = char.pairedProfession || [];
     const speciesNames = speciesIds.map(id => allEntities.find((e: any) => e.id === id)?.name).filter(Boolean).join(', ');
     const occupationNames = occupationIds.map(id => allEntities.find((e: any) => e.id === id)?.name).filter(Boolean).join(', ');
 
-    const isDeceased = Boolean(char.deathDate?.trim() || char.dateOfDeath?.trim() || char.deadSwitch || (char as any).isDead);
+    const isDeceased = Boolean(char.deathDate?.trim() || char.deadSwitch || (char as any).isDead);
     const statusText = char.characterStatus || (isDeceased ? 'Deceased' : 'Living');
 
     const renderQuickLinks = (ids: string[], linkClass: string) => {
@@ -375,10 +375,10 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         <span className={valCls}>{char.birthDate}</span>
                     </div>
                 )}
-                {showVital('deathDate') && (char.deathDate || char.dateOfDeath) && (
+                {showVital('deathDate') && char.deathDate && (
                     <div className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
                         <span className={labelCls}>Death Date</span>
-                        <span className={valCls}>{char.deathDate || char.dateOfDeath}</span>
+                        <span className={valCls}>{char.deathDate}</span>
                     </div>
                 )}
                 {showVital('ethnicity') && char.ethnicity && (

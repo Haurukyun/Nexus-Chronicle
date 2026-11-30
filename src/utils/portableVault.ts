@@ -11,6 +11,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { isDesktopApp } from './nativeFileBridge';
 import { useWorldStore } from '../store/useWorldStore';
+import { syncMairimashitaShowcaseCharacters } from '../data/mairimashitaWorld';
 
 export interface VaultInfo {
     is_portable: boolean;
@@ -98,10 +99,16 @@ export async function initPortableVault(): Promise<VaultInfo | null> {
         const diskData = await loadCodexFromDisk();
         if (diskData && (diskData.world || Array.isArray(diskData.worlds))) {
             _isApplyingDiskState = true;
+            const rawWorlds = Array.isArray(diskData.worlds) ? diskData.worlds : [diskData.world];
+            const syncedWorlds = rawWorlds.map((w: any) => syncMairimashitaShowcaseCharacters(w));
+            const activeWorldId = diskData.activeWorldId || diskData.world?.id || syncedWorlds[0]?.id;
+            const syncedActiveWorld = syncMairimashitaShowcaseCharacters(
+                syncedWorlds.find((w: any) => w?.id === activeWorldId) || diskData.world || syncedWorlds[0]
+            );
             useWorldStore.setState({
-                worlds: Array.isArray(diskData.worlds) ? diskData.worlds : [diskData.world],
-                world: diskData.world || diskData.worlds?.[0],
-                activeWorldId: diskData.activeWorldId || diskData.world?.id || diskData.worlds?.[0]?.id,
+                worlds: syncedWorlds,
+                world: syncedActiveWorld,
+                activeWorldId,
                 theme: diskData.theme || useWorldStore.getState().theme,
                 scratchpadNote: diskData.scratchpadNote ?? useWorldStore.getState().scratchpadNote
             });

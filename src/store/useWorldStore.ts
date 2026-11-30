@@ -4,7 +4,8 @@ import { persist } from 'zustand/middleware';
 import { WorldData, WorldEntity, EntityType, ThemeMode, WorldPhase, UniverseArchive, MapOverlayLayer, SessionLog, PlotThread, PlotClue, FactionRelation } from '../types';
 import { downloadFileToDevice } from '../utils/nexusArchive';
 import { applyBidirectionalSync, removeEntityRelationsOnDelete, reconcileAllBidirectionalRelations } from '../utils/bidirectionalSync';
-import { mairimashitaWorld } from '../data/mairimashitaWorld';
+import { mairimashitaWorld, syncMairimashitaShowcaseCharacters } from '../data/mairimashitaWorld';
+import { migrateWorldLegacyFields } from '../utils/fantasiaArchiveMigration';
 
 export const DEFAULT_REALM_MAP = "https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=2000";
 
@@ -1037,10 +1038,8 @@ export const useWorldStore = create<WorldStore>()(
                     } : {}),
                     // Location specific defaults
                     ...(type === 'location' ? {
-                        precedingLocationIds: [], succeedingLocationIds: [],
                         localLanguageIds: [], localCurrencyIds: [], localCultureIds: [],
-                        commonOccupationIds: [], localResourceIds: [], localSpeciesIds: [],
-                        originatedCharacterIds: [], livingCharacterIds: [], deceasedCharacterIds: [], connectedCharacterIds: [],
+                        commonOccupationIds: [], localResourceIds: [],
                         neighbouringLocationIds: [], otherConnectedLocationIds: [],
                         traditionsAndCustoms: "",
                         governingGroupConnections: {
@@ -1776,15 +1775,20 @@ export const useWorldStore = create<WorldStore>()(
                     }
                 }
 
-                // Automatically heal and reconcile any one-way legacy relationships across all realms
-                currentWorld = {
-                    ...currentWorld,
-                    entities: reconcileAllBidirectionalRelations(currentWorld.entities)
-                };
-                worlds = worlds.map(w => ({
-                    ...w,
-                    entities: reconcileAllBidirectionalRelations(w.entities)
-                }));
+                // Automatically upgrade any legacy @deprecated fields, reconcile bidirectional relationships,
+                // and sync enriched Mairimashita showcase characters if still on an older seed
+                currentWorld = syncMairimashitaShowcaseCharacters(
+                    migrateWorldLegacyFields({
+                        ...currentWorld,
+                        entities: reconcileAllBidirectionalRelations(currentWorld.entities)
+                    }).world
+                );
+                worlds = worlds.map(w => syncMairimashitaShowcaseCharacters(
+                    migrateWorldLegacyFields({
+                        ...w,
+                        entities: reconcileAllBidirectionalRelations(w.entities)
+                    }).world
+                ));
 
                 useWorldStore.setState({
                     worlds,

@@ -6,19 +6,26 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (21:45)
+> Last updated: 2026-11-30 (22:07)
 
 ---
 
 ## 🔜 Next Quest
 
 Prioritized from `app_wide_audit_report.md`:
-- Quick wins: remove `window.open` fallback in `characterSheetUtils.ts`, clean up unused `better-sqlite3`/`@modelcontextprotocol/sdk` devDeps, replace `border-current/10` / `border-white/*` in `OptionsView.tsx` & `SessionLogView.tsx`
-- Medium/Major: lazy-load `EntityEditor` & modals, add Automatic Backlinks & Spoiler-Free Mode, decompose `TimelineView.tsx` / `OptionsView.tsx` / `WorldMap.tsx`
+- Decompose remaining monoliths (`TimelineView.tsx`, `WorldMap.tsx`, `Sidebar.tsx`) and lazy-load `EntityEditor` / modals
+- High-value additions: Global Command Palette (`Ctrl+K`), Automatic Backlinks ("Referenced By"), Spoiler-Free Presentation Mode
 
 ---
 
 ## ✅ Done
+
+- **refactor: vault character sync, Fantasia legacy converter, dead-code removal & OptionsView split (`mairimashitaWorld.ts`, `useWorldStore.ts`, `portableVault.ts`, `fantasiaArchiveMigration.ts`, `types.ts`, `OptionsView.tsx`, `MultiverseRegistrySection.tsx`, `CodexCustomizationSection.tsx`, `SessionLogView.tsx`, `characterSheetUtils.ts`) (2026-11-30)**:
+  - **Mairimashita Vault Sync & Expanded Character Lore**: Expanded multi-paragraph anime-only (Seasons 1–3) biographies, notes, and private notes across all 6 characters in `mairimashitaWorld.ts`, and added `syncMairimashitaShowcaseCharacters()` to both `useWorldStore.ts` (`onRehydrateStorage`) and `portableVault.ts` (`initPortableVault`) so already-persisted `localStorage` and `./data/codex.json` vaults automatically receive the enriched character records while preserving custom `imageUri` and `coordinates`.
+  - **Fantasia / Legacy Field Converter & `@deprecated` Removal**: Added `normalizeLegacyEntityFields()` and `migrateWorldLegacyFields()` in `fantasiaArchiveMigration.ts`, wired automatic normalization on rehydrate/import, and added a **"Convert Legacy Fields"** utility button inside Settings (`OptionsView.tsx`). Safely removed all 22 `@deprecated` legacy fields from `Character` and `Location` in `types.ts` (keeping `features` on `Location`) and removed legacy fallback reads/writes across `entityDefaults.ts`, `useWorldStore.ts`, `bidirectionalSync.ts`, `backlinkUtils.ts`, `CharacterSpecifics.tsx`, `LocationSpecifics.tsx`, `CharacterStatBlock.tsx`, `LocationSpecificsViewer.tsx`, `characterSheetUtils.ts`, and `TimelineView.tsx`.
+  - **Safe Dead-Code & Anti-Pattern Removal**: Removed the popup-blocked `window.open(url, '_blank')` fallback in `characterSheetUtils.ts`, and replaced `border-current/10` / `border-white/*` translucent borders in `SessionLogView.tsx` and the extracted `OptionsView` sections with explicit 4-theme borders.
+  - **Monolith Decomposition (`OptionsView.tsx`)**: Extracted `MultiverseRegistrySection.tsx` and `CodexCustomizationSection.tsx` into `src/components/options/`, reducing `OptionsView.tsx` from 1,961 lines to ~1,495 lines.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (128/128 passing across 28 files), `npm run build` (clean).
 
 - **feat: enrich Mairimashita characters (anime-only) & app-wide audit (`mairimashitaWorld.ts`, `STATUS.md`) (2026-11-30)**:
   - Populated `bloodType`, `mbti`, `enneagram`, `socionics`, `temperament`, `zodiac`, anime-only `firstAppearance` (`Season 1, Ep ...`), and typed/categorized `customAttributes` (`customAttributeTypes`, `customAttributeCategories`, `customAttributeNotes`) with meter progress bars (`Ring Mana Charge: 85/100`, `Fire Mastery: 92/100`, `Chaos Output: 98/100`, `Council Authority: 95/100`, `Arcane Reserves: 100/100`, `Strictness Rating: 98/100`) and booleans across all 6 characters (`char-iruma-suzuki`, `char-asmodeus-alice`, `char-valac-clara`, `char-azazel-ameri`, `char-sullivan`, `char-kallego-naberius`).

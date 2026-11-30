@@ -105,8 +105,8 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                         <Compass size={14} /> Geographic Intelligence & Atlas Anchor
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-10">
-                        <FieldRow label="Founded" value={loc.dateOfCreation} />
-                        <FieldRow label="Ended" value={loc.dateOfEnd} />
+                        <FieldRow label="Founded" value={loc.creationTime} />
+                        <FieldRow label="Ended" value={loc.endTIme} />
                         {show('threatLevel') && <FieldRow label="Travel & Access" value={loc.travelAndAccess} fullWidth />}
                         {loc.coordinates ? (
                             <>
@@ -117,14 +117,14 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                             <FieldRow label="Atlas Anchor" value="Unanchored" />
                         )}
                         <div className="col-span-2 mt-4 space-y-4">
-                            {hasAnyContent(loc.unusualFeatures) && (
+                            {hasAnyContent(loc.features) && (
                                 <div>
                                     <span className={`text-[10px] font-black uppercase tracking-widest block mb-1.5 ${t.colors.textMuted}`}>Unusual Features</span>
-                                    <BulletListDisplay raw={loc.unusualFeatures} />
+                                    <BulletListDisplay raw={loc.features} />
                                 </div>
                             )}
-                            <LinksDisplay label="Preceding Geography" ids={loc.precedingLocationIds || []} all={allEntities} onNav={onNavigate} />
-                            <LinksDisplay label="Succeeding Geography" ids={loc.succeedingLocationIds || []} all={allEntities} onNav={onNavigate} />
+                            <LinksDisplay label="Preceding Geography" ids={loc.preceedingLocations || []} all={allEntities} onNav={onNavigate} />
+                            <LinksDisplay label="Succeeding Geography" ids={loc.succedingLocations || []} all={allEntities} onNav={onNavigate} />
                         </div>
                     </div>
 
@@ -221,9 +221,9 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <LinksDisplay label="Characters Born Here" ids={[...new Set([...(loc.originatedCharacterIds || []), ...(loc.pairedOriginCharactersNew || []), ...(backlinks?.natives || [])])]} all={allEntities} onNav={onNavigate} />
-                <LinksDisplay label="Current Residents" ids={[...new Set([...(loc.livingCharacterIds || []), ...(loc.pairedCurrentCharactersNew || []), ...(backlinks?.residents || [])])]} all={allEntities} onNav={onNavigate} />
-                <LinksDisplay label="Historical Figures (Lost Here)" ids={[...new Set([...(loc.deceasedCharacterIds || []), ...(loc.pairedDemiseCharactersNew || []), ...(backlinks?.passedHere || [])])]} all={allEntities} onNav={onNavigate} />
+                <LinksDisplay label="Characters Born Here" ids={[...new Set([...(loc.pairedOriginCharactersNew || []), ...(backlinks?.natives || [])])]} all={allEntities} onNav={onNavigate} />
+                <LinksDisplay label="Current Residents" ids={[...new Set([...(loc.pairedCurrentCharactersNew || []), ...(backlinks?.residents || [])])]} all={allEntities} onNav={onNavigate} />
+                <LinksDisplay label="Historical Figures (Lost Here)" ids={[...new Set([...(loc.pairedDemiseCharactersNew || []), ...(backlinks?.passedHere || [])])]} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Neighbouring Lands" ids={loc.neighbouringLocationIds} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Internal Points of Interest" ids={backlinks?.containedIn || []} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Governing Authorities" ids={[...new Set(Object.values(loc.governingGroupConnections || {}).flatMap((g: any) => [...(g?.leadingFigureOf || []), ...(g?.connectedTo || []), ...(g?.memberOf || []), ...(g?.allyOf || []), ...(g?.enemyOf || [])]))]} all={allEntities} onNav={onNavigate} wikiStyle="tag" />
@@ -233,7 +233,7 @@ export const LocationSpecificsViewer: React.FC<Props> = ({ entity: loc, allEntit
                 <LinksDisplay label="Local Cultures/Art" ids={loc.localCultureIds} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Common Occupations/Classes" ids={loc.commonOccupationIds} all={allEntities} onNav={onNavigate} />
                 <LinksDisplay label="Local Resources/Materials" ids={loc.localResourceIds} all={allEntities} onNav={onNavigate} />
-                <LinksDisplay label="Local Species/Races/Flora/Fauna" ids={loc.localSpeciesIds} all={allEntities} onNav={onNavigate} />
+                <LinksDisplay label="Local Species/Races/Flora/Fauna" ids={loc.pairedConnectedRaces} all={allEntities} onNav={onNavigate} />
             </div>
         </div>
     );

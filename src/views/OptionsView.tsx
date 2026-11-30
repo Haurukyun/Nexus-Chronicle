@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef } from 'react';
 import {
     Palette, Skull, Globe, Layers, Plus, Copy,
-    Download, Upload, Trash2, Edit2, Check, Sparkles, AlertTriangle, ArrowRight, BookOpen,
+    Download, Upload, Trash2, Edit2, Check, Sparkles, RefreshCw, AlertTriangle, ArrowRight, BookOpen,
     Radio, FileArchive, Zap, Heart, FileText, FileCode2, ChevronDown, FolderOpen,
     Sliders, CheckSquare, Square, Shield, Swords, Cpu, MapPin, Tag, X, Lightbulb, Eye, EyeOff
 } from 'lucide-react';
@@ -27,11 +27,13 @@ import { exportNexusArchiveFile, unpackNexusArchive, downloadFileToDevice } from
 import { isDesktopApp, openFileNative } from '../utils/nativeFileBridge';
 import { pruneOrphanAssets, extractActiveAssetUris } from '../utils/assetStore';
 import { generateEntityMarkdown, generateEntityHtml, downloadTextFile } from '../utils/exportUtils';
-import { importFantasiaArchiveProject, FaInputFile } from '../utils/fantasiaArchiveMigration';
+import { importFantasiaArchiveProject, migrateWorldLegacyFields, FaInputFile } from '../utils/fantasiaArchiveMigration';
 import { reconcileAllBidirectionalRelations } from '../utils/bidirectionalSync';
 import { CONFIGURABLE_FIELDS, toggleFieldHidden } from '../utils/fieldVisibilityUtils';
 import { GENRE_TEMPLATE_LIST, applyGenreTemplateToWorld, getActiveGenreTemplate, GenreTemplateId } from '../utils/genreTemplates';
 import { AssetVaultModal } from '../components/vault/AssetVaultModal';
+import { MultiverseRegistrySection } from '../components/options/MultiverseRegistrySection';
+import { CodexCustomizationSection } from '../components/options/CodexCustomizationSection';
 import { getVaultInfo, openVaultFolder, saveCodexToDisk, VaultInfo } from '../utils/portableVault';
 
 interface OptionsViewProps {
@@ -503,162 +505,28 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
             )}
 
             {/* Multiverse Registry (All Realms) */}
-            <section className={`p-8 rounded-3xl border ${bgCard} shadow-2xl space-y-6`}>
-                <div className="flex items-center justify-between border-b border-current/10 pb-4">
-                    <div className="flex items-center gap-3">
-                        <Layers size={22} className={accent} />
-                        <div>
-                            <h3 className="text-lg font-serif font-black uppercase tracking-wide">
-                                Multiverse Registry ({worlds.length} Realms)
-                            </h3>
-                            <p className="text-[11px] opacity-60 font-serif italic">
-                                Seamlessly switch between worlds, fork campaigns, or archive ancient histories.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {worlds.map((w) => {
-                        const isCurrent = w.id === activeWorldId;
-                        const phaseColor = PHASE_COLORS[w.worldPhase] || '#fef08a';
-                        const isEditingThis = editingWorldId === w.id;
-
-                        return (
-                            <div
-                                key={w.id}
-                                className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 transition-all relative ${
-                                    isCurrent
-                                        ? (themeId === 'royal-codex')
-                                            ? 'bg-[#70121e]/15 border-[#70121e] ring-1 ring-[#70121e]'
-                                            : (layoutMode === 'wiki')
-                                            ? 'bg-[#b91c1c]/10 border-[#b91c1c] ring-1 ring-[#b91c1c]'
-                                            : 'bg-yellow-400/10 border-yellow-400/50 ring-1 ring-yellow-400/50 shadow-lg'
-                                        : isLight
-                                        ? 'bg-[#ede2cb]/70 border-[#c8a96e]/40 hover:border-[#c8a96e] text-[#2b1810]'
-                                        : 'bg-black/20 border-white/5 hover:border-white/20'
-                                }`}
-                            >
-                                <div className="space-y-2">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                                            <div
-                                                className="w-3 h-3 rounded-full shrink-0 shadow-sm"
-                                                style={{ backgroundColor: phaseColor }}
-                                                title={PHASE_NAMES[w.worldPhase]}
-                                            />
-                                            {isEditingThis ? (
-                                                <input
-                                                    type="text"
-                                                    value={editName}
-                                                    onChange={(e) => setEditName(e.target.value)}
-                                                    className={`px-2 py-1 rounded text-xs font-bold w-full outline-none ${
-                                                        isLight ? 'bg-white border border-[#c8a96e] text-[#2b1810]' : 'bg-black/40 border border-white/20 text-white'
-                                                    }`}
-                                                    autoFocus
-                                                />
-                                            ) : (
-                                                <h4 className="font-serif font-black text-sm uppercase tracking-wider truncate">
-                                                    {w.name}
-                                                </h4>
-                                            )}
-                                        </div>
-
-                                        {isCurrent ? (
-                                            <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full ${
-                                                (themeId === 'royal-codex') ? 'bg-[#70121e] text-[#fff8e7]' : (layoutMode === 'wiki') ? 'bg-[#b91c1c] text-white' : 'bg-yellow-400 text-black'
-                                            }`}>
-                                                Active Realm
-                                            </span>
-                                        ) : (
-                                            <button
-                                                onClick={() => switchWorld(w.id || activeWorldId)}
-                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-xl transition-all flex items-center gap-1 ${
-                                                    isLight ? 'bg-[#70121e]/15 hover:bg-[#70121e] text-[#70121e] hover:text-[#fff8e7] border border-[#c8a96e]/50' : 'bg-white/10 hover:bg-white/20 text-white'
-                                                }`}
-                                            >
-                                                <span>Enter</span> <ArrowRight size={11} />
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    {isEditingThis ? (
-                                        <textarea
-                                            rows={2}
-                                            value={editDescription}
-                                            onChange={(e) => setEditDescription(e.target.value)}
-                                            placeholder="Realm synopsis..."
-                                            className={`w-full px-2 py-1.5 rounded text-xs outline-none resize-none ${
-                                                isLight ? 'bg-white border border-[#c8a96e] text-[#2b1810]' : 'bg-black/40 border border-white/20 text-white'
-                                            }`}
-                                        />
-                                    ) : (
-                                        <p className="text-xs opacity-60 font-serif italic line-clamp-2 min-h-[2rem]">
-                                            {w.description || 'No synopsis recorded for this realm.'}
-                                        </p>
-                                    )}
-
-                                    <div className="flex items-center gap-3 text-[10px] font-mono opacity-50 pt-1">
-                                        <span>{w.entities?.length || 0} Entities</span>
-                                        <span>•</span>
-                                        <span>{w.mapConnections?.length || 0} Ley-Lines</span>
-                                        <span>•</span>
-                                        <span className="capitalize">{PHASE_NAMES[w.worldPhase] || w.worldPhase}</span>
-                                    </div>
-                                </div>
-
-                                {/* Actions Footer */}
-                                <div className="flex items-center justify-between pt-3 border-t border-current/10 text-xs">
-                                    <div className="flex items-center gap-1.5">
-                                        {isEditingThis ? (
-                                            <button
-                                                onClick={() => handleSaveEdit(w.id || activeWorldId)}
-                                                className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-bold flex items-center gap-1 text-[11px]"
-                                            >
-                                                <Check size={12} /> Save
-                                            </button>
-                                        ) : (
-                                            <button
-                                                onClick={() => handleStartEdit(w)}
-                                                className="p-1.5 rounded-lg hover:bg-white/10 opacity-60 hover:opacity-100 transition-opacity"
-                                                title="Rename / Edit Synopsis"
-                                            >
-                                                <Edit2 size={13} />
-                                            </button>
-                                        )}
-
-                                        <button
-                                            onClick={() => duplicateWorld(w.id || activeWorldId)}
-                                            className="p-1.5 rounded-lg hover:bg-white/10 opacity-60 hover:opacity-100 transition-opacity"
-                                            title="Fork / Clone Realm"
-                                        >
-                                            <Copy size={13} />
-                                        </button>
-
-                                        <button
-                                            onClick={() => exportWorld(w.id)}
-                                            className="p-1.5 rounded-lg hover:bg-white/10 opacity-60 hover:opacity-100 transition-opacity"
-                                            title="Export Realm JSON"
-                                        >
-                                            <Download size={13} />
-                                        </button>
-                                    </div>
-
-                                    {worlds.length > 1 && (
-                                        <button
-                                            onClick={() => setRealmToDelete(w)}
-                                            className="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400 opacity-60 hover:opacity-100 transition-all"
-                                            title="Dissolve / Delete Realm"
-                                        >
-                                            <Trash2 size={13} />
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
+            <MultiverseRegistrySection
+                worlds={worlds}
+                activeWorldId={activeWorldId}
+                themeId={themeId}
+                layoutMode={layoutMode}
+                isLight={isLight}
+                bgCard={bgCard}
+                accent={accent}
+                phaseColors={PHASE_COLORS}
+                phaseNames={PHASE_NAMES}
+                editingWorldId={editingWorldId}
+                editName={editName}
+                editDescription={editDescription}
+                setEditName={setEditName}
+                setEditDescription={setEditDescription}
+                onStartEdit={handleStartEdit}
+                onSaveEdit={handleSaveEdit}
+                onSwitchWorld={switchWorld}
+                onDuplicateWorld={duplicateWorld}
+                onExportWorld={exportWorld}
+                onRequestDeleteWorld={setRealmToDelete}
+            />
 
             {/* Statistics & Realm Identity */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -1021,356 +889,24 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                 </button>
                             </div>
 
-                            {/* Field Visibility Config (Approach 6) */}
-                            {(() => {
-                                const fields = CONFIGURABLE_FIELDS[selectedFieldType] || [];
-                                const hiddenForType = world.hiddenFields?.[selectedFieldType] || [];
-                                const fieldTypePills: EntityType[] = Object.keys(CONFIGURABLE_FIELDS) as EntityType[];
-                                return (
-                                    <div className={`p-5 rounded-2xl border space-y-4 ${
-                                        isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-white/5'
-                                    }`}>
-                                        <div className="flex items-center gap-2">
-                                            <Eye size={14} className={isLight ? 'text-[#70121e]' : 'text-amber-400'} />
-                                            <span className={`text-[10px] font-black uppercase tracking-wider ${isLight ? 'text-[#70121e]' : 'text-amber-300'}`}>
-                                                Field Visibility per Entity Type
-                                            </span>
-                                            <span className="text-[9px] opacity-40 font-mono">Approach 6</span>
-                                        </div>
-                                        <p className="text-[11px] opacity-60 font-serif italic">
-                                            Hide specific fields globally across all entities of the selected type. Hidden fields disappear from both the editor and viewer.
-                                        </p>
-                                        {/* Entity type pills */}
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {fieldTypePills.map(ft => (
-                                                <button
-                                                    key={ft}
-                                                    type="button"
-                                                    onClick={() => setSelectedFieldType(ft)}
-                                                    className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer border ${
-                                                        selectedFieldType === ft
-                                                            ? isLight
-                                                                ? 'bg-[#70121e] text-[#fff8e7] border-[#c8a96e]'
-                                                                : 'bg-amber-500/20 text-amber-300 border-amber-500/60'
-                                                            : isLight
-                                                            ? 'bg-black/5 text-[#2b1810]/60 border-black/15 hover:bg-black/10'
-                                                            : 'bg-white/5 text-slate-400 border-white/8 hover:bg-white/10'
-                                                    }`}
-                                                >
-                                                    {ft}
-                                                    {(world.hiddenFields?.[ft]?.length ?? 0) > 0 && (
-                                                        <span className={`ml-1 text-[8px] font-mono ${isLight ? 'text-[#c8a96e]' : 'text-amber-500'}`}>
-                                                            {world.hiddenFields![ft]!.length}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            ))}
-                                        </div>
-                                        {/* Field list */}
-                                        {fields.length > 0 ? (
-                                            <div className="space-y-1.5">
-                                                {fields.map(field => {
-                                                    const isHidden = hiddenForType.includes(field.key);
-                                                    return (
-                                                        <div
-                                                            key={field.key}
-                                                            className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg border transition-all ${
-                                                                isHidden
-                                                                    ? isLight
-                                                                        ? 'bg-[#f5e8d0]/60 border-[#c8a96e]/20 opacity-60'
-                                                                        : 'bg-white/3 border-white/5 opacity-50'
-                                                                    : isLight
-                                                                    ? 'bg-white/50 border-[#c8a96e]/20'
-                                                                    : 'bg-white/5 border-white/8'
-                                                            }`}
-                                                        >
-                                                            <div className="flex items-center gap-2 min-w-0">
-                                                                {isHidden
-                                                                    ? <EyeOff size={12} className="shrink-0 opacity-50" />
-                                                                    : <Eye size={12} className={`shrink-0 ${isLight ? 'text-[#70121e]' : 'text-amber-400'}`} />
-                                                                }
-                                                                <span className={`text-[11px] font-serif truncate ${isHidden ? 'line-through opacity-50' : ''}`}>
-                                                                    {field.label}
-                                                                </span>
-                                                            </div>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    const newHiddenFields = toggleFieldHidden(world.hiddenFields, selectedFieldType, field.key);
-                                                                    setWorld({ ...world, hiddenFields: newHiddenFields });
-                                                                }}
-                                                                className={`shrink-0 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
-                                                                    isHidden
-                                                                        ? isLight
-                                                                            ? 'bg-[#70121e]/10 text-[#70121e] border-[#70121e]/30 hover:bg-[#70121e]/20'
-                                                                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
-                                                                        : isLight
-                                                                        ? 'bg-black/5 text-[#2b1810]/60 border-black/15 hover:bg-red-50 hover:text-red-700 hover:border-red-300'
-                                                                        : 'bg-white/5 text-slate-400 border-white/8 hover:bg-red-900/20 hover:text-red-400 hover:border-red-700/40'
-                                                                }`}
-                                                            >
-                                                                {isHidden ? 'Show' : 'Hide'}
-                                                            </button>
-                                                        </div>
-                                                    );
-                                                })}
-                                                {hiddenForType.length > 0 && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setWorld({ ...world, hiddenFields: { ...world.hiddenFields, [selectedFieldType]: [] } })}
-                                                        className="text-[9px] font-mono text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider cursor-pointer mt-1"
-                                                    >
-                                                        Reset {selectedFieldType} ({hiddenForType.length} hidden)
-                                                    </button>
-                                                )}
-                                            </div>
-                                        ) : (
-                                            <p className="text-[11px] opacity-40 italic text-center py-2">No configurable fields for this type.</p>
-                                        )}
-                                    </div>
-                                );
-                            })()}
-                            {/* Genre-Switchable Entity Templates (Approach 7) */}
-                            {(() => {
-                                const currentGenre = getActiveGenreTemplate(world);
-                                const getGenreIcon = (iconName: string) => {
-                                    switch (iconName) {
-                                        case 'Sparkles': return Sparkles;
-                                        case 'Cpu': return Cpu;
-                                        case 'MapPin': return MapPin;
-                                        case 'Skull': return Skull;
-                                        default: return Globe;
-                                    }
-                                };
-                                return (
-                                    <div className={`p-5 rounded-2xl border space-y-4 ${
-                                        isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-white/5'
-                                    }`}>
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <Globe size={14} className={isLight ? 'text-[#70121e]' : 'text-amber-400'} />
-                                                    <span className={`text-[10px] font-black uppercase tracking-wider ${isLight ? 'text-[#70121e]' : 'text-amber-300'}`}>
-                                                        Genre-Switchable Realm Template
-                                                    </span>
-                                                    <span className="text-[9px] opacity-40 font-mono">Approach 7</span>
-                                                </div>
-                                                <p className="text-[11px] opacity-60 font-serif italic mt-1">
-                                                    Dynamically adapts entity terminology, threat ratings, equipment classifications, and recommended field visibility to match your setting's tone without modifying your underlying data.
-                                                </p>
-                                            </div>
-                                            <span className={`px-2.5 py-1 rounded-full text-[9px] font-mono uppercase tracking-wider shrink-0 border ${
-                                                isLight ? 'bg-[#70121e]/10 text-[#70121e] border-[#70121e]/25' : 'bg-amber-400/10 text-amber-300 border-amber-400/25'
-                                            }`}>
-                                                Active: {currentGenre}
-                                            </span>
-                                        </div>
-
-                                        {/* Genre Template Cards */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-                                            {GENRE_TEMPLATE_LIST.map(tmpl => {
-                                                const isSelected = currentGenre === tmpl.id;
-                                                const IconComponent = getGenreIcon(tmpl.icon);
-                                                return (
-                                                    <div
-                                                        key={tmpl.id}
-                                                        onClick={() => {
-                                                            const nextWorld = applyGenreTemplateToWorld(world, tmpl.id, applyGenreFieldDefaults);
-                                                            setWorld(nextWorld);
-                                                        }}
-                                                        className={`p-3.5 rounded-xl border flex flex-col justify-between transition-all cursor-pointer select-none text-left ${
-                                                            isSelected
-                                                                ? isLight
-                                                                    ? 'bg-[#f7efe0] border-[#70121e] shadow-md ring-1 ring-[#70121e]/30'
-                                                                    : 'bg-amber-500/15 border-amber-500 shadow-md ring-1 ring-amber-500/40'
-                                                                : isLight
-                                                                ? 'bg-white/40 border-[#c8a96e]/20 hover:bg-white/70 hover:border-[#c8a96e]/40'
-                                                                : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/15'
-                                                        }`}
-                                                    >
-                                                        <div className="space-y-1.5">
-                                                            <div className="flex items-center justify-between">
-                                                                <div className={`p-1.5 rounded-lg ${
-                                                                    isSelected
-                                                                        ? isLight ? 'bg-[#70121e] text-[#fff8e7]' : 'bg-amber-400 text-black'
-                                                                        : isLight ? 'bg-black/5 text-[#70121e]' : 'bg-white/10 text-slate-300'
-                                                                }`}>
-                                                                    <IconComponent size={14} />
-                                                                </div>
-                                                                {isSelected && (
-                                                                    <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                                                                        isLight ? 'bg-[#70121e]/15 text-[#70121e]' : 'bg-amber-400/20 text-amber-300'
-                                                                    }`}>
-                                                                        Active
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                            <div className="font-bold text-xs leading-snug">{tmpl.label}</div>
-                                                            <div className="text-[10px] font-serif italic opacity-75">{tmpl.tagline}</div>
-                                                            <p className="text-[10px] opacity-60 leading-relaxed line-clamp-3">
-                                                                {tmpl.description}
-                                                            </p>
-                                                        </div>
-                                                        <button
-                                                            type="button"
-                                                            className={`mt-3 w-full py-1 rounded text-[9px] font-black uppercase tracking-wider transition-all border ${
-                                                                isSelected
-                                                                    ? isLight
-                                                                        ? 'bg-[#70121e] text-[#fff8e7] border-[#70121e]'
-                                                                        : 'bg-amber-400 text-black border-amber-400 font-bold'
-                                                                    : isLight
-                                                                    ? 'bg-black/5 text-[#2b1810]/70 border-black/10 hover:bg-black/10'
-                                                                    : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
-                                                            }`}
-                                                        >
-                                                            {isSelected ? '✓ Current Genre' : 'Select'}
-                                                        </button>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-
-                                        {/* Optional field auto-hide sync checkbox */}
-                                        <div className="flex items-center gap-2 pt-1">
-                                            <CodexCheckbox
-                                                checked={applyGenreFieldDefaults}
-                                                onChange={setApplyGenreFieldDefaults}
-                                                size="sm"
-                                            />
-                                            <span className="text-[11px] font-serif opacity-80 cursor-pointer" onClick={() => setApplyGenreFieldDefaults(!applyGenreFieldDefaults)}>
-                                                Auto-apply recommended field visibility defaults when switching genre (e.g. hides cybernetics in fantasy, hides magic in sci-fi).
-                                            </span>
-                                        </div>
-                                    </div>
-                                );
-                            })()}
-                            {/* Custom Suggestion Banks (Approach 3) */}
-                            <div className={`p-5 rounded-2xl border space-y-4 ${
-                                isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-white/5'
-                            }`}>
-                                <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <Tag size={14} className={isLight ? 'text-[#70121e]' : 'text-amber-400'} />
-                                            <span className={`text-[10px] font-black uppercase tracking-wider ${isLight ? 'text-[#70121e]' : 'text-amber-300'}`}>
-                                                Custom Suggestion Banks
-                                            </span>
-                                            <span className="text-[9px] opacity-40 font-mono">Approach 3</span>
-                                        </div>
-                                        <p className="text-[11px] opacity-60 font-serif italic mt-1">
-                                            Create reusable traits, features, and keyword chips per entity category. Injected automatically into entity trait editors across your codex.
-                                        </p>
-                                    </div>
-                                    {world.customSuggestions?.[selectedSuggestionType]?.length ? (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleClearSuggestions(selectedSuggestionType)}
-                                            className="text-[9px] font-mono text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider cursor-pointer"
-                                        >
-                                            Clear ({world.customSuggestions[selectedSuggestionType]?.length})
-                                        </button>
-                                    ) : null}
-                                </div>
-
-                                {/* Category Pills */}
-                                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1 no-scrollbar">
-                                    {ALL_ENTITY_TYPES.map(type => {
-                                        const count = world.customSuggestions?.[type]?.length || 0;
-                                        const isSelected = selectedSuggestionType === type;
-                                        return (
-                                            <button
-                                                key={type}
-                                                type="button"
-                                                onClick={() => setSelectedSuggestionType(type)}
-                                                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
-                                                    isSelected
-                                                        ? isLight
-                                                            ? 'bg-[#70121e] text-[#fff8e7] font-bold shadow-sm'
-                                                            : 'bg-amber-500/20 text-amber-300 border border-amber-500/50 font-bold'
-                                                        : isLight
-                                                        ? 'bg-black/5 hover:bg-black/10 text-[#2b1810]/70'
-                                                        : 'bg-white/5 hover:bg-white/10 text-slate-400'
-                                                }`}
-                                            >
-                                                <span>{TYPE_LABELS[type] || type}</span>
-                                                {count > 0 && (
-                                                    <span className={`px-1 rounded-full text-[8px] font-bold ${
-                                                        isSelected
-                                                            ? isLight ? 'bg-black/20 text-white' : 'bg-amber-400/30 text-amber-200'
-                                                            : isLight ? 'bg-black/10 text-black/60' : 'bg-white/10 text-slate-300'
-                                                    }`}>
-                                                        {count}
-                                                    </span>
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-
-                                {/* Add New Suggestion Input */}
-                                <form onSubmit={handleAddSuggestion} className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={newSuggestionInput}
-                                        onChange={e => setNewSuggestionInput(e.target.value)}
-                                        placeholder={`Add new suggestion for ${TYPE_LABELS[selectedSuggestionType]} (e.g. Cybernetic, Arcane Crest)...`}
-                                        className={`flex-1 px-3 py-1.5 text-xs rounded-xl border outline-none font-serif ${
-                                            isLight
-                                                ? 'bg-[#fffdf9] border-[#c8a96e]/50 text-[#2b1810] focus:border-[#70121e]'
-                                                : 'bg-slate-900/60 border-slate-700 text-slate-200 focus:border-amber-400'
-                                        }`}
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={!newSuggestionInput.trim()}
-                                        className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${
-                                            isLight
-                                                ? 'bg-[#70121e] text-[#fff8e7] border-[#c8a96e] hover:bg-[#851624]'
-                                                : 'bg-amber-500/20 text-amber-300 border-amber-500/60 hover:bg-amber-500/30'
-                                        }`}
-                                    >
-                                        <Plus size={12} /> Add
-                                    </button>
-                                </form>
-
-                                {/* Suggestions Chips Container */}
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between text-[9px] font-mono opacity-50 uppercase">
-                                        <span>Active Suggestions for {TYPE_LABELS[selectedSuggestionType]}</span>
-                                        <span>{(world.customSuggestions?.[selectedSuggestionType] || []).length} registered</span>
-                                    </div>
-                                    <div className={`p-3 rounded-xl border min-h-[56px] flex flex-wrap gap-1.5 items-center ${
-                                        isLight ? 'bg-[#fffdf9]/70 border-[#c8a96e]/20' : 'bg-black/30 border-white/5'
-                                    }`}>
-                                        {(world.customSuggestions?.[selectedSuggestionType] || []).length === 0 ? (
-                                            <span className="text-[10px] opacity-40 font-serif italic">
-                                                No custom suggestions yet for this category. Type above to add one!
-                                            </span>
-                                        ) : (
-                                            (world.customSuggestions?.[selectedSuggestionType] || []).map((sugg, idx) => (
-                                                <span
-                                                    key={`${sugg}-${idx}`}
-                                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-serif border shadow-xs animate-in fade-in duration-150 ${
-                                                        isLight
-                                                            ? 'bg-[#fbf7ed] border-[#c8a96e]/50 text-[#2b1810]'
-                                                            : 'bg-slate-800/80 border-slate-700 text-slate-200'
-                                                    }`}
-                                                >
-                                                    <span>{sugg}</span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleRemoveSuggestion(selectedSuggestionType, idx)}
-                                                        className="hover:text-red-400 opacity-60 hover:opacity-100 p-0.5 rounded cursor-pointer transition-opacity"
-                                                        title="Remove suggestion"
-                                                    >
-                                                        <X size={11} />
-                                                    </button>
-                                                </span>
-                                            ))
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <CodexCustomizationSection
+                                world={world}
+                                setWorld={setWorld}
+                                isLight={isLight}
+                                themeId={themeId}
+                                selectedFieldType={selectedFieldType}
+                                setSelectedFieldType={setSelectedFieldType}
+                                applyGenreFieldDefaults={applyGenreFieldDefaults}
+                                setApplyGenreFieldDefaults={setApplyGenreFieldDefaults}
+                                allEntityTypes={ALL_ENTITY_TYPES}
+                                selectedSuggestionType={selectedSuggestionType}
+                                setSelectedSuggestionType={setSelectedSuggestionType}
+                                newSuggestionInput={newSuggestionInput}
+                                setNewSuggestionInput={setNewSuggestionInput}
+                                onAddSuggestion={handleAddSuggestion}
+                                onRemoveSuggestion={handleRemoveSuggestion}
+                                onClearSuggestions={handleClearSuggestions}
+                            />
                         </div>
 
                         {/* Universe Backup & Restore */}
@@ -1591,11 +1127,11 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                     <button
                                         onClick={() => handleFaClick('new')}
                                         disabled={faMigrating}
-                                        className={`py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all flex items-center justify-center gap-2 disabled:opacity-40 ${
+                                        className={`py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors flex items-center justify-center gap-2 disabled:opacity-40 ${
                                             isLight
                                                 ? 'border-[#c8a96e] bg-[#c8a96e]/20 hover:bg-[#c8a96e]/35 text-[#593b0b]'
                                                 : 'border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 hover:text-amber-100'
@@ -1607,7 +1143,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                     <button
                                         onClick={() => handleFaClick('merge')}
                                         disabled={faMigrating}
-                                        className={`py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all flex items-center justify-center gap-2 disabled:opacity-40 ${
+                                        className={`py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors flex items-center justify-center gap-2 disabled:opacity-40 ${
                                             isLight
                                                 ? 'border-[#c8a96e]/50 hover:border-[#8a5d1b] hover:bg-[#c8a96e]/15 text-[#593b0b]'
                                                 : 'border-amber-500/20 hover:border-amber-400 hover:bg-amber-500/10 text-amber-200'
@@ -1616,15 +1152,42 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                         <Layers size={13} /> {faMigrating ? 'Migrating…' : `Merge into "${world.name}"`}
                                     </button>
 
-                                    <input
-                                        ref={faImportRef}
-                                        type="file"
-                                        multiple
-                                        className="hidden"
-                                        accept=".zip,.txt,.json"
-                                        onChange={handleImportFaChange}
-                                    />
+                                    <button
+                                        onClick={() => {
+                                            const { world: upgraded, migratedCount } = migrateWorldLegacyFields(world);
+                                            if (migratedCount > 0) {
+                                                setWorld(upgraded);
+                                                setFaNotice({
+                                                    text: `✓ Converted legacy Fantasia/deprecated fields on ${migratedCount} ${migratedCount === 1 ? 'entity' : 'entities'} in "${world.name}".`,
+                                                    isError: false
+                                                });
+                                            } else {
+                                                setFaNotice({
+                                                    text: `✓ "${world.name}" is already using 100% canonical Nexus Chronicle fields.`,
+                                                    isError: false
+                                                });
+                                            }
+                                        }}
+                                        disabled={faMigrating}
+                                        className={`py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors flex items-center justify-center gap-2 disabled:opacity-40 ${
+                                            isLight
+                                                ? 'border-[#c8a96e]/50 hover:border-[#8a5d1b] hover:bg-[#c8a96e]/15 text-[#593b0b]'
+                                                : 'border-amber-500/20 hover:border-amber-400 hover:bg-amber-500/10 text-amber-200'
+                                        }`}
+                                        title="Converts any remaining legacy/deprecated fields on the active realm into canonical Nexus Chronicle fields"
+                                    >
+                                        <RefreshCw size={13} /> Convert Legacy Fields
+                                    </button>
                                 </div>
+
+                                <input
+                                    ref={faImportRef}
+                                    type="file"
+                                    multiple
+                                    className="hidden"
+                                    accept=".zip,.txt,.json"
+                                    onChange={handleImportFaChange}
+                                />
 
                                 <p className="text-[9px] opacity-40 font-mono">
                                     Accepts a .zip export of a project folder, multiple .txt/.json database dumps selected together, or a single raw export file.

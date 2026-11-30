@@ -691,7 +691,8 @@ export function importFantasiaArchiveProject(
         return e;
     });
 
-    // 3. Reconcile bidirectional relationships across the entire imported codex
+    // 3. Normalize any legacy @deprecated fields & reconcile bidirectional relationships
+    entities = entities.map(e => normalizeLegacyEntityFields(e));
     entities = reconcileAllBidirectionalRelations(entities);
 
     // 4. Compute statistics
@@ -744,5 +745,106 @@ export function importFantasiaArchiveProject(
             notesCount
         },
         warnings
+    };
+}
+
+/**
+ * Legacy @deprecated array field -> canonical Nexus Chronicle field mapping.
+ * Used when importing Fantasia Archive worlds or upgrading older Nexus Chronicle saves.
+ */
+const LEGACY_ARRAY_FIELD_MAP: ReadonlyArray<[string, string]> = [
+    // Character legacy fields
+    ['placeOfResidenceId', 'pairedCurrentLocationNew'],
+    ['placeOfOriginId', 'pairedOriginLocationNew'],
+    ['placeOfDemiseId', 'pairedDemiseLocationNew'],
+    ['speciesIds', 'pairedRace'],
+    ['occupationIds', 'pairedProfession'],
+    ['skillIds', 'pairedSkills'],
+    ['spellIds', 'pairedSkills'],
+    ['equipmentIds', 'pairedConnectedItems'],
+    // Location legacy fields
+    ['originatedCharacterIds', 'pairedOriginCharactersNew'],
+    ['livingCharacterIds', 'pairedCurrentCharactersNew'],
+    ['deceasedCharacterIds', 'pairedDemiseCharactersNew'],
+    ['connectedCharacterIds', 'pairedConnectedCharacter'],
+    ['localSpeciesIds', 'pairedConnectedRaces'],
+    ['precedingLocationIds', 'preceedingLocations'],
+    ['succeedingLocationIds', 'succedingLocations'],
+];
+
+/**
+ * Legacy @deprecated scalar/string field -> canonical Nexus Chronicle field mapping.
+ */
+const LEGACY_STRING_FIELD_MAP: ReadonlyArray<[string, string]> = [
+    ['dateOfBirth', 'birthDate'],
+    ['dateOfDeath', 'deathDate'],
+    ['dateOfCreation', 'creationTime'],
+    ['dateOfEnd', 'endTIme'],
+    ['unusualFeatures', 'features'],
+    ['wealthIds', 'possessedCurrencies'],
+];
+
+/**
+ * Converts any legacy @deprecated Fantasia Archive / early-Nexus fields on an entity
+ * into their canonical Nexus Chronicle fields and removes the obsolete keys.
+ */
+export function normalizeLegacyEntityFields<T extends WorldEntity>(entity: T): T {
+    if (!entity || typeof entity !== 'object') return entity;
+    let mutated = false;
+    const clone: Record<string, any> = { ...entity };
+
+    for (const [legacyKey, canonicalKey] of LEGACY_ARRAY_FIELD_MAP) {
+        if (legacyKey in clone) {
+            const legacyVal = clone[legacyKey];
+            if (Array.isArray(legacyVal) && legacyVal.length > 0) {
+                const existing = Array.isArray(clone[canonicalKey]) ? clone[canonicalKey] : [];
+                clone[canonicalKey] = [...new Set([...existing, ...legacyVal.filter(Boolean)])];
+            }
+            delete clone[legacyKey];
+            mutated = true;
+        }
+    }
+
+    for (const [legacyKey, canonicalKey] of LEGACY_STRING_FIELD_MAP) {
+        if (legacyKey in clone) {
+            const legacyVal = clone[legacyKey];
+            const existing = typeof clone[canonicalKey] === 'string' ? clone[canonicalKey].trim() : '';
+            if (!existing) {
+                if (typeof legacyVal === 'string' && legacyVal.trim()) {
+                    clone[canonicalKey] = legacyVal.trim();
+                } else if (Array.isArray(legacyVal) && legacyVal.length > 0) {
+                    clone[canonicalKey] = legacyVal.filter(Boolean).join(', ');
+                }
+            }
+            delete clone[legacyKey];
+            mutated = true;
+        }
+    }
+
+    return (mutated ? clone : entity) as T;
+}
+
+/**
+ * Runs `normalizeLegacyEntityFields` across every entity in a WorldData object
+ * and returns the upgraded world alongside the number of entities that were normalized.
+ */
+export function migrateWorldLegacyFields(world: WorldData): { world: WorldData; migratedCount: number } {
+    if (!world || !Array.isArray(world.entities)) {
+        return { world, migratedCount: 0 };
+    }
+    let migratedCount = 0;
+    const entities = world.entities.map(e => {
+        const next = normalizeLegacyEntityFields(e);
+        if (next !== e) migratedCount++;
+        return next;
+    });
+    if (migratedCount === 0) return { world, migratedCount: 0 };
+    return {
+        world: {
+            ...world,
+            entities: reconcileAllBidirectionalRelations(entities),
+            lastModified: Date.now()
+        },
+        migratedCount
     };
 }

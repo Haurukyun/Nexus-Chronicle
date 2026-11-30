@@ -224,30 +224,6 @@ export interface Character extends BaseEntity {
   flawsAndFears?: string; // Structured TraitList of weaknesses & phobias
   mannerisms?: string; // Structured TraitList of quirks, catchphrases, body language
   firstAppearance?: string; // Chapter / Session / Arc debut
-
-  // Legacy & compatibility aliases
-  /** @deprecated Use `pairedCurrentLocationNew` instead. */
-  placeOfResidenceId?: string[];
-  /** @deprecated Use `pairedOriginLocationNew` instead. */
-  placeOfOriginId?: string[];
-  /** @deprecated Use `pairedDemiseLocationNew` instead. */
-  placeOfDemiseId?: string[];
-  /** @deprecated Use `pairedRace` instead. */
-  speciesIds?: string[];
-  /** @deprecated Use `pairedProfession` instead. */
-  occupationIds?: string[];
-  /** @deprecated Use `pairedSkills` instead. */
-  skillIds?: string[];
-  /** @deprecated Use `pairedSkills` instead. */
-  spellIds?: string[];
-  /** @deprecated Use `pairedConnectedItems` instead. */
-  equipmentIds?: string[];
-  /** @deprecated Use `possessedCurrencies` instead. */
-  wealthIds?: string[];
-  /** @deprecated Use `birthDate` instead. */
-  dateOfBirth?: string;
-  /** @deprecated Use `deathDate` instead. */
-  dateOfDeath?: string;
   isDead?: boolean;
 }
 
@@ -558,28 +534,9 @@ export interface Location extends BaseEntity {
   connectedTech?: string[]; // Connected Sciences/Technological groups
 
   // Compatibility & editor aliases
-  /** @deprecated Use `pairedOriginCharactersNew` instead. */
-  originatedCharacterIds?: string[];
-  /** @deprecated Use `pairedCurrentCharactersNew` instead. */
-  livingCharacterIds?: string[];
-  /** @deprecated Use `pairedDemiseCharactersNew` instead. */
-  deceasedCharacterIds?: string[];
-  /** @deprecated Use `pairedConnectedCharacter` instead. */
-  connectedCharacterIds?: string[];
-  /** @deprecated Use `pairedConnectedRaces` instead. */
-  localSpeciesIds?: string[];
+  features?: string;
   governingGroupConnections?: any;
   connectedGroupConnections?: any;
-  /** @deprecated Use `creationTime` instead. */
-  dateOfCreation?: string;
-  /** @deprecated Use `endTIme` instead. */
-  dateOfEnd?: string;
-  /** @deprecated Use `features` instead. */
-  unusualFeatures?: string;
-  /** @deprecated Use `preceedingLocations` instead. */
-  precedingLocationIds?: string[];
-  /** @deprecated Use `succedingLocations` instead. */
-  succeedingLocationIds?: string[];
   traditionsAndCustoms?: string;
   neighbouringLocationIds?: string[];
   localLanguageIds?: string[];

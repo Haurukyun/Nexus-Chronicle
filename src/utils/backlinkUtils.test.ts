@@ -90,7 +90,7 @@ describe('backlinkUtils - getCategorizedBacklinks', () => {
             tags: [],
             lastModified: Date.now(),
             parentId: parentLocId,
-            succeedingLocationIds: ['future-city']
+            succedingLocations: ['future-city']
         };
 
         const backlinks = getCategorizedBacklinks(parentLocId, [childLoc]);
