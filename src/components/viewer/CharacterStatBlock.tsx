@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Users, Maximize2, Printer, SlidersHorizontal, X, RotateCcw } from 'lucide-react';
+import { Users, Maximize2, Printer, SlidersHorizontal, X, RotateCcw, Check } from 'lucide-react';
 import { TaperedDivider, WikiStatRow, LinksDisplay, RadarChart, EmeraldGem, VectorFiligreeCorner } from '../ui';
+import { CodexCheckbox } from '../ui/CodexCheckbox';
 import { NexusImage } from '../ui/NexusImage';
 import { ExpandedImageModal } from '../ui/ExpandedImageModal';
 import { RoyalSidebarFrame } from './RoyalSidebarFrame';
@@ -9,6 +10,7 @@ import { Character, WorldEntity } from '../../types';
 import { CategorizedBacklinks } from '../../utils/backlinkUtils';
 import { generateCharacterSheetHtml, generateRelationSheetHtml, openPrintableDocument } from '../../utils/characterSheetUtils';
 import { useWorldStore } from '../../store/useWorldStore';
+import { useTheme } from '../../theme';
 import { isModuleActive } from '../../utils/realmConfig';
 import {
     SIDEBAR_VITAL_FIELDS,
@@ -29,13 +31,24 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
     if (entity.type !== 'character') return null;
     const char = entity as Character;
     const theme = useWorldStore(state => state.theme);
+    const { themeId, layoutMode } = useTheme();
     const world = useWorldStore(state => state.world);
     const setWorld = useWorldStore(state => state.setWorld);
     const showCombatStats = isModuleActive(world, 'combatStats') && char.statBlockMode !== 'none';
-    const isRoyal = theme === 'royal-codex';
-    const isWikiMode = theme === 'wiki';
+    const isRoyal = themeId === 'royal-codex';
+    const isWikiMode = layoutMode === 'wiki';
+    const isGrandVoyager = themeId === 'grand-voyager';
     const [expandedImg, setExpandedImg] = useState<string | null>(null);
     const [showVitalsConfig, setShowVitalsConfig] = useState<boolean>(false);
+
+    useEffect(() => {
+        if (!showVitalsConfig) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setShowVitalsConfig(false);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [showVitalsConfig]);
 
     const speciesIds = char.pairedRace || char.speciesIds || [];
     const occupationIds = char.pairedProfession || char.occupationIds || [];
@@ -68,119 +81,194 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
 
     const showVital = (k: string) => isSidebarVitalEnabled(world, k);
 
+    const modalSurfaceCls = isRoyal
+        ? 'bg-[#18110b] border-2 border-[#c8a96e]/75 text-[#f5ebd7] shadow-[0_25px_70px_rgba(0,0,0,0.95)]'
+        : isWikiMode
+            ? 'bg-[#fdfcf0] border-2 border-[#d4c8af] text-[#2b1810] shadow-2xl'
+            : isGrandVoyager
+                ? 'bg-[#061517] border-2 border-[#2dd4bf]/45 text-[#f5e9d0] shadow-[0_25px_70px_rgba(0,0,0,0.95)]'
+                : 'bg-slate-900 border-2 border-slate-700 text-slate-100 shadow-2xl';
+
+    const modalHeaderBorderCls = isRoyal
+        ? 'border-[#c8a96e]/25 bg-[#120c08]/70'
+        : isWikiMode
+            ? 'border-[#d4c8af] bg-[#f7f2e2]'
+            : isGrandVoyager
+                ? 'border-[#2dd4bf]/20 bg-[#041012]/70'
+                : 'border-slate-800 bg-slate-950/50';
+
+    const modalSectionTitleCls = isRoyal
+        ? 'text-[10px] font-serif font-bold uppercase tracking-[0.2em] text-[#c8a96e] mb-2'
+        : isWikiMode
+            ? 'text-[10px] font-bold uppercase tracking-[0.18em] text-[#854d0e] mb-2'
+            : isGrandVoyager
+                ? 'text-[10px] font-bold uppercase tracking-[0.18em] text-[#2dd4bf] mb-2'
+                : 'text-[10px] font-bold uppercase tracking-[0.18em] text-[#fef08a] mb-2';
+
+    const getRowCls = (enabled: boolean) => {
+        if (isRoyal) {
+            return enabled
+                ? 'bg-[#2a1911] border-[#c8a96e]/65 text-[#fff8e7] shadow-inner'
+                : 'bg-[#22160d]/70 border-[#c8a96e]/20 text-[#ebd9bd]/75 hover:border-[#c8a96e]/50 hover:text-[#fff8e7]';
+        }
+        if (isWikiMode) {
+            return enabled
+                ? 'bg-[#fef9c3]/60 border-[#b91c1c]/45 text-[#2b1810]'
+                : 'bg-white border-[#d4c8af] text-[#2b1810]/80 hover:border-[#b91c1c]/40';
+        }
+        if (isGrandVoyager) {
+            return enabled
+                ? 'bg-[#0f2c30] border-[#2dd4bf]/60 text-[#f5e9d0]'
+                : 'bg-[#0a1d20] border-[#2dd4bf]/20 text-[#f5e9d0]/75 hover:border-[#2dd4bf]/45';
+        }
+        return enabled
+            ? 'bg-slate-800 border-[#fef08a]/50 text-white'
+            : 'bg-slate-800/50 border-slate-700/70 text-slate-300 hover:border-slate-500';
+    };
+
     const vitalsConfigModal = showVitalsConfig && typeof document !== 'undefined'
         ? createPortal(
             <div
-                className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+                className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
                 onClick={() => setShowVitalsConfig(false)}
             >
                 <div
-                    className={`w-full max-w-md rounded-2xl border p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto ${
-                        isRoyal
-                            ? 'bg-[#1a1008] border-[#c8a96e]/60 text-[#f5ebd7]'
-                            : isWikiMode
-                                ? 'bg-[#fbf6ea] border-[#d4c8af] text-[#2b1810]'
-                                : 'bg-slate-900 border-slate-700 text-slate-100'
-                    }`}
+                    className={`relative w-full max-w-lg rounded-2xl overflow-hidden flex flex-col max-h-[85vh] ${modalSurfaceCls}`}
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <div className="flex items-center justify-between border-b border-current/15 pb-3">
-                        <div>
-                            <h4 className="text-sm font-serif font-black uppercase tracking-wider">
-                                Sidebar Vital Records
-                            </h4>
-                            <p className="text-[10px] opacity-65">
-                                Choose which fields appear under character portraits across this realm.
-                            </p>
+                    {(isRoyal || isGrandVoyager) && (
+                        <>
+                            <VectorFiligreeCorner position="top-left"     size={18} color={isRoyal ? '#c8a96e' : '#2dd4bf'} className="absolute top-2 left-2 z-20 pointer-events-none" />
+                            <VectorFiligreeCorner position="top-right"    size={18} color={isRoyal ? '#c8a96e' : '#2dd4bf'} className="absolute top-2 right-2 z-20 pointer-events-none" />
+                            <VectorFiligreeCorner position="bottom-left"  size={18} color={isRoyal ? '#c8a96e' : '#2dd4bf'} className="absolute bottom-2 left-2 z-20 pointer-events-none" />
+                            <VectorFiligreeCorner position="bottom-right" size={18} color={isRoyal ? '#c8a96e' : '#2dd4bf'} className="absolute bottom-2 right-2 z-20 pointer-events-none" />
+                        </>
+                    )}
+
+                    {/* Header */}
+                    <div className={`px-6 py-4 border-b flex items-center justify-between gap-3 ${modalHeaderBorderCls}`}>
+                        <div className="flex items-center gap-3">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
+                                isRoyal
+                                    ? 'bg-[#70121e] border-[#c8a96e]/70 text-[#fef08a] shadow-md'
+                                    : isWikiMode
+                                        ? 'bg-[#b91c1c] border-[#854d0e]/30 text-white'
+                                        : isGrandVoyager
+                                            ? 'bg-[#0f766e]/40 border-[#2dd4bf]/50 text-[#2dd4bf]'
+                                            : 'bg-slate-800 border-slate-700 text-[#fef08a]'
+                            }`}>
+                                <SlidersHorizontal size={16} />
+                            </div>
+                            <div>
+                                <h4 className={`text-sm font-black uppercase tracking-wider ${isRoyal || isWikiMode ? 'font-serif' : ''}`}>
+                                    Sidebar Vital Records
+                                </h4>
+                                <p className={`text-[11px] ${isRoyal ? 'text-[#c8a96e]/80' : isWikiMode ? 'text-[#593d2b]/80' : 'opacity-65'}`}>
+                                    Choose which fields appear under character portraits across this realm.
+                                </p>
+                            </div>
                         </div>
                         <button
                             type="button"
                             onClick={() => setShowVitalsConfig(false)}
-                            className="p-1 rounded-lg hover:bg-white/10 cursor-pointer"
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                isRoyal ? 'text-[#c8a96e] hover:bg-[#c8a96e]/15' : isWikiMode ? 'text-[#593d2b] hover:bg-black/5' : 'opacity-70 hover:opacity-100 hover:bg-white/10'
+                            }`}
+                            title="Close"
                         >
                             <X size={16} />
                         </button>
                     </div>
 
-                    <div className="space-y-3">
+                    {/* Body */}
+                    <div className="p-6 space-y-5 overflow-y-auto">
                         <div>
-                            <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
+                            <div className={modalSectionTitleCls}>
                                 Vital Records
                             </div>
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div className="grid grid-cols-2 gap-2">
                                 {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'vital').map(field => {
                                     const enabled = showVital(field.key);
+                                    const toggle = () => setWorld(prev => ({
+                                        ...prev,
+                                        sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
+                                    }));
                                     return (
-                                        <label
+                                        <div
                                             key={field.key}
-                                            className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
+                                            role="checkbox"
+                                            aria-checked={enabled}
+                                            tabIndex={0}
+                                            onClick={toggle}
+                                            onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } }}
+                                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-colors cursor-pointer text-xs font-medium select-none ${getRowCls(enabled)}`}
                                         >
-                                            <input
-                                                type="checkbox"
-                                                checked={enabled}
-                                                onChange={() => setWorld(prev => ({
-                                                    ...prev,
-                                                    sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
-                                                }))}
-                                            />
+                                            <CodexCheckbox checked={enabled} onChange={toggle} size="sm" />
                                             <span className="truncate">{field.label}</span>
-                                        </label>
+                                        </div>
                                     );
                                 })}
                             </div>
                         </div>
 
                         <div>
-                            <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5">
-                                Personality & Typology (Off by Default)
+                            <div className={modalSectionTitleCls}>
+                                Personality &amp; Typology <span className="opacity-65 font-normal lowercase tracking-normal">(off by default)</span>
                             </div>
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div className="grid grid-cols-2 gap-2">
                                 {SIDEBAR_VITAL_FIELDS.filter(f => f.group === 'typology').map(field => {
                                     const enabled = showVital(field.key);
+                                    const toggle = () => setWorld(prev => ({
+                                        ...prev,
+                                        sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
+                                    }));
                                     return (
-                                        <label
+                                        <div
                                             key={field.key}
-                                            className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs"
+                                            role="checkbox"
+                                            aria-checked={enabled}
+                                            tabIndex={0}
+                                            onClick={toggle}
+                                            onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } }}
+                                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-colors cursor-pointer text-xs font-medium select-none ${getRowCls(enabled)}`}
                                         >
-                                            <input
-                                                type="checkbox"
-                                                checked={enabled}
-                                                onChange={() => setWorld(prev => ({
-                                                    ...prev,
-                                                    sidebarCharacterVitals: toggleSidebarVital(prev, field.key)
-                                                }))}
-                                            />
+                                            <CodexCheckbox checked={enabled} onChange={toggle} size="sm" />
                                             <span className="truncate">{field.label}</span>
-                                        </label>
+                                        </div>
                                     );
                                 })}
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-current/15">
+                    {/* Footer */}
+                    <div className={`px-6 py-3.5 border-t flex items-center justify-between ${modalHeaderBorderCls}`}>
                         <button
                             type="button"
                             onClick={() => setWorld(prev => ({
                                 ...prev,
                                 sidebarCharacterVitals: [...DEFAULT_SIDEBAR_CHARACTER_VITALS]
                             }))}
-                            className="inline-flex items-center gap-1.5 text-[11px] opacity-70 hover:opacity-100 cursor-pointer"
+                            className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                isRoyal ? 'text-[#c8a96e]/85 hover:text-[#fff8e7]' : isWikiMode ? 'text-[#7a200d] hover:text-[#b91c1c]' : 'opacity-75 hover:opacity-100'
+                            }`}
                         >
-                            <RotateCcw size={11} /> Reset Defaults
+                            <RotateCcw size={12} /> Reset Defaults
                         </button>
                         <button
                             type="button"
                             onClick={() => setShowVitalsConfig(false)}
-                            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-md ${
                                 isRoyal
-                                    ? 'bg-[#70121e] text-[#fff8e7] border border-[#c8a96e]/60'
+                                    ? 'bg-[#70121e] hover:bg-[#881337] text-[#fff8e7] border border-[#c8a96e] font-serif'
                                     : isWikiMode
-                                        ? 'bg-[#b91c1c] text-white'
-                                        : 'bg-[#fef08a] text-black'
+                                        ? 'bg-[#b91c1c] hover:bg-[#991b1b] text-white'
+                                        : isGrandVoyager
+                                            ? 'bg-[#0f766e] hover:bg-[#115e59] text-[#f5e9d0] border border-[#2dd4bf]/60'
+                                            : 'bg-[#fef08a] hover:bg-[#fde047] text-black'
                             }`}
                         >
-                            Done
+                            <Check size={13} /> Done
                         </button>
                     </div>
                 </div>

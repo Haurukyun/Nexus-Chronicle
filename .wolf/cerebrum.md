@@ -44,8 +44,9 @@ budget_tokens: 2000
 
 ## Strict Multi-Theme & Prose Contrast Rules (MANDATORY)
 
-- **UI & Presentation Craft — Uniform Typography & Canonical Components (MANDATORY — 2026-11-30):**
+- **UI & Presentation Craft — Uniform Typography & Premium Theme Craft (MANDATORY — 2026-11-30):**
   - Never mix font sizes (`text-xs` vs `text-sm`), font families (`font-mono` vs `font-serif`), or ad-hoc `<span>` layouts inside the same card or section. Sibling fields (such as Vital Records and Personality & Typology) MUST use identical font sizes, weights, and row styling (`FieldRow` or matching `text-sm` row style).
+  - **NEVER ship generic/unstyled controls or harsh white borders (`border-current/10`, `border-current/15`, raw `<input type="checkbox">`).** Always use `<CodexCheckbox>`, `<VectorFiligreeCorner>`, and full 4-theme palettes matching `CategoryManagerModal` (`royal-codex` mahogany `#18110b`/`#22160d` + `#c8a96e` gold + `#70121e` crimson; `grand-voyager` `#061517`/`#0d2225` + `#2dd4bf` teal; `wiki` `#fdfcf0` + `#d4c8af` + `#b91c1c`; `sovereign` slate + `#fef08a`).
   - Always put genuine effort into UI layout, alignment, smart space usage (e.g., auto-sizing textareas/previews to content instead of leaving giant blank boxes), and visual polish.
 
 - **Scrollbar Elimination on Overflow Containers (MANDATORY — 2026-11-22):**

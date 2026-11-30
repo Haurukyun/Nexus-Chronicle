@@ -6,7 +6,7 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (05:57)
+> Last updated: 2026-11-30 (06:02)
 
 ---
 
@@ -21,6 +21,11 @@ Ideas for follow-up (not yet requested):
 ---
 
 ## ✅ Done
+
+- **style: premium themed Sidebar Vitals modal & OpenWolf UI Craft rule (`CharacterStatBlock.tsx`, `OPENWOLF.md`, `cerebrum.md`) (2026-11-30)**:
+  - Strengthened mandatory UI & Presentation Craft rules in `.wolf/OPENWOLF.md` and `.wolf/cerebrum.md` forbidding raw `<input type="checkbox">`, generic white borders (`border-current/10`), and unstyled controls.
+  - Redesigned the Sidebar Vital Records modal in `CharacterStatBlock.tsx` to match `CategoryManagerModal` across all 4 themes (`royal-codex`, `grand-voyager`, `wiki`, `sovereign`), using `<CodexCheckbox>`, `<VectorFiligreeCorner>` corners, themed header/footer bars, Escape-to-close, and gilded/crimson/teal accents.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (126/126 passing), `npm run build` (clean).
 
 - **fix: unified pixel-accurate RoyalSidebarFrame & portal Customize modal (`RoyalSidebarFrame.tsx`, `CharacterStatBlock.tsx`, `EntityQuickInfobox.tsx`) (2026-11-30)**:
   - Created `RoyalSidebarFrame.tsx` using `ResizeObserver`-measured pixel coordinates and concentric rounded top-corner + 24px bottom-chevron SVG `<path>` borders, eliminating height-dependent percentage distortion (`viewBox="0 0 100 100"`) and sharp-corner vs `rounded-t-2xl` mismatches.
