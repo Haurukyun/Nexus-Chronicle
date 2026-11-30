@@ -6,18 +6,24 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (06:41)
+> Last updated: 2026-11-30 (21:45)
 
 ---
 
 ## 🔜 Next Quest
 
-Ideas for follow-up (not yet requested):
-- Enrich `mairimashitaWorld.ts` with Blood Type, MBTI, Enneagram, Socionics, Temperament, Zodiac values and sample categorized Custom Attributes per character
+Prioritized from `app_wide_audit_report.md`:
+- Quick wins: remove `window.open` fallback in `characterSheetUtils.ts`, clean up unused `better-sqlite3`/`@modelcontextprotocol/sdk` devDeps, replace `border-current/10` / `border-white/*` in `OptionsView.tsx` & `SessionLogView.tsx`
+- Medium/Major: lazy-load `EntityEditor` & modals, add Automatic Backlinks & Spoiler-Free Mode, decompose `TimelineView.tsx` / `OptionsView.tsx` / `WorldMap.tsx`
 
 ---
 
 ## ✅ Done
+
+- **feat: enrich Mairimashita characters (anime-only) & app-wide audit (`mairimashitaWorld.ts`, `STATUS.md`) (2026-11-30)**:
+  - Populated `bloodType`, `mbti`, `enneagram`, `socionics`, `temperament`, `zodiac`, anime-only `firstAppearance` (`Season 1, Ep ...`), and typed/categorized `customAttributes` (`customAttributeTypes`, `customAttributeCategories`, `customAttributeNotes`) with meter progress bars (`Ring Mana Charge: 85/100`, `Fire Mastery: 92/100`, `Chaos Output: 98/100`, `Council Authority: 95/100`, `Arcane Reserves: 100/100`, `Strictness Rating: 98/100`) and booleans across all 6 characters (`char-iruma-suzuki`, `char-asmodeus-alice`, `char-valac-clara`, `char-azazel-ameri`, `char-sullivan`, `char-kallego-naberius`).
+  - Removed manga-only spoilers on Kalego (Narnia Thirteen Crowns & Year-2 familiar contract renewal) so all lore stays strictly within Anime Seasons 1–3.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (127/127 passing), `npm run build` (clean).
 
 - **feat: uniform text-sm, crop drag fix, search hints & code-split (`index.css`, `BulletListDisplay.tsx`, `EntityViewer.tsx`, `*SpecificsViewer.tsx`, `ImageCropModal.tsx`, `Sidebar.tsx`, `App.tsx`, `vite.config.ts`) (2026-11-30)**:
   - **Uniform Center-Page Typography (`text-sm`)**: Standardized `.prose-nexus` (`0.875rem`), `BulletListDisplay.tsx`, `CharacterSpecificsViewer.tsx` trait list, `EntityViewer.tsx` empty placeholder, and non-character specifics viewers (`Location`, `Organization`, `Item`, `Ability`) to `text-sm`, matching `FieldRow`.

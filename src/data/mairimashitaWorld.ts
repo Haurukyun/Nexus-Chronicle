@@ -315,7 +315,7 @@ export const mairimashitaWorld: WorldData = {
       characterStatus: 'Active / Alive',
       alignment: 'Neutral Good',
       combatRole: 'Strategist',
-      firstAppearance: 'Chapter 1 — Entrance Ceremony',
+      firstAppearance: 'Season 1, Ep 1 — Iruma-kun from Demon School',
       motivations: JSON.stringify([
         { name: 'Protect his Babyls friends and Misfit Class', note: 'Values his newfound Netherworld family above all else' },
         { name: 'Live a happy, peaceful life without standing out (ironically failing)', note: 'Keeps rising in rank through sheer kindness' },
@@ -336,6 +336,12 @@ export const mairimashitaWorld: WorldData = {
       age: '15',
       height: '158 cm',
       weight: '49 kg',
+      bloodType: 'O',
+      mbti: 'ISFJ',
+      enneagram: '9w1 sp/so',
+      socionics: 'SEI',
+      temperament: 'Phlegmatic',
+      zodiac: 'Libra',
       birthDate: 'October 4',
       deathDate: '',
       ethnicity: 'Japanese (Human World)',
@@ -420,7 +426,34 @@ export const mairimashitaWorld: WorldData = {
         'Bloodline Magic': 'None (Human)',
         'Familiar': 'Naberius Kalego (Eggy-sensei)',
         'Rank Progression': 'Alef (1) → Beth (2) → Gimel (3) → Daleth (4) → He (5)',
-        'Mentor': 'Barbatos Bachiko (Archery)'
+        'Mentor': 'Barbatos Bachiko (Archery)',
+        'Ring Mana Charge': '85/100',
+        'Wicked Phase Trigger': 'Alicred Mana Resonance',
+        'Secret Human Identity': 'true'
+      },
+      customAttributeTypes: {
+        'Bloodline Magic': 'text',
+        'Familiar': 'text',
+        'Rank Progression': 'text',
+        'Mentor': 'text',
+        'Ring Mana Charge': 'number',
+        'Wicked Phase Trigger': 'tag',
+        'Secret Human Identity': 'boolean'
+      },
+      customAttributeCategories: {
+        'Bloodline Magic': 'vitals',
+        'Familiar': 'interpersonal',
+        'Rank Progression': 'vitals',
+        'Mentor': 'interpersonal',
+        'Ring Mana Charge': 'inventory',
+        'Wicked Phase Trigger': 'psychology',
+        'Secret Human Identity': 'lore'
+      },
+      customAttributeNotes: {
+        'Rank Progression': 'Achieved Rank He (5) by blooming the Legendary Leaf in the Harvest Festival.',
+        'Ring Mana Charge': 'Stored mana from Lord Sullivan inside the Ring of Gluttony.',
+        'Wicked Phase Trigger': 'Temporarily shifts personality to confident "Irumean" during the Royal One arc.',
+        'Secret Human Identity': 'Known to Sullivan, Opera, Balam Shichiro, and Barbatos Bachiko; suspected by Ameri.'
       },
       coordinates: { x: 380, y: 440 }
     } as Character,
@@ -431,14 +464,14 @@ export const mairimashitaWorld: WorldData = {
       characterStatus: 'Active / Alive',
       alignment: 'Lawful Good',
       combatRole: 'Striker',
-      firstAppearance: 'Chapter 1 — Entrance Ceremony',
+      firstAppearance: 'Season 1, Ep 1 — Iruma-kun from Demon School',
       motivations: JSON.stringify([
         { name: 'Serve Suzuki Iruma as his most loyal spear', note: 'Swore fealty after losing the entrance duel' },
         { name: 'Uphold the honor of the Asmodeus bloodline', note: 'Trains relentlessly in fire and martial arts' },
       ]),
       flawsAndFears: JSON.stringify([
         { name: 'Overzealous devotion to Iruma', note: 'Often turns minor praise into grand proclamations' },
-        { name: 'Conceals his true bloodline magic', note: 'Refuses to rely on seduction-based Azul magic' },
+        { name: 'Conceals his true bloodline magic', note: 'Refuses to rely on seduction-based Asmodeus magic' },
       ]),
       mannerisms: JSON.stringify([
         { name: 'Immaculate posture and formal etiquette', note: 'Drops all composure whenever Iruma-sama is endangered' },
@@ -451,6 +484,12 @@ export const mairimashitaWorld: WorldData = {
       age: '15',
       height: '178 cm',
       weight: '62 kg',
+      bloodType: 'A',
+      mbti: 'ISTJ',
+      enneagram: '1w2 so/sp',
+      socionics: 'LSI',
+      temperament: 'Choleric-Melancholic',
+      zodiac: 'Gemini',
       birthDate: 'June 6',
       ethnicity: 'Asmodeus Noble Clan (Makai)',
       isDead: false,
@@ -512,7 +551,31 @@ export const mairimashitaWorld: WorldData = {
       customAttributes: {
         'Bloodline Magic': 'Sealed / Secret (Uses Fire Magic)',
         'Familiar': 'White Gorgon Snake',
-        'Mother': 'Asmodeus Amaryllis (Thirteen Crowns)'
+        'Mother': 'Asmodeus Amaryllis (Thirteen Crowns)',
+        'Fire Mastery': '92/100',
+        'Rank Progression': 'Gimel (3) → Daleth (4)',
+        'Sworn Spear of Iruma': 'true'
+      },
+      customAttributeTypes: {
+        'Bloodline Magic': 'text',
+        'Familiar': 'text',
+        'Mother': 'text',
+        'Fire Mastery': 'number',
+        'Rank Progression': 'text',
+        'Sworn Spear of Iruma': 'boolean'
+      },
+      customAttributeCategories: {
+        'Bloodline Magic': 'vitals',
+        'Familiar': 'interpersonal',
+        'Mother': 'interpersonal',
+        'Fire Mastery': 'vitals',
+        'Rank Progression': 'vitals',
+        'Sworn Spear of Iruma': 'lore'
+      },
+      customAttributeNotes: {
+        'Bloodline Magic': 'Refuses to rely on his hereditary Asmodeus magic, fighting exclusively with flames.',
+        'Fire Mastery': 'Top-ranked freshman valedictorian; trained by Balam Shichiro for the Harvest Festival.',
+        'Sworn Spear of Iruma': 'Pledged absolute loyalty after his entrance-ceremony duel with Iruma.'
       },
       coordinates: { x: 420, y: 460 }
     } as Character,
@@ -523,7 +586,7 @@ export const mairimashitaWorld: WorldData = {
       characterStatus: 'Active / Alive',
       alignment: 'Chaotic Good',
       combatRole: 'Support',
-      firstAppearance: 'Chapter 4 — Valac Clara',
+      firstAppearance: 'Season 1, Ep 3 — Iruma & Clara',
       motivations: JSON.stringify([
         { name: 'Play with Iruma-chi and Azz-Azz forever', note: 'Genuine friendship rather than transactional favors' },
       ]),
@@ -541,6 +604,12 @@ export const mairimashitaWorld: WorldData = {
       age: '15',
       height: '155 cm',
       weight: '45 kg',
+      bloodType: 'B',
+      mbti: 'ENFP',
+      enneagram: '7w6 sx/so',
+      socionics: 'IEE',
+      temperament: 'Sanguine',
+      zodiac: 'Taurus',
       birthDate: 'May 5',
       ethnicity: 'Valac Forest Clan (Makai)',
       isDead: false,
@@ -593,7 +662,29 @@ export const mairimashitaWorld: WorldData = {
       customAttributes: {
         'Bloodline Magic': 'Toy Box (Object Replication & Playroom)',
         'Familiar': 'Falfal',
-        'Slippers': 'Connor (Right) & Murf (Left)'
+        'Slippers': 'Connor (Right) & Murf (Left)',
+        'Chaos Output': '98/100',
+        'Love Trio Member': 'true'
+      },
+      customAttributeTypes: {
+        'Bloodline Magic': 'text',
+        'Familiar': 'text',
+        'Slippers': 'text',
+        'Chaos Output': 'number',
+        'Love Trio Member': 'boolean'
+      },
+      customAttributeCategories: {
+        'Bloodline Magic': 'vitals',
+        'Familiar': 'interpersonal',
+        'Slippers': 'inventory',
+        'Chaos Output': 'psychology',
+        'Love Trio Member': 'affiliations'
+      },
+      customAttributeNotes: {
+        'Bloodline Magic': 'Replicates any item she has seen; expanded into Toy Box: Playroom during the Harvest Festival.',
+        'Familiar': 'Rare chaotic familiar that even Clara struggles to read.',
+        'Chaos Output': 'Boundless energy and unpredictable battlefield disruption.',
+        'Love Trio Member': 'Inseparable best-friend trio with Iruma and Asmodeus.'
       },
       coordinates: { x: 340, y: 460 }
     } as Character,
@@ -604,7 +695,7 @@ export const mairimashitaWorld: WorldData = {
       characterStatus: 'Active / Alive',
       alignment: 'Lawful Good',
       combatRole: 'Vanguard',
-      firstAppearance: 'Chapter 9 — Student Council President',
+      firstAppearance: 'Season 1, Ep 6 — Ameri’s Theory',
       motivations: JSON.stringify([
         { name: 'Maintain order and prestige at Babyls Demon School', note: 'Leads the Student Council with iron discipline' },
         { name: 'Uncover the truth of First Love Memory', note: 'Secretly adores human romance manga' },
@@ -623,6 +714,12 @@ export const mairimashitaWorld: WorldData = {
       age: '17',
       height: '190 cm',
       weight: '68 kg',
+      bloodType: 'AB',
+      mbti: 'ENTJ',
+      enneagram: '3w4 so/sp',
+      socionics: 'LIE',
+      temperament: 'Choleric',
+      zodiac: 'Cancer',
       birthDate: 'July 19',
       ethnicity: 'Azazel Noble Clan (Makai)',
       isDead: false,
@@ -685,7 +782,28 @@ export const mairimashitaWorld: WorldData = {
       customAttributes: {
         'Bloodline Magic': 'Romantista (Confidence-Driven Strength)',
         'Father': 'Azazel Henri (Demon Border Control)',
-        'Ambition': 'Elevate Babyls & Grow Alongside Iruma'
+        'Ambition': 'Elevate Babyls & Grow Alongside Iruma',
+        'Council Authority': '95/100',
+        'Secret Shojo Reader': 'true'
+      },
+      customAttributeTypes: {
+        'Bloodline Magic': 'text',
+        'Father': 'text',
+        'Ambition': 'text',
+        'Council Authority': 'number',
+        'Secret Shojo Reader': 'boolean'
+      },
+      customAttributeCategories: {
+        'Bloodline Magic': 'vitals',
+        'Father': 'interpersonal',
+        'Ambition': 'psychology',
+        'Council Authority': 'affiliations',
+        'Secret Shojo Reader': 'lore'
+      },
+      customAttributeNotes: {
+        'Bloodline Magic': 'Increases physical power in proportion to her unshakeable self-conviction.',
+        'Council Authority': 'Commands absolute respect across the Babyls Student Council.',
+        'Secret Shojo Reader': 'Holds private reading sessions with Iruma for First Love Memories.'
       },
       coordinates: { x: 450, y: 390 }
     } as Character,
@@ -696,7 +814,7 @@ export const mairimashitaWorld: WorldData = {
       characterStatus: 'Active / Alive',
       alignment: 'Chaotic Good',
       combatRole: 'Controller',
-      firstAppearance: 'Chapter 1 — The Sale',
+      firstAppearance: 'Season 1, Ep 1 — Iruma-kun from Demon School',
       motivations: JSON.stringify([
         { name: 'Dote on Iruma and raise him as a proud grandson', note: 'Buys him endless clothes, snacks, and keepsakes' },
         { name: 'Honor Derkila’s legacy without claiming the throne himself', note: 'Refuses the Demon King seat out of loyalty' },
@@ -715,6 +833,12 @@ export const mairimashitaWorld: WorldData = {
       age: 'Centuries old (Ancient)',
       height: '160 cm (chibi) / ~210 cm (true form)',
       weight: '55 kg (unstated in chibi)',
+      bloodType: 'Unknown (Archdemon)',
+      mbti: 'ENFJ',
+      enneagram: '2w3 so/sx',
+      socionics: 'ESE',
+      temperament: 'Sanguine-Choleric',
+      zodiac: 'Unknown (Ancient Era)',
       birthDate: 'Unknown (Ancient Makai Era)',
       ethnicity: 'Archdemon (Makai)',
       isDead: false,
@@ -778,7 +902,29 @@ export const mairimashitaWorld: WorldData = {
       customAttributes: {
         'Status': 'One of the Three Greats (San-ketsu)',
         'Attendant': 'Opera',
-        'True Allegiance': 'Demon King Derkila'
+        'True Allegiance': 'Demon King Derkila',
+        'Arcane Reserves': '100/100',
+        'Dotage Level': 'true'
+      },
+      customAttributeTypes: {
+        'Status': 'tag',
+        'Attendant': 'text',
+        'True Allegiance': 'text',
+        'Arcane Reserves': 'number',
+        'Dotage Level': 'boolean'
+      },
+      customAttributeCategories: {
+        'Status': 'affiliations',
+        'Attendant': 'interpersonal',
+        'True Allegiance': 'lore',
+        'Arcane Reserves': 'vitals',
+        'Dotage Level': 'psychology'
+      },
+      customAttributeNotes: {
+        'Attendant': 'Loyal butler and security chief of Sullivan’s estate.',
+        'True Allegiance': 'Former sworn attendant to Derkila; refuses the throne out of loyalty.',
+        'Arcane Reserves': 'Possesses Rank Yodh (10)-level power despite deliberately remaining at Rank Tet (9).',
+        'Dotage Level': 'Buys Iruma endless wardrobes, sweets, and keepsakes.'
       },
       coordinates: { x: 260, y: 310 }
     } as Character,
@@ -789,7 +935,7 @@ export const mairimashitaWorld: WorldData = {
       characterStatus: 'Active / Alive',
       alignment: 'Lawful Neutral',
       combatRole: 'Controller',
-      firstAppearance: 'Chapter 2 — Familiar Summoning',
+      firstAppearance: 'Season 1, Ep 2 — Familiar Summoning!',
       motivations: JSON.stringify([
         { name: 'Whip the Misfit Class into surviving, honorable demons', note: 'Strictness masks deep protective care for his students' },
         { name: 'Protect Babyls from Six Fingers infiltration', note: 'Serves as the academy’s Watchdog' },
@@ -808,6 +954,12 @@ export const mairimashitaWorld: WorldData = {
       age: '32',
       height: '182 cm',
       weight: 'Unstated (Lean)',
+      bloodType: 'A',
+      mbti: 'ISTJ',
+      enneagram: '1w9 sp/so',
+      socionics: 'LSI',
+      temperament: 'Melancholic',
+      zodiac: 'Aquarius',
       birthDate: 'February 14',
       ethnicity: 'Naberius Noble Clan (Makai)',
       isDead: false,
@@ -844,9 +996,9 @@ export const mairimashitaWorld: WorldData = {
       possessedCurrencies: 'Demonic Credits (Gella)',
       description: 'The terrifying chief educator of Babyls and homeroom teacher of the Misfit Class. Became Iruma’s summoned familiar by sheer accident after Iruma used Sullivan’s demon-crest summoning paper—forcing the proud Rank 8 demon into a fluffy chick form whenever Iruma calls.',
       lastModified: 1710000000000,
-      notes: 'Younger brother of Thirteen Crowns / Border Control deputy Naberius Narnia. Former classmate of Opera and Balam Shichiro.',
+      notes: 'Former Babyls classmate of Opera and Balam Shichiro, where Opera relentlessly teased him during their school days.',
       privateNotes: 'Despite claiming to despise the Misfit Class, Kalego personally risks his life to protect them and holds them to elite standards so they can survive Makai.',
-      spoilerNotes: 'His familiar contract with Iruma renewed for a second year because Iruma still held the summoning seal.',
+      spoilerNotes: 'Bound to Iruma for a full year because Iruma unknowingly used Sullivan’s demon-crest summoning parchment instead of a standard familiar seal.',
       pairedRace: ['spc-demon'],
       pairedProfession: ['occ-babyls-professor'],
       pairedCurrentLocationNew: ['loc-babyls-school'],
@@ -859,8 +1011,30 @@ export const mairimashitaWorld: WorldData = {
       },
       customAttributes: {
         'Bloodline Magic': 'Cerberion (Shadow Hound)',
-        'Familiar Form': 'Fluffy Purple Chick (Mofuego)',
-        'Hobbies': 'Growing Cacti, Silence'
+        'Familiar Form': 'Fluffy Purple Chick (Eggy-sensei / Mofuego)',
+        'Hobbies': 'Growing Cacti, Silence',
+        'Strictness Rating': '98/100',
+        'Bound as Iruma’s Familiar': 'true'
+      },
+      customAttributeTypes: {
+        'Bloodline Magic': 'text',
+        'Familiar Form': 'text',
+        'Hobbies': 'text',
+        'Strictness Rating': 'number',
+        'Bound as Iruma’s Familiar': 'boolean'
+      },
+      customAttributeCategories: {
+        'Bloodline Magic': 'vitals',
+        'Familiar Form': 'vitals',
+        'Hobbies': 'psychology',
+        'Strictness Rating': 'affiliations',
+        'Bound as Iruma’s Familiar': 'lore'
+      },
+      customAttributeNotes: {
+        'Bloodline Magic': 'Summons a massive shadow Cerberus to patrol and subdue threats.',
+        'Familiar Form': 'Forced into this form whenever summoned by Iruma’s demon-crest seal.',
+        'Strictness Rating': 'Feared as the Guard Dog of Babyls, yet secretly shields the Misfits.',
+        'Bound as Iruma’s Familiar': 'Accidentally bound when Iruma used Sullivan’s demon-crest parchment.'
       },
       coordinates: { x: 390, y: 380 }
     } as Character,
