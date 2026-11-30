@@ -6,13 +6,14 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (05:17)
+> Last updated: 2026-11-30 (05:44)
 
 ---
 
 ## 🔜 Next Quest
 
 Ideas for follow-up (not yet requested):
+- Clean up Document Settings (`EntityEditor.tsx`) based on the Image 1 audit (remove/rework `Archetype / Template`, fix `Accent / Sigil Color` thin bar, hide `Dead/Fallen/Ruined` on non-applicable types)
 - `attr:key=value` range filtering for meter-typed attributes in sidebar search
 - Export: include Blood Type + Typology fields in `exportUtils.ts` markdown/HTML output for characters
 - Enrich `mairimashitaWorld.ts` with Blood Type, MBTI, Enneagram, Socionics, Temperament, Zodiac values per character
@@ -20,6 +21,14 @@ Ideas for follow-up (not yet requested):
 ---
 
 ## ✅ Done
+
+- **feat: UI consistency rule, auto-scaling MarkdownEditor & categorized Custom Attributes (`OPENWOLF.md`, `cerebrum.md`, `CharacterSpecificsViewer.tsx`, `MarkdownEditor.tsx`, `CustomAttributesEditor.tsx`, `CustomAttributeGrid.tsx`, `EntityViewer.tsx`, `CharacterStatBlock.tsx`, `EntityQuickInfobox.tsx`, `customAttributeUtils.ts`) (2026-11-30)**:
+  - Added mandatory UI & Presentation Craft rule to `.wolf/OPENWOLF.md` and `.wolf/cerebrum.md` (uniform typography, canonical components, smart space usage).
+  - Unified Personality & Typology typography in `CharacterSpecificsViewer.tsx` to match Vital Records (`text-sm`, same 2-col grid and border-b style).
+  - Updated `MarkdownEditor.tsx` so both edit textarea and preview pane auto-scale to content (`min-h-[88px]`) instead of leaving a fixed `h-72` blank box.
+  - Overhauled Custom Attributes: removed all sidebar pinning (`CharacterStatBlock.tsx`, `EntityQuickInfobox.tsx`), added per-attribute Section Category assignment (`vitals`, `psychology`, `interpersonal`, `affiliations`, `inventory`, `lore`, or default `custom`), optional note/context, visual format pills, and Meter Max input.
+  - Created shared `CustomAttributeGrid.tsx` and wired categorized attributes into `CharacterSpecificsViewer.tsx` and `EntityViewer.tsx`.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (126/126 passing across 28 test files), `npm run build` (clean).
 
 - **feat: typed custom attrs, typology vitals & per-realm sidebar toggle (`customAttributeUtils.ts`, `sidebarVitalsUtils.ts`, `CustomAttributesEditor.tsx`, `CharacterSpecifics.tsx`, `CharacterSpecificsViewer.tsx`, `CharacterStatBlock.tsx`, `EntityViewer.tsx`, `EntityQuickInfobox.tsx`, `types.ts`, `fieldVisibilityUtils.ts`, `useWorldStore.ts`) (2026-11-30) — commit `a6bcb00`**:
   - Typed custom attributes (text/number/tag/boolean): meter progress bars, tag pills, boolean badges, `[[Entity]]` clickable deep-links

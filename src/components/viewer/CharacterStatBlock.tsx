@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Maximize2, Printer, SlidersHorizontal, X, Pin, RotateCcw } from 'lucide-react';
+import { Users, Maximize2, Printer, SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 import { TaperedDivider, WikiStatRow, LinksDisplay, RadarChart, EmeraldGem, VectorFiligreeCorner } from '../ui';
 import { NexusImage } from '../ui/NexusImage';
 import { ExpandedImageModal } from '../ui/ExpandedImageModal';
@@ -12,11 +12,8 @@ import {
     SIDEBAR_VITAL_FIELDS,
     DEFAULT_SIDEBAR_CHARACTER_VITALS,
     isSidebarVitalEnabled,
-    toggleSidebarVital,
-    isCustomAttributePinned,
-    togglePinnedCustomAttribute
+    toggleSidebarVital
 } from '../../utils/sidebarVitalsUtils';
-import { getAttributeType, parseBooleanValue, parseMeterValue } from '../../utils/customAttributeUtils';
 
 interface CharacterStatBlockProps {
     entity: WorldEntity;
@@ -96,17 +93,6 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
         const speciesLinks = renderQuickLinks(speciesIds, linkCls);
         const occupationLinks = renderQuickLinks(occupationIds, linkCls);
         const showVital = (k: string) => isSidebarVitalEnabled(world, k);
-        const pinnedKeys = (world?.pinnedCustomAttributes || []).filter(
-            (k) => char.customAttributes && k in char.customAttributes && String(char.customAttributes[k]).trim() !== ''
-        );
-
-        const allCharacterAttrKeys = Array.from(
-            new Set(
-                allEntities
-                    .filter((e) => e.type === 'character' && e.customAttributes)
-                    .flatMap((e) => Object.keys(e.customAttributes || {}))
-            )
-        );
 
         return (
             <div className={`${
@@ -243,34 +229,6 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                         <span className={valCls}>{char.zodiac}</span>
                     </div>
                 )}
-                {pinnedKeys.map((attrKey) => {
-                    const rawVal = char.customAttributes![attrKey];
-                    const attrType = getAttributeType(char, world, attrKey);
-                    const meter = attrType === 'number' ? parseMeterValue(rawVal) : null;
-                    const boolVal = attrType === 'boolean' ? parseBooleanValue(rawVal) : false;
-
-                    return (
-                        <div key={attrKey} className={`flex items-baseline justify-between gap-2 py-1.5 ${rowBorder}`}>
-                            <span className={`${labelCls} flex items-center gap-1`}>
-                                <Pin size={9} className="opacity-60" /> {attrKey}
-                            </span>
-                            {attrType === 'boolean' ? (
-                                <span className={`text-[10px] font-bold ${boolVal ? 'text-emerald-400' : 'opacity-60'}`}>
-                                    {boolVal ? '✓ Yes' : '✗ No'}
-                                </span>
-                            ) : meter ? (
-                                <div className="text-right min-w-[70px]">
-                                    <span className={valCls}>{rawVal}</span>
-                                    <div className="w-full h-1 rounded-full bg-black/40 overflow-hidden mt-0.5">
-                                        <div className="h-full bg-amber-400 rounded-full" style={{ width: `${meter.percent}%` }} />
-                                    </div>
-                                </div>
-                            ) : (
-                                <span className={valCls}>{rawVal}</span>
-                            )}
-                        </div>
-                    );
-                })}
 
                 {/* Per-Realm Sidebar Vitals Config Modal */}
                 {showVitalsConfig && (
@@ -360,35 +318,6 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                                         })}
                                     </div>
                                 </div>
-
-                                {allCharacterAttrKeys.length > 0 && (
-                                    <div>
-                                        <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1.5 flex items-center gap-1">
-                                            <Pin size={10} /> Pinned Custom Attributes
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-1.5">
-                                            {allCharacterAttrKeys.map(attrKey => {
-                                                const pinned = isCustomAttributePinned(world, attrKey);
-                                                return (
-                                                    <label
-                                                        key={attrKey}
-                                                        className="flex items-center gap-2 p-1.5 rounded-lg border border-current/10 hover:border-current/25 cursor-pointer text-xs font-mono"
-                                                    >
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={pinned}
-                                                            onChange={() => setWorld(prev => ({
-                                                                ...prev,
-                                                                pinnedCustomAttributes: togglePinnedCustomAttribute(prev, attrKey)
-                                                            }))}
-                                                        />
-                                                        <span className="truncate">{attrKey}</span>
-                                                    </label>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
                             </div>
 
                             <div className="flex items-center justify-between pt-2 border-t border-current/15">
@@ -396,8 +325,7 @@ export const CharacterStatBlock = ({ entity, allEntities, onNavigate, hideName =
                                     type="button"
                                     onClick={() => setWorld(prev => ({
                                         ...prev,
-                                        sidebarCharacterVitals: [...DEFAULT_SIDEBAR_CHARACTER_VITALS],
-                                        pinnedCustomAttributes: []
+                                        sidebarCharacterVitals: [...DEFAULT_SIDEBAR_CHARACTER_VITALS]
                                     }))}
                                     className="inline-flex items-center gap-1.5 text-[11px] opacity-70 hover:opacity-100 cursor-pointer"
                                 >

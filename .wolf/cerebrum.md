@@ -44,6 +44,10 @@ budget_tokens: 2000
 
 ## Strict Multi-Theme & Prose Contrast Rules (MANDATORY)
 
+- **UI & Presentation Craft — Uniform Typography & Canonical Components (MANDATORY — 2026-11-30):**
+  - Never mix font sizes (`text-xs` vs `text-sm`), font families (`font-mono` vs `font-serif`), or ad-hoc `<span>` layouts inside the same card or section. Sibling fields (such as Vital Records and Personality & Typology) MUST use identical font sizes, weights, and row styling (`FieldRow` or matching `text-sm` row style).
+  - Always put genuine effort into UI layout, alignment, smart space usage (e.g., auto-sizing textareas/previews to content instead of leaving giant blank boxes), and visual polish.
+
 - **Scrollbar Elimination on Overflow Containers (MANDATORY — 2026-11-22):**
   - Never use `overflow-x-auto` or `overflow-y-auto` on compact UI containers (like the top navigation ribbon, dossier tabs, or toolbars) without `.no-scrollbar` and `.custom-scrollbar-hidden`.
   - Always enforce `scrollbar-width: none !important` and `::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }` in `index.css` so native Windows WebView2 never renders an ugly grey slider track over the UI.

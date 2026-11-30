@@ -3,6 +3,9 @@ import {
   parseMeterValue,
   parseBooleanValue,
   getAttributeType,
+  getAvailableAttributeCategories,
+  getAttributeCategory,
+  getAttributesForCategory,
   renameCustomAttributeAcrossWorld
 } from './customAttributeUtils';
 import { WorldData } from '../types';
@@ -70,5 +73,31 @@ describe('customAttributeUtils', () => {
     expect(renamed.entities[1].customAttributes).toEqual({ 'Demon Rank': 'Daleth' });
     expect(renamed.customAttributeTemplates?.character?.[0].key).toBe('Demon Rank');
     expect(renamed.pinnedCustomAttributes).toEqual(['Demon Rank']);
+  });
+
+  it('resolves and filters custom attributes by viewer section category', () => {
+    const cats = getAvailableAttributeCategories('character');
+    expect(cats.some(c => c.id === 'vitals')).toBe(true);
+    expect(cats.some(c => c.id === 'interpersonal')).toBe(true);
+    expect(cats[0].id).toBe('custom');
+
+    const entity = {
+      type: 'character' as const,
+      customAttributes: {
+        'Demon Rank': 'He (5)',
+        'Soulmate Pact': 'Clara',
+        'Favorite Snack': 'Hellberries'
+      },
+      customAttributeCategories: {
+        'Demon Rank': 'vitals',
+        'Soulmate Pact': 'interpersonal'
+      }
+    };
+
+    expect(getAttributeCategory(entity, undefined, 'Demon Rank')).toBe('vitals');
+    expect(getAttributeCategory(entity, undefined, 'Favorite Snack')).toBe('custom');
+    expect(getAttributesForCategory(entity, undefined, 'vitals')).toEqual([['Demon Rank', 'He (5)']]);
+    expect(getAttributesForCategory(entity, undefined, 'interpersonal')).toEqual([['Soulmate Pact', 'Clara']]);
+    expect(getAttributesForCategory(entity, undefined, 'custom')).toEqual([['Favorite Snack', 'Hellberries']]);
   });
 });

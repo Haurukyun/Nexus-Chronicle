@@ -44,3 +44,9 @@ Before wrapping up: update `.wolf/STATUS.md`, and record any learnings or bugs f
 - `/designqc`: screenshot-based design review of the running app .
 - `/reframe`: UI framework selection, migration, and anti-generic design audits.
 - `/security-audit`: security review of the project.
+
+## UI & Presentation Craft (MANDATORY)
+
+- **Visual consistency:** Never mix font families (`font-mono` vs `font-serif` vs `font-sans`), font sizes (`text-xs` vs `text-sm`), or weights within the same card or sibling rows. All fields inside a section must share the exact same typography, spacing, and row component (`FieldRow`, `ViewerSectionCard`, etc.).
+- **Reuse canonical components:** Never hand-roll ad-hoc `<span>` or `<div>` field layouts when a canonical component exists.
+- **Smart space & polish:** Put real effort into UI alignment, padding, and proportions. Avoid oversized fixed-height boxes when content is short, and avoid cramped/mismatched sub-sections. Always verify across themes (`royal-codex`, `wiki`, `sovereign`, `grand-voyager`).

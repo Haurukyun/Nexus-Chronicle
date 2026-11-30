@@ -334,10 +334,14 @@ export const EntityEditor = ({ entity, allEntities, onSave, onCancel, onCreateNe
                             <CustomAttributesEditor
                                 attributes={entity.customAttributes || {}}
                                 attributeTypes={entity.customAttributeTypes || {}}
-                                onChange={(attrs, types) => onUpdate({
+                                attributeCategories={entity.customAttributeCategories || {}}
+                                attributeNotes={entity.customAttributeNotes || {}}
+                                onChange={(attrs, types, categories, notes) => onUpdate({
                                     ...entity,
                                     customAttributes: attrs,
-                                    ...(types !== undefined ? { customAttributeTypes: types } : {})
+                                    ...(types !== undefined ? { customAttributeTypes: types } : {}),
+                                    ...(categories !== undefined ? { customAttributeCategories: categories } : {}),
+                                    ...(notes !== undefined ? { customAttributeNotes: notes } : {})
                                 })}
                                 themeId={themeId}
                                 entityType={entity.type}

@@ -5,6 +5,96 @@ export type CustomAttributeType = 'text' | 'number' | 'tag' | 'boolean';
 export interface CustomAttributeTemplate {
     key: string;
     type?: CustomAttributeType;
+    category?: string;
+}
+
+export interface AttributeCategoryOption {
+    id: string;
+    label: string;
+}
+
+/**
+ * Returns the available viewer section categories a custom attribute can be placed under
+ * for a given entity type. `'custom'` is always the default fallback section.
+ */
+export function getAvailableAttributeCategories(entityType?: EntityType): AttributeCategoryOption[] {
+    const base: AttributeCategoryOption[] = [
+        { id: 'custom', label: 'Custom Attributes (Default)' }
+    ];
+
+    if (entityType === 'character') {
+        return [
+            ...base,
+            { id: 'vitals', label: 'Vital Records' },
+            { id: 'psychology', label: 'Personality & Psychology' },
+            { id: 'interpersonal', label: 'Interpersonal Web' },
+            { id: 'affiliations', label: 'Affiliations & Connections' },
+            { id: 'inventory', label: 'Inventory & Conditions' },
+            { id: 'lore', label: 'Lore & Description' }
+        ];
+    }
+
+    if (entityType === 'location') {
+        return [
+            ...base,
+            { id: 'vitals', label: 'Geographic Vitals' },
+            { id: 'atmosphere', label: 'Atmosphere & Hazards' },
+            { id: 'governance', label: 'Governance & Economy' },
+            { id: 'lore', label: 'Lore & Description' }
+        ];
+    }
+
+    if (entityType === 'organization' || entityType === 'political' || entityType === 'religious' || entityType === 'magic' || entityType === 'science') {
+        return [
+            ...base,
+            { id: 'vitals', label: 'Faction / System Vitals' },
+            { id: 'laws', label: 'Laws, Tenets & Identity' },
+            { id: 'lore', label: 'Lore & Description' }
+        ];
+    }
+
+    if (entityType === 'item' || entityType === 'ability' || entityType === 'tech') {
+        return [
+            ...base,
+            { id: 'vitals', label: 'Core Specifications' },
+            { id: 'laws', label: 'Mechanics & Limitations' },
+            { id: 'lore', label: 'Lore & Description' }
+        ];
+    }
+
+    return [
+        ...base,
+        { id: 'vitals', label: 'Overview & Vitals' },
+        { id: 'lore', label: 'Lore & Description' }
+    ];
+}
+
+export function getAttributeCategory(
+    entity: Pick<WorldEntity, 'type' | 'customAttributeCategories'>,
+    world: Pick<WorldData, 'customAttributeTemplates'> | undefined,
+    key: string
+): string {
+    const explicit = entity.customAttributeCategories?.[key];
+    if (explicit) return explicit;
+    const tpl = world?.customAttributeTemplates?.[entity.type]?.find(
+        (t) => t.key.toLowerCase() === key.toLowerCase()
+    );
+    return tpl?.category || 'custom';
+}
+
+export function getAttributesForCategory(
+    entity: Pick<WorldEntity, 'type' | 'customAttributes' | 'customAttributeCategories'>,
+    world: Pick<WorldData, 'customAttributeTemplates'> | undefined,
+    categoryId: string
+): Array<[string, string]> {
+    if (!entity.customAttributes) return [];
+    const validIds = new Set(getAvailableAttributeCategories(entity.type).map((c) => c.id));
+    return Object.entries(entity.customAttributes).filter(([key, val]) => {
+        if (val === undefined || val === null || String(val).trim() === '') return false;
+        const resolved = getAttributeCategory(entity, world, key);
+        const normalized = validIds.has(resolved) ? resolved : 'custom';
+        return normalized === categoryId;
+    });
 }
 
 export function getAttributeType(
@@ -66,10 +156,26 @@ export function renameCustomAttributeAcrossWorld(
             delete nextTypes[oldKey];
         }
 
+        let nextCategories = ent.customAttributeCategories;
+        if (nextCategories && oldKey in nextCategories) {
+            nextCategories = { ...nextCategories };
+            nextCategories[trimmedNew] = nextCategories[oldKey];
+            delete nextCategories[oldKey];
+        }
+
+        let nextNotes = ent.customAttributeNotes;
+        if (nextNotes && oldKey in nextNotes) {
+            nextNotes = { ...nextNotes };
+            nextNotes[trimmedNew] = nextNotes[oldKey];
+            delete nextNotes[oldKey];
+        }
+
         return {
             ...ent,
             customAttributes: nextAttrs,
-            ...(nextTypes ? { customAttributeTypes: nextTypes } : {})
+            ...(nextTypes ? { customAttributeTypes: nextTypes } : {}),
+            ...(nextCategories ? { customAttributeCategories: nextCategories } : {}),
+            ...(nextNotes ? { customAttributeNotes: nextNotes } : {})
         };
     });
 

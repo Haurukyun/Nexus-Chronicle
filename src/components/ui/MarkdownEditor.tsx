@@ -28,7 +28,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     allEntities,
     onNavigate,
     placeholder = 'Write your lore here... Use [[Entity Name]] to link entities, **bold**, *italic*, # Heading',
-    minHeight = 'h-72',
+    minHeight = 'min-h-[88px]',
     label,
     defaultMode = 'preview',
 }) => {
@@ -146,6 +146,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         detectWikilink();
     }, [value, detectWikilink]);
 
+    // Auto-scale textarea height to its content so short descriptions don't leave giant blank space
+    useEffect(() => {
+        const ta = textareaRef.current;
+        if (!ta || mode === 'preview') return;
+        ta.style.height = 'auto';
+        const nextHeight = Math.max(88, ta.scrollHeight);
+        ta.style.height = `${nextHeight}px`;
+    }, [value, mode]);
+
     const applyWikilink = useCallback((entity: WikiSuggestion) => {
         const ta = textareaRef.current;
         if (!ta) return;
@@ -254,7 +263,8 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                     <div className={`relative flex-1 ${mode === 'split' ? 'border-r' : ''} ${isRoyal ? 'border-[#c8a96e]/40' : isWikiMode ? 'border-[#d4c8af]' : 'border-slate-700'}`}>
                         <textarea
                             ref={textareaRef}
-                            className={`w-full ${minHeight} px-5 py-4 text-sm leading-relaxed font-mono outline-none resize-none ${bg} transition-colors ${borderFocus}`}
+                            rows={3}
+                            className={`w-full ${minHeight} px-5 py-4 text-sm leading-relaxed font-mono outline-none resize-none overflow-hidden ${bg} transition-colors ${borderFocus}`}
                             placeholder={placeholder}
                             value={value}
                             onChange={handleChange}
@@ -305,7 +315,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                 {/* Preview pane */}
                 {(mode === 'preview' || mode === 'split') && (
                     <div 
-                        className={`flex-1 ${minHeight} overflow-y-auto px-5 py-4 ${previewBg} ${mode === 'preview' ? 'cursor-text group/preview relative' : ''}`}
+                        className={`flex-1 ${minHeight} px-5 py-4 ${previewBg} ${mode === 'preview' ? 'cursor-text group/preview relative' : ''}`}
                         onClick={(e) => {
                             if ((e.target as HTMLElement).closest('a, button')) return;
                             if (mode === 'preview') {

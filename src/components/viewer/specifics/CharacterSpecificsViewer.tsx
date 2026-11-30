@@ -6,6 +6,8 @@ import { BulletListDisplay } from '../BulletListDisplay';
 import { useWorldStore } from '../../../store/useWorldStore';
 import { shouldHideEmptyFields, isFieldVisible, isFieldValueEmpty, hasAnyContent } from '../../../utils/fieldVisibilityUtils';
 import { getActiveGenreTemplate, getGenreFieldLabel } from '../../../utils/genreTemplates';
+import { getAttributesForCategory } from '../../../utils/customAttributeUtils';
+import { CustomAttributeGrid } from '../CustomAttributeGrid';
 
 interface Props {
     entity: Character;
@@ -79,6 +81,12 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
     const hasTypology =
         show('typology') && hasAnyContent(entity.mbti, entity.enneagram, entity.socionics, entity.temperament, entity.zodiac);
 
+    const vitalsCustomAttrs = getAttributesForCategory(entity, world, 'vitals');
+    const psychologyCustomAttrs = getAttributesForCategory(entity, world, 'psychology');
+    const inventoryCustomAttrs = getAttributesForCategory(entity, world, 'inventory');
+    const interpersonalCustomAttrs = getAttributesForCategory(entity, world, 'interpersonal');
+    const affiliationsCustomAttrs = getAttributesForCategory(entity, world, 'affiliations');
+
     const hasVitals =
         (show('titles') && !isFieldValueEmpty(entity.titles)) ||
         (show('ethnicity') && !isFieldValueEmpty(entity.ethnicity)) ||
@@ -87,7 +95,8 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
         (show('residence') && (!isFieldValueEmpty(entity.pairedCurrentLocationNew) || Boolean((entity as any).placeOfResidence))) ||
         (show('birthDate') && !isFieldValueEmpty(entity.birthDate)) ||
         (show('demise') && isDeceased && (!isFieldValueEmpty(entity.deathDate || (entity as any).dateOfDeath) || !isFieldValueEmpty(entity.pairedDemiseLocationNew))) ||
-        hasTypology;
+        hasTypology ||
+        vitalsCustomAttrs.length > 0;
 
     return (
         <div className="space-y-6">
@@ -148,41 +157,23 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                             </>
                         )}
                         {hasTypology && (
-                            <div className="md:col-span-2 mt-2 pt-2 border-t border-[#c8a96e]/35">
-                                <div className="text-[10px] font-black uppercase tracking-widest text-[#70121e] mb-2">
-                                    Personality & Typology
+                            <div className="md:col-span-2 mt-2 pt-3 border-t border-[#c8a96e]/35">
+                                <div className="text-xs font-serif font-bold uppercase tracking-wider text-[#70121e] mb-2.5">
+                                    Personality &amp; Typology
                                 </div>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2">
-                                    {!isFieldValueEmpty(entity.mbti) && (
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">MBTI:</span>
-                                            <span className="text-[#3d271d] text-xs font-mono font-bold">{entity.mbti}</span>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+                                    {[
+                                        { label: 'MBTI', val: entity.mbti },
+                                        { label: 'Enneagram', val: entity.enneagram },
+                                        { label: 'Socionics', val: entity.socionics },
+                                        { label: 'Temperament', val: entity.temperament },
+                                        { label: 'Zodiac', val: entity.zodiac },
+                                    ].filter(f => !isFieldValueEmpty(f.val)).map(f => (
+                                        <div key={f.label} className="flex items-baseline gap-2.5 border-b border-[#c8a96e]/20 pb-1.5">
+                                            <span className="font-bold text-[#2b1810] text-sm shrink-0">{f.label}:</span>
+                                            <span className="text-[#3d271d] text-sm font-medium min-w-0 break-words">{f.val}</span>
                                         </div>
-                                    )}
-                                    {!isFieldValueEmpty(entity.enneagram) && (
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Enneagram:</span>
-                                            <span className="text-[#3d271d] text-xs font-mono font-bold">{entity.enneagram}</span>
-                                        </div>
-                                    )}
-                                    {!isFieldValueEmpty(entity.socionics) && (
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Socionics:</span>
-                                            <span className="text-[#3d271d] text-xs font-mono font-bold">{entity.socionics}</span>
-                                        </div>
-                                    )}
-                                    {!isFieldValueEmpty(entity.temperament) && (
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Temperament:</span>
-                                            <span className="text-[#3d271d] text-xs font-medium">{entity.temperament}</span>
-                                        </div>
-                                    )}
-                                    {!isFieldValueEmpty(entity.zodiac) && (
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="font-bold text-[#2b1810] text-xs shrink-0">Zodiac:</span>
-                                            <span className="text-[#3d271d] text-xs font-medium">{entity.zodiac}</span>
-                                        </div>
-                                    )}
+                                    ))}
                                 </div>
                             </div>
                         )}
@@ -196,10 +187,10 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                         {show('demise') && !isFieldValueEmpty(entity.deathDate) && <FieldRow label="Death" value={entity.deathDate} />}
                         {hasTypology && (
                             <div className="col-span-full mt-2 pt-3 border-t border-current/10">
-                                <div className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-2">
-                                    Personality & Typology
+                                <div className="text-xs font-bold uppercase tracking-wider opacity-70 mb-2.5">
+                                    Personality &amp; Typology
                                 </div>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
                                     {!isFieldValueEmpty(entity.mbti) && <FieldRow label="MBTI" value={entity.mbti} />}
                                     {!isFieldValueEmpty(entity.enneagram) && <FieldRow label="Enneagram" value={entity.enneagram} />}
                                     {!isFieldValueEmpty(entity.socionics) && <FieldRow label="Socionics" value={entity.socionics} />}
@@ -221,6 +212,28 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                             )}
                         </div>
                         )}
+                    </div>
+                )}
+                {vitalsCustomAttrs.length > 0 && (
+                    <div className={`mt-3 pt-3 border-t ${isRoyal ? 'border-[#c8a96e]/30' : 'border-current/10'}`}>
+                        <CustomAttributeGrid
+                            entries={vitalsCustomAttrs}
+                            entity={entity}
+                            world={world}
+                            allEntities={allEntities}
+                            onNavigate={onNavigate}
+                        />
+                    </div>
+                )}
+                {inventoryCustomAttrs.length > 0 && (
+                    <div className={`mt-4 pt-4 border-t ${isRoyal ? 'border-[#c8a96e]/30' : 'border-current/10'}`}>
+                        <CustomAttributeGrid
+                            entries={inventoryCustomAttrs}
+                            entity={entity}
+                            world={world}
+                            allEntities={allEntities}
+                            onNavigate={onNavigate}
+                        />
                     </div>
                 )}
             </ViewerSectionCard>
@@ -297,8 +310,9 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                             </ViewerSectionCard>
                         )}
 
-                        {show('motivations') && hasAnyContent(entity.motivations, entity.flawsAndFears, entity.mannerisms) && (
+                        {( (show('motivations') && hasAnyContent(entity.motivations, entity.flawsAndFears, entity.mannerisms)) || psychologyCustomAttrs.length > 0 ) && (
                             <ViewerSectionCard id="section-psychology" title="Motivations, Flaws & Mannerisms">
+                                {show('motivations') && hasAnyContent(entity.motivations, entity.flawsAndFears, entity.mannerisms) && (
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     {hasAnyContent(entity.motivations) && (
                                         <div>
@@ -319,6 +333,18 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                                         </div>
                                     )}
                                 </div>
+                                )}
+                                {psychologyCustomAttrs.length > 0 && (
+                                    <div className={show('motivations') && hasAnyContent(entity.motivations, entity.flawsAndFears, entity.mannerisms) ? `mt-4 pt-4 border-t ${isRoyal ? 'border-[#c8a96e]/30' : 'border-current/10'}` : ''}>
+                                        <CustomAttributeGrid
+                                            entries={psychologyCustomAttrs}
+                                            entity={entity}
+                                            world={world}
+                                            allEntities={allEntities}
+                                            onNavigate={onNavigate}
+                                        />
+                                    </div>
+                                )}
                             </ViewerSectionCard>
                         )}
                     </>
@@ -346,7 +372,7 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                         hasAnyResolved(entity.pairedConditionsNegative) ||
                         hasAnyResolved(entity.pairedConditionsOther)
                     ));
-                if (!hasTextItems && !hasLinks) return null;
+                if (!hasTextItems && !hasLinks && inventoryCustomAttrs.length === 0) return null;
                 return (
             <ViewerSectionCard id="section-inventory" title="Inventory & Conditions">
                 {isRoyal ? (
@@ -483,6 +509,17 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                         </div>
                     </div>
                 )}
+                {inventoryCustomAttrs.length > 0 && (
+                    <div className={`mt-4 pt-4 border-t ${isRoyal ? 'border-[#c8a96e]/30' : 'border-current/10'}`}>
+                        <CustomAttributeGrid
+                            entries={inventoryCustomAttrs}
+                            entity={entity}
+                            world={world}
+                            allEntities={allEntities}
+                            onNavigate={onNavigate}
+                        />
+                    </div>
+                )}
             </ViewerSectionCard>
                 );
             })()}
@@ -493,7 +530,7 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                 const enemies = [...new Set([...(entity.enemydResCharacter || []), ...(backlinks?.enemies || [])])];
                 const complicated = [...new Set([...(entity.complicatedResCharacter || []), ...(backlinks?.complicated || [])])];
                 const hasInterpersonal = [effectiveParentIds, effectiveChildIds, relatives, friends, enemies, complicated]
-                    .some(arr => arr.some(id => allEntities.some(e => e.id === id)));
+                    .some(arr => arr.some(id => allEntities.some(e => e.id === id))) || interpersonalCustomAttrs.length > 0;
                 if (!hasInterpersonal) return null;
                 return (
             <ViewerSectionCard id="section-interpersonal" title="Interpersonal Web">
@@ -505,6 +542,17 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     <LinksDisplay label="Enemies" ids={enemies} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="enemydResCharacter" allRelationalNotes={entity.relationalNotes} />
                     <LinksDisplay label="Complicated" ids={complicated} all={allEntities} onNav={onNavigate} wikiStyle="tag" fieldKey="complicatedResCharacter" allRelationalNotes={entity.relationalNotes} />
                 </div>
+                {interpersonalCustomAttrs.length > 0 && (
+                    <div className={`mt-4 pt-4 border-t ${isRoyal ? 'border-[#c8a96e]/30' : 'border-current/10'}`}>
+                        <CustomAttributeGrid
+                            entries={interpersonalCustomAttrs}
+                            entity={entity}
+                            world={world}
+                            allEntities={allEntities}
+                            onNavigate={onNavigate}
+                        />
+                    </div>
+                )}
             </ViewerSectionCard>
                 );
             })()}
@@ -518,7 +566,7 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                 const eventIds = entity.pairedEvent || [];
                 const cultureIds = entity.relatedCultures || [];
                 const hasAffiliations = [polIds, orgIds, relIds, magIds, techIds, eventIds, cultureIds]
-                    .some(arr => arr.some(id => allEntities.some(e => e.id === id)));
+                    .some(arr => arr.some(id => allEntities.some(e => e.id === id))) || affiliationsCustomAttrs.length > 0;
                 if (!hasAffiliations) return null;
                 return (
             <ViewerSectionCard id="section-affiliations" title="Affiliations & Connections">
@@ -531,6 +579,17 @@ export const CharacterSpecificsViewer: React.FC<Props> = ({ entity, allEntities,
                     <LinksDisplay label="Took part in Events" ids={eventIds} all={allEntities} onNav={onNavigate} />
                     <LinksDisplay label="Connected Cultures/Art" ids={cultureIds} all={allEntities} onNav={onNavigate} />
                 </div>
+                {affiliationsCustomAttrs.length > 0 && (
+                    <div className={`mt-4 pt-4 border-t ${isRoyal ? 'border-[#c8a96e]/30' : 'border-current/10'}`}>
+                        <CustomAttributeGrid
+                            entries={affiliationsCustomAttrs}
+                            entity={entity}
+                            world={world}
+                            allEntities={allEntities}
+                            onNavigate={onNavigate}
+                        />
+                    </div>
+                )}
             </ViewerSectionCard>
                 );
             })()}

@@ -99,6 +99,8 @@ export interface BaseEntity {
   // Freeform custom attributes for flexible lore data (key-value pairs)
   customAttributes?: Record<string, string>;
   customAttributeTypes?: Record<string, 'text' | 'number' | 'tag' | 'boolean'>;
+  customAttributeCategories?: Record<string, string>;
+  customAttributeNotes?: Record<string, string>;
 
   // UI state & compatibility aliases
   isFinished?: boolean;
@@ -1207,7 +1209,7 @@ export interface WorldData {
   hiddenFields?: Partial<Record<EntityType, string[]>>;
   genreTemplate?: 'fantasy' | 'scifi' | 'modern' | 'horror' | 'universal';
   customSuggestions?: Partial<Record<EntityType, string[]>>;
-  customAttributeTemplates?: Partial<Record<EntityType, Array<{ key: string; type?: 'text' | 'number' | 'tag' | 'boolean' }>>>;
+  customAttributeTemplates?: Partial<Record<EntityType, Array<{ key: string; type?: 'text' | 'number' | 'tag' | 'boolean'; category?: string }>>>;
   sidebarCharacterVitals?: string[];
   pinnedCustomAttributes?: string[];
 }

@@ -254,10 +254,14 @@ export const useWorldStore = create<WorldStore>()(
                 const templateList = world.customAttributeTemplates?.[type] || [];
                 const seededCustomAttributes: Record<string, string> = {};
                 const seededCustomAttributeTypes: Record<string, 'text' | 'number' | 'tag' | 'boolean'> = {};
+                const seededCustomAttributeCategories: Record<string, string> = {};
                 for (const tpl of templateList) {
                     seededCustomAttributes[tpl.key] = tpl.type === 'boolean' ? 'No' : '';
                     if (tpl.type && tpl.type !== 'text') {
                         seededCustomAttributeTypes[tpl.key] = tpl.type;
+                    }
+                    if (tpl.category && tpl.category !== 'custom') {
+                        seededCustomAttributeCategories[tpl.key] = tpl.category;
                     }
                 }
 
@@ -266,7 +270,8 @@ export const useWorldStore = create<WorldStore>()(
                     lastModified: Date.now(),
                     ...(templateList.length > 0 ? {
                         customAttributes: seededCustomAttributes,
-                        customAttributeTypes: seededCustomAttributeTypes
+                        customAttributeTypes: seededCustomAttributeTypes,
+                        customAttributeCategories: seededCustomAttributeCategories
                     } : {}),
                     isFinished: false,
                     orderNumber: "",
