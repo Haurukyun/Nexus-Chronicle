@@ -549,37 +549,54 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         {!showCharacterStatBlock && (
                             <EntityQuickInfobox entity={entity} parentEntity={parentEntity} themeId={themeId} layoutMode={layoutMode} onNavigate={onNavigate} onFocusMap={onFocusMap} />
                         )}
-
-                        {/* Custom Attributes */}
-                        {entity.customAttributes && Object.keys(entity.customAttributes).length > 0 && (
-                            <div id="section-attributes" className={`p-4 rounded-xl border space-y-2 ${
-                                themeId === 'royal-codex' ? 'bg-[#3f0d19] text-[#fef08a] border-[#c8a96e]/40' :
-                                isWiki ? 'bg-[#fdfcf0] text-[#2b1810] border-rose-300/40' :
-                                'bg-slate-900/40 text-slate-100 border-slate-800'
-                            }`}>
-                                <h4 className={`text-[10px] font-black uppercase tracking-widest border-b pb-2 ${
-                                    themeId === 'royal-codex' ? 'text-[#c8a96e]' :
-                                    isWiki ? 'text-[#b91c1c]' :
-                                    'text-[#fef08a]'
-                                }`}>
-                                    <Hash size={12} className="inline-block mr-1" /> Custom Attributes
-                                </h4>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {Object.entries(entity.customAttributes).map(([key, value]) => (
-                                        <div key={key} className="flex flex-col gap-0.5">
-                                            <span className={`text-[10px] font-mono font-bold ${themeId === 'royal-codex' ? 'text-[#e6c687]' : isWiki ? 'text-[#854d0e]' : 'text-[#fef08a]'}`}>
-                                                {key}
-                                            </span>
-                                            <span className={`text-[11px] ${themeId === 'royal-codex' ? 'text-[#fef08a]' : isWiki ? 'text-[#2b1810]' : 'text-slate-200'}`}>
-                                                {value}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
                     </>
+                )}
+
+                {/* Custom Attributes (All Themes) */}
+                {entity.customAttributes && Object.keys(entity.customAttributes).length > 0 && (
+                    <div id="section-attributes" className={`p-4 rounded-xl border space-y-2.5 ${
+                        isRoyal
+                            ? 'bg-[#fbf6ea] text-[#2b1810] border-[#c8a96e]/60 shadow-sm'
+                            : isWiki
+                                ? 'bg-[#fdfcf0] text-[#2b1810] border-[#d4c8af]'
+                                : isVoyager
+                                    ? 'bg-[#091617]/90 text-[#f5e9d0] border-[#2dd4bf]/30'
+                                    : 'bg-slate-900/40 text-slate-100 border-slate-800'
+                    }`}>
+                        <h4 className={`text-[10px] font-black uppercase tracking-widest border-b pb-2 flex items-center gap-1.5 ${
+                            isRoyal
+                                ? 'text-[#70121e] border-[#c8a96e]/35 font-serif'
+                                : isWiki
+                                    ? 'text-[#b91c1c] border-[#d4c8af]'
+                                    : isVoyager
+                                        ? 'text-[#2dd4bf] border-[#2dd4bf]/20'
+                                        : 'text-[#fef08a] border-slate-800'
+                        }`}>
+                            <Hash size={12} /> Custom Attributes
+                        </h4>
+                        <div className="divide-y divide-current/10">
+                            {Object.entries(entity.customAttributes).map(([key, value]) => (
+                                <div key={key} className="py-1.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-3">
+                                    <span className={`text-[11px] font-mono font-bold shrink-0 ${
+                                        isRoyal
+                                            ? 'text-[#70121e]'
+                                            : isWiki
+                                                ? 'text-[#854d0e]'
+                                                : isVoyager
+                                                    ? 'text-[#2dd4bf]'
+                                                    : 'text-[#fef08a]'
+                                    }`}>
+                                        {key}
+                                    </span>
+                                    <span className={`text-xs text-right break-words ${
+                                        isRoyal || isWiki ? 'text-[#2b1810]' : isVoyager ? 'text-[#f5e9d0]' : 'text-slate-200'
+                                    }`}>
+                                        {value || '—'}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 )}
             </aside>
         </div>

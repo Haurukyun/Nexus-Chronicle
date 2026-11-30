@@ -579,16 +579,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     const templates = Array.isArray(entity.docTemplate) ? entity.docTemplate : [entity.docTemplate];
                     return templates.some(t => t?.toLowerCase().includes(searchTemp));
                 }
+                if (token.startsWith('attr:')) {
+                    const attrTerm = token.slice(5);
+                    if (!entity.customAttributes) return false;
+                    if (attrTerm.includes('=')) {
+                        const [k, v] = attrTerm.split('=');
+                        return Object.entries(entity.customAttributes).some(([key, val]) =>
+                            key.toLowerCase().includes(k) && String(val).toLowerCase().includes(v)
+                        );
+                    }
+                    return Object.entries(entity.customAttributes).some(([key, val]) =>
+                        key.toLowerCase().includes(attrTerm) || String(val).toLowerCase().includes(attrTerm)
+                    );
+                }
                 if (token === 'is:finished' || token === 'is:completed') return isFin;
                 if (token === 'is:minor') return isMin;
                 if (token === 'is:dead' || token === 'is:deceased' || token === 'is:fallen') return isDead;
                 if (token === 'is:alive' || token === 'is:living') return !isDead;
                 if (token === 'is:cat' || token === 'is:category' || token === 'is:folder') return isCat;
+                const attrMatch = entity.customAttributes
+                    ? Object.entries(entity.customAttributes).some(([k, v]) => k.toLowerCase().includes(token) || String(v).toLowerCase().includes(token))
+                    : false;
                 return (
                     entity.name.toLowerCase().includes(token) ||
                     aliases.some(n => n.toLowerCase().includes(token)) ||
                     entity.description?.toLowerCase().includes(token) ||
-                    entity.tags?.some(t => t.toLowerCase().includes(token))
+                    entity.tags?.some(t => t.toLowerCase().includes(token)) ||
+                    attrMatch
                 );
             });
         });

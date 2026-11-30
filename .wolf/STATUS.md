@@ -6,11 +6,25 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-29 (07:22)
+> Last updated: 2026-11-30 (04:50)
 
 ---
 
 ## ✅ Done
+
+- **fix: overhaul Custom Attributes editor, viewer, search & export (`CustomAttributesEditor.tsx`, `EntityEditor.tsx`, `EntityViewer.tsx`, `Sidebar.tsx`, `exportUtils.ts`) (2026-11-30)**:
+  - **Fixed invisible Custom Attributes in Royal Codex & Wiki Viewers (`EntityViewer.tsx`)**:
+    - Moved the Custom Attributes card outside the theme-specific branch so it renders consistently across all 4 themes (`royal-codex`, `wiki`, `grand-voyager`, `sovereign`) with `id="section-attributes"` jump-nav support.
+  - **Replaced broken inline editor with `CustomAttributesEditor.tsx`**:
+    - Fixed key-replacement bug (editing now exposes both Key and Value inputs side-by-side and preserves order on key rename).
+    - Added working drag-and-drop and Up/Down reordering buttons.
+    - Added 100% local Realm Key Suggestions (`Reuse from Realm` chips + `<datalist>` autocomplete) derived from existing `customAttributes` across the realm, prioritizing same-category keys.
+    - Added `Enter`/`Escape` keyboard handling and `type="button"` guards.
+  - **Sidebar Search & Export Integration**:
+    - Added `attr:key` / `attr:key=value` filter syntax and general attribute search to `Sidebar.tsx`.
+    - Included Custom Attributes in Markdown and HTML exports in `exportUtils.ts`.
+  - Added unit tests in `src/components/editor/CustomAttributesEditor.test.tsx` (2 tests).
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (118/118 passing across 26 test files), `npm run build` (clean).
 
 - **refactor: merge WikiInfobox into EntityQuickInfobox & remove WikiInfobox.tsx (`EntityQuickInfobox.tsx`, `EntityViewer.tsx`, `src/components/viewer/index.ts`, `WikiInfobox.tsx` deleted) (2026-11-29)**:
   - Added `wiki` layout styling, `ExpandedImageModal` full-screen portrait preview, and location-only `Atlas` coordinate jump button to `EntityQuickInfobox.tsx`.

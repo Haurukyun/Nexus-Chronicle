@@ -158,6 +158,16 @@ export function generateEntityMarkdown(entity: WorldEntity, allEntities: WorldEn
         bodyLines.push('');
     }
 
+    // Custom Attributes
+    if (entity.customAttributes && Object.keys(entity.customAttributes).length > 0) {
+        bodyLines.push('## Custom Attributes');
+        bodyLines.push('');
+        Object.entries(entity.customAttributes).forEach(([k, v]) => {
+            bodyLines.push(`- **${k}:** ${v}`);
+        });
+        bodyLines.push('');
+    }
+
     // Folder contents if category
     if (isCategory) {
         const children = allEntities.filter(e => e.parentId === entity.id);
@@ -388,6 +398,23 @@ export function generateEntityHtml(
           <span class="rel-role">${escapeHtml(r.role)}</span>
           <span class="rel-name">${escapeHtml(r.name)}</span>
           ${r.note ? `<span class="rel-note">— "${escapeHtml(r.note)}"</span>` : ''}
+        </div>\n`;
+        });
+        html += `      </div>
+    </div>\n`;
+    }
+
+    // Custom Attributes in HTML
+    if (entity.customAttributes && Object.keys(entity.customAttributes).length > 0) {
+        html += `
+    <div class="card">
+      <h2>Custom Attributes</h2>
+      <div class="rel-list">
+`;
+        Object.entries(entity.customAttributes).forEach(([k, v]) => {
+            html += `        <div class="rel-item">
+          <span class="rel-role">${escapeHtml(k)}</span>
+          <span class="rel-name">${escapeHtml(v)}</span>
         </div>\n`;
         });
         html += `      </div>
