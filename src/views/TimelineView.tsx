@@ -21,6 +21,7 @@ import { AddMilestoneModal } from '../components/timeline/AddMilestoneModal';
 import { ManageCalendarModal } from '../components/timeline/ManageCalendarModal';
 import { TimelineInspectorCard, InspectedTimelineItem } from '../components/timeline/TimelineInspectorCard';
 import { AnnualCalendarView } from '../components/timeline/AnnualCalendarView';
+import { ChronosQuickAddModal, PlayheadYearModal } from '../components/timeline/TimelineQuickModals';
 
 interface TimelineViewProps {
     world: WorldData;
@@ -1288,7 +1289,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         <div className="h-full flex flex-col space-y-3.5 p-4 md:p-6 select-none overflow-hidden">
             {/* ── Top Header Bar ─────────────────────────────────────────────── */}
             <header className={`flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3.5 border-b shrink-0 ${
-                isWiki ? 'border-[#d4c8af]' : isRoyal ? 'border-[#c8a96e]/40' : 'border-white/[0.08]'
+                isWiki ? 'border-[#d4c8af]' : isRoyal ? 'border-[#c8a96e]/40' : isVoyager ? 'border-[#2dd4bf]/20' : 'border-slate-700/60'
             }`}>
                 <div className="flex items-center gap-3.5">
                     {/* Glowing Chronos Astrolabe Icon */}
@@ -1297,7 +1298,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         : isVoyager ? 'bg-[#2dd4bf]/10 border-[#2dd4bf]/30 text-[#2dd4bf] shadow-[0_0_25px_rgba(45,212,191,0.18)]'
                         : isRoyal   ? 'bg-[#70121e]/10 border-[#70121e]/30 text-[#70121e] shadow-md'
                         : isWiki    ? 'bg-red-700/10 border-red-700/30 text-red-700'
-                        :             'bg-white/5 border-white/20 text-current'
+                        :             'bg-white/5 border-slate-700 text-current'
                     }`}>
                         <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
                         <Compass className="animate-spin-slow" size={24} />
@@ -1317,7 +1318,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                 : isVoyager ? 'border-[#2dd4bf]/20 bg-[#2dd4bf]/5 text-[#2dd4bf]/80'
                                 : isRoyal   ? 'border-[#70121e]/30 bg-[#70121e]/5 text-[#70121e] font-serif font-bold'
                                 : isWiki    ? 'border-red-700/30 bg-red-700/5 text-red-800 font-bold'
-                                :             'border-current/20 opacity-70'
+                                :             'border-slate-700/70 opacity-70'
                             }`}>
                                 <span className="flex items-center gap-1">
                                     {eras.slice(0, 4).map(era => (
@@ -1441,7 +1442,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         ? 'bg-white/70 border-[#d4c8af]/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)]'
                         : isVoyager
                         ? 'bg-[#180c04]/70 border-[#2dd4bf]/25 shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(45,212,191,0.12)]'
-                        : 'bg-black/40 border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                        : 'bg-black/40 border-slate-700/60 shadow-[0_4px_24px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.08)]'
                 }`}>
                     <span className={`text-[11px] font-bold uppercase px-2 flex items-center gap-1.5 shrink-0 ${
                         isRoyal ? 'text-[#70121e]' : isWiki ? 'text-[#881337]' : isVoyager ? 'text-[#2dd4bf]/80' : 'text-[#fef08a]/80'
@@ -1472,7 +1473,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                             : 'bg-gradient-to-r from-[#fef08a]/25 to-[#fef08a]/15 text-[#fef08a] border-[#fef08a]/60 shadow-[0_0_16px_rgba(254,240,138,0.25),inset_0_1px_0_0_rgba(255,255,255,0.2)]'
                                         : isLightCanvas
                                         ? 'border-transparent text-[#2b1810]/70 hover:text-[#2b1810] hover:bg-black/5 hover:border-black/5'
-                                        : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.08] hover:border-white/10'
+                                        : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.08] hover:border-slate-600'
                                 }`}
                             >
                                 <span>{label}</span>
@@ -1491,7 +1492,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
                     {/* Sub-filters for Events */}
                     {categoryFilter === 'events' && availableEventTypes.length > 0 && (
-                        <div className="flex items-center gap-1.5 ml-1 pl-2 border-l border-white/10">
+                        <div className={`flex items-center gap-1.5 ml-1 pl-2 border-l ${isLightCanvas ? 'border-[#d4c8af]' : isVoyager ? 'border-[#2dd4bf]/25' : 'border-slate-700/60'}`}>
                             <span className={`text-[10px] uppercase font-bold ${isLightCanvas ? 'text-[#2b1810]' : 'opacity-50'}`}>Kind:</span>
                             <select
                                 value={selectedEventType}
@@ -1500,7 +1501,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                     isRoyal ? 'bg-white border-[#c8a96e] text-[#2b1810]'
                                     : isWiki ? 'bg-white border-[#d4c8af] text-[#2b1810]'
                                     : isVoyager ? 'bg-[#180c04]/90 border-[#2dd4bf]/30 text-[#2dd4bf]'
-                                    : 'bg-slate-900/90 border-white/10 text-slate-100'
+                                    : 'bg-slate-900/90 border-slate-700 text-slate-100'
                                 }`}
                             >
                                 <option value="all">All Event Kinds</option>
@@ -1513,10 +1514,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
                     {/* Sub-filters for Lifespans */}
                     {categoryFilter === 'characters' && (
-                        <div className="ml-1 pl-2 border-l border-white/10 flex items-center gap-1">
+                        <div className={`ml-1 pl-2 border-l ${isLightCanvas ? 'border-[#d4c8af]' : isVoyager ? 'border-[#2dd4bf]/25' : 'border-slate-700/60'} flex items-center gap-1`}>
                             <span className={`text-[10px] uppercase font-bold ${isLightCanvas ? 'text-[#2b1810]' : 'opacity-50'}`}>Vitals:</span>
                             <div className={`flex items-center gap-0.5 border rounded-xl p-0.5 ${
-                                isLightCanvas ? 'border-[#d4c8af] bg-[#f4efe4]' : 'border-white/10 bg-black/20'
+                                isLightCanvas ? 'border-[#d4c8af] bg-[#f4efe4]' : isVoyager ? 'border-[#2dd4bf]/25 bg-black/20' : 'border-slate-700/70 bg-black/20'
                             }`}>
                                 {(['all', 'living', 'deceased'] as LifeStatusFilter[]).map(st => (
                                     <button
@@ -1526,7 +1527,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                             lifeStatusFilter === st 
                                                 ? isRoyal ? 'bg-[#70121e] text-[#fff8e7] border-[#70121e] shadow-sm'
                                                   : isWiki ? 'bg-red-700 text-white border-red-700 shadow-sm'
-                                                  : 'bg-white/20 text-white border-white/30 shadow-sm' 
+                                                  : 'bg-white/20 text-white border-slate-500 shadow-sm' 
                                                 : 'border-transparent opacity-40 hover:opacity-85'
                                         }`}
                                     >
@@ -1550,7 +1551,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                 isRoyal ? 'border-[#c8a96e]/60 text-[#70121e] hover:bg-[#70121e]/10 bg-white/70'
                                 : isWiki ? 'border-[#d4c8af] text-[#881337] hover:bg-[#881337]/10 bg-white/80'
                                 : isVoyager ? 'border-[#2dd4bf]/30 text-[#2dd4bf] hover:bg-[#2dd4bf]/15 bg-[#180c04]/60 shadow-[inset_0_1px_0_0_rgba(45,212,191,0.15)]'
-                                : 'border-white/10 text-[#fef08a] hover:bg-[#fef08a]/10 hover:border-[#fef08a]/40 bg-black/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                                : 'border-slate-700/70 text-[#fef08a] hover:bg-[#fef08a]/10 hover:border-[#fef08a]/40 bg-black/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
                             }`}
                             title="Scroll to the nearest event or lifespan closest to your current view center"
                         >
@@ -1570,7 +1571,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                 isRoyal ? 'border-[#c8a96e]/60 bg-white/80 text-[#2b1810] placeholder:text-[#2b1810]/40 focus:border-[#70121e] focus:ring-1 focus:ring-[#70121e]/30'
                                 : isWiki ? 'border-[#d4c8af] bg-white/90 text-[#2b1810] placeholder:text-[#2b1810]/40 focus:border-red-500'
                                 : isVoyager ? 'border-[#2dd4bf]/25 bg-[#180c04]/70 text-[#f0dca8] placeholder:text-[#f0dca8]/40 focus:border-[#2dd4bf]/60 shadow-[inset_0_1px_0_0_rgba(45,212,191,0.1)]'
-                                : 'border-white/10 bg-black/40 text-white placeholder:text-slate-400 focus:border-[#fef08a]/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                                : 'border-slate-700/70 bg-black/40 text-white placeholder:text-slate-400 focus:border-[#fef08a]/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
                             }`}
                         />
                         <Search size={12} className={`absolute left-3 top-2.5 ${isLightCanvas ? 'text-[#2b1810]/50' : 'text-white/40'}`} />
@@ -1590,7 +1591,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             ? 'bg-white/75 border-[#d4c8af]/80 shadow-[0_2px_12px_rgba(0,0,0,0.05),inset_0_1px_0_0_rgba(255,255,255,0.8)]' 
                             : isVoyager
                             ? 'bg-[#180c04]/70 border-[#2dd4bf]/30 shadow-[0_4px_24px_rgba(0,0,0,0.45),inset_0_1px_0_0_rgba(45,212,191,0.15)]'
-                            : 'bg-black/40 border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                            : 'bg-black/40 border-slate-700/70 shadow-[0_4px_24px_rgba(0,0,0,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)]'
                     }`}>
                         {/* Zoom out button */}
                         <button
@@ -1601,7 +1602,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             className={`w-7 h-7 flex items-center justify-center rounded-xl border transition-all shrink-0 ${
                                 isLightCanvas 
                                     ? 'bg-black/5 hover:bg-black/10 border-black/5 text-[#2b1810]' 
-                                    : 'bg-white/[0.04] hover:bg-white/[0.12] border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] active:scale-95'
+                                    : 'bg-white/[0.04] hover:bg-white/[0.12] border-slate-700/70 hover:border-slate-500 text-slate-300 hover:text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] active:scale-95'
                             }`}
                             title="Zoom Out (Scroll Down)"
                         >
@@ -1641,7 +1642,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             className={`w-7 h-7 flex items-center justify-center rounded-xl border transition-all shrink-0 ${
                                 isLightCanvas 
                                     ? 'bg-black/5 hover:bg-black/10 border-black/5 text-[#2b1810]' 
-                                    : 'bg-white/[0.04] hover:bg-white/[0.12] border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] active:scale-95'
+                                    : 'bg-white/[0.04] hover:bg-white/[0.12] border-slate-700/70 hover:border-slate-500 text-slate-300 hover:text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] active:scale-95'
                             }`}
                             title="Zoom In (Scroll Up)"
                         >
@@ -1649,7 +1650,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         </button>
 
                         {/* 6 Clean Natural Presets (Zero Decimals, Zero Jumps, Invariable Layout Footprint) */}
-                        <div className="flex items-center gap-1 ml-1 border-l border-white/10 pl-1.5 shrink-0">
+                        <div className={`flex items-center gap-1 ml-1 border-l ${isLightCanvas ? 'border-[#d4c8af]' : isVoyager ? 'border-[#2dd4bf]/25' : 'border-slate-700/60'} pl-1.5 shrink-0`}>
                             {ZOOM_PRESETS.map(preset => {
                                 const targetW = getPresetTargetWidth(preset.width, preset.label);
                                 const isSelected = activePreset === preset.label;
@@ -1672,7 +1673,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                                     : 'bg-[#fef08a]/20 text-[#fef08a] border-[#fef08a]/60 shadow-[0_0_12px_rgba(254,240,138,0.25),inset_0_1px_0_0_rgba(255,255,255,0.15)]'
                                                 : isLightCanvas
                                                     ? 'border-transparent text-[#2b1810]/70 hover:text-[#2b1810] hover:bg-black/5 hover:border-black/5'
-                                                    : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.08] hover:border-white/10'
+                                                    : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.08] hover:border-slate-600'
                                         }`}
                                         title={`${preset.desc} (${preset.width.toLocaleString()}px)`}
                                     >
@@ -1688,7 +1689,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse'
                                 : isLightCanvas
                                 ? 'bg-black/5 text-[#2b1810]/80 border-black/10'
-                                : 'bg-white/[0.05] text-slate-300 border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
+                                : 'bg-white/[0.05] text-slate-300 border-slate-700/70 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
                         }`}>
                             {dynamicStep <= 5 && <Sparkles size={9} className="text-amber-400" />}
                             <span>{dynamicStep}y</span>
@@ -1869,7 +1870,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                         <span className={`text-[10px] font-mono px-2 py-0.5 rounded-md border shrink-0 font-bold ${
                                             isLightCanvas 
                                                 ? 'bg-white/90 border-[#c8a96e]/60 text-[#1c140d] shadow-sm'
-                                                : 'bg-black/30 border-white/10 opacity-75'
+                                                : 'bg-black/30 border-slate-700/70 opacity-75'
                                         }`}>
                                             {era.startYear} — {era.endYear ?? '∞'}
                                         </span>
@@ -1972,7 +1973,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                     <span className={`font-mono font-black text-xs px-2 py-0.5 rounded-md shadow-md border ${
                                         isLightCanvas 
                                             ? 'bg-amber-100/90 text-[#1c140d] border-amber-300' 
-                                            : 'bg-white/10 text-white border-white/20 backdrop-blur-md'
+                                            : isVoyager
+                                            ? 'bg-[#061517]/90 text-[#2dd4bf] border-[#2dd4bf]/40'
+                                            : 'bg-slate-900/90 text-white border-slate-700'
                                     }`}>
                                         Year 0
                                     </span>
@@ -2761,7 +2764,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             ? 'bg-[#180c04]/90 border-[#2dd4bf]/40 text-[#2dd4bf] hover:border-[#2dd4bf] shadow-[#2dd4bf]/10'
                             : isSovereign
                             ? 'bg-slate-950/90 border-[#fef08a]/35 text-[#fef08a] hover:border-[#fef08a] shadow-[#fef08a]/10'
-                            : 'bg-slate-900/90 border-white/20 text-white/90 hover:border-white/50 shadow-black/20'
+                            : 'bg-slate-900/90 border-slate-700 text-white/90 hover:border-slate-500 shadow-black/20'
                     }`}
                     title={`Jump to nearest prior item: ${edgeItems.left.name} (${edgeItems.left.start})${edgeItems.leftCount > 1 ? ` — ${edgeItems.leftCount} off-screen to the left` : ''}`}
                 >
@@ -2799,7 +2802,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             ? 'bg-[#180c04]/90 border-[#2dd4bf]/40 text-[#2dd4bf] hover:border-[#2dd4bf] shadow-[#2dd4bf]/10'
                             : isSovereign
                             ? 'bg-slate-950/90 border-[#fef08a]/35 text-[#fef08a] hover:border-[#fef08a] shadow-[#fef08a]/10'
-                            : 'bg-slate-900/90 border-white/20 text-white/90 hover:border-white/50 shadow-black/20'
+                            : 'bg-slate-900/90 border-slate-700 text-white/90 hover:border-slate-500 shadow-black/20'
                     }`}
                     title={`Jump to nearest upcoming item: ${edgeItems.right.name} (${edgeItems.right.start})${edgeItems.rightCount > 1 ? ` — ${edgeItems.rightCount} off-screen to the right` : ''}`}
                 >
@@ -2966,7 +2969,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             </p>
                         )}
 
-                        <div className="pt-2 border-t border-current/10 flex items-center justify-between text-[9px] uppercase font-bold tracking-wider opacity-50">
+                        <div className={`pt-2 border-t ${isLightCanvas ? 'border-[#c8a96e]/35' : isVoyager ? 'border-[#2dd4bf]/25' : 'border-slate-700/60'} flex items-center justify-between text-[9px] uppercase font-bold tracking-wider opacity-50`}>
                             <span>Click ribbon to inspect in Chronos</span>
                             <ArrowRight size={10} />
                         </div>
@@ -2974,200 +2977,43 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 </div>
             )}
 
-            {/* ── Quick-Add On Rail Action Menu ─────────────────────────────── */}
-            {quickAddMenu && (
-                <div 
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
-                    onClick={() => setQuickAddMenu(null)}
-                >
-                    <div 
-                        className={`w-full max-w-sm p-5 rounded-3xl border shadow-2xl backdrop-blur-2xl animate-in zoom-in-95 duration-150 ${
-                            isLightCanvas
-                                ? 'bg-[#fcfaf5] border-[#c8a96e] text-[#2b1810]'
-                                : isVoyager
-                                ? 'bg-[#180c04]/95 border-[#2dd4bf]/40 text-[#f0dca8]'
-                                : 'bg-slate-900/95 border-slate-700 text-white'
-                        }`}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between pb-3 border-b border-current/15 mb-3">
-                            <div className="flex items-center gap-2">
-                                <Compass size={16} className={isVoyager ? 'text-[#2dd4bf]' : isRoyal ? 'text-[#70121e]' : 'text-[#fef08a]'} />
-                                <h3 className="font-serif font-black text-sm uppercase tracking-wider">
-                                    Chronos Rail • Year {quickAddMenu.year}
-                                </h3>
-                            </div>
-                            <button
-                                onClick={() => setQuickAddMenu(null)}
-                                className="p-1 rounded-lg hover:bg-current/10 transition-colors opacity-60 hover:opacity-100"
-                            >
-                                <X size={14} />
-                            </button>
-                        </div>
+            <ChronosQuickAddModal
+                year={quickAddMenu?.year ?? null}
+                eras={eras}
+                isLightCanvas={isLightCanvas}
+                isRoyal={isRoyal}
+                isVoyager={isVoyager}
+                onClose={() => setQuickAddMenu(null)}
+                onAddMilestone={(year) => {
+                    setEditingMilestone(null);
+                    setQuickAddYear(year);
+                    setIsAddMilestoneOpen(true);
+                    setQuickAddMenu(null);
+                }}
+                onQuickCreateEvent={(year) => {
+                    handleQuickCreateEvent(year);
+                    setQuickAddMenu(null);
+                }}
+                onSetCurrentYear={(year) => {
+                    handleSetCurrentYear(year);
+                    setQuickAddMenu(null);
+                }}
+                onJumpToYear={(year) => {
+                    handleJumpToYear(year);
+                    setQuickAddMenu(null);
+                }}
+            />
 
-                        <p className="text-xs opacity-75 mb-4 font-sans leading-relaxed">
-                            Fast-action temporal weaver for Year <strong className="font-mono text-amber-500">{quickAddMenu.year}</strong> ({formatYearWithEra(quickAddMenu.year, eras)}):
-                        </p>
-
-                        <div className="space-y-2">
-                            <button
-                                onClick={() => {
-                                    setEditingMilestone(null);
-                                    setQuickAddYear(quickAddMenu.year);
-                                    setIsAddMilestoneOpen(true);
-                                    setQuickAddMenu(null);
-                                }}
-                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all text-left ${
-                                    isLightCanvas
-                                        ? 'bg-white border-[#d4c8af] hover:border-[#70121e] hover:bg-amber-50/60'
-                                        : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/30'
-                                }`}
-                            >
-                                <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
-                                    <Bookmark size={14} />
-                                </div>
-                                <div>
-                                    <div className="font-bold">Add Milestone Pin</div>
-                                    <div className="text-[10px] opacity-60">Plant a pivotal diamond marker at Year {quickAddMenu.year}</div>
-                                </div>
-                            </button>
-
-                            <button
-                                onClick={() => handleQuickCreateEvent(quickAddMenu.year)}
-                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all text-left ${
-                                    isLightCanvas
-                                        ? 'bg-white border-[#d4c8af] hover:border-[#70121e] hover:bg-amber-50/60'
-                                        : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/30'
-                                }`}
-                            >
-                                <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-500 flex items-center justify-center shrink-0">
-                                    <Sparkles size={14} />
-                                </div>
-                                <div>
-                                    <div className="font-bold">Record Historical Event</div>
-                                    <div className="text-[10px] opacity-60">Create event entity starting Year {quickAddMenu.year}</div>
-                                </div>
-                            </button>
-
-                            <button
-                                onClick={() => {
-                                    handleSetCurrentYear(quickAddMenu.year);
-                                    setQuickAddMenu(null);
-                                }}
-                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all text-left ${
-                                    isLightCanvas
-                                        ? 'bg-white border-[#d4c8af] hover:border-[#047857] hover:bg-emerald-50/60'
-                                        : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-emerald-500/40'
-                                }`}
-                            >
-                                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
-                                    <Clock size={14} />
-                                </div>
-                                <div>
-                                    <div className="font-bold">Set Current Year Playhead</div>
-                                    <div className="text-[10px] opacity-60">Move "The Present" playhead to Year {quickAddMenu.year}</div>
-                                </div>
-                            </button>
-
-                            <button
-                                onClick={() => {
-                                    handleJumpToYear(quickAddMenu.year);
-                                    setQuickAddMenu(null);
-                                }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-left opacity-75 hover:opacity-100 hover:bg-current/5"
-                            >
-                                <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
-                                    <Compass size={14} />
-                                </div>
-                                <span>Center Camera View Here</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* ── Edit Current Year Playhead Modal ───────────────────────────── */}
-            {isEditingCurrentYear && (
-                <div 
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
-                    onClick={() => setIsEditingCurrentYear(false)}
-                >
-                    <div 
-                        className={`w-full max-w-sm p-5 rounded-3xl border shadow-2xl backdrop-blur-2xl animate-in zoom-in-95 duration-150 ${
-                            isLightCanvas
-                                ? 'bg-[#fcfaf5] border-[#c8a96e] text-[#2b1810]'
-                                : isVoyager
-                                ? 'bg-[#180c04]/95 border-[#2dd4bf]/40 text-[#f0dca8]'
-                                : 'bg-slate-900/95 border-slate-700 text-white'
-                        }`}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between pb-3 border-b border-current/15 mb-3">
-                            <div className="flex items-center gap-2">
-                                <Clock size={16} className="text-emerald-400" />
-                                <h3 className="font-serif font-black text-sm uppercase tracking-wider">
-                                    Set Current Year Playhead
-                                </h3>
-                            </div>
-                            <button
-                                onClick={() => setIsEditingCurrentYear(false)}
-                                className="p-1 rounded-lg hover:bg-current/10 transition-colors opacity-60 hover:opacity-100"
-                            >
-                                <X size={14} />
-                            </button>
-                        </div>
-
-                        <p className="text-xs opacity-70 mb-3 font-sans leading-relaxed">
-                            Anchors the in-world present year marker across the Chronos timeline and campaign journals.
-                        </p>
-
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                const num = parseInt(currentYearInput, 10);
-                                if (!isNaN(num)) {
-                                    handleSetCurrentYear(num);
-                                }
-                            }}
-                            className="space-y-4"
-                        >
-                            <div>
-                                <label className="text-[10px] uppercase font-bold tracking-wider opacity-60 block mb-1">
-                                    In-World Year (Numeric)
-                                </label>
-                                <input
-                                    type="number"
-                                    value={currentYearInput}
-                                    onChange={(e) => setCurrentYearInput(e.target.value)}
-                                    placeholder="e.g. 1492"
-                                    className={`w-full px-4 py-2.5 rounded-xl border text-sm font-mono font-bold focus:outline-none ${
-                                        isLightCanvas
-                                            ? 'bg-white border-[#c8a96e] text-[#2b1810]'
-                                            : 'bg-slate-950 border-slate-700 text-white'
-                                    }`}
-                                    autoFocus
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsEditingCurrentYear(false)}
-                                    className="px-3.5 py-2 rounded-xl text-xs font-bold uppercase opacity-60 hover:opacity-100"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-colors"
-                                >
-                                    Save Playhead
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+            <PlayheadYearModal
+                isOpen={isEditingCurrentYear}
+                currentYearInput={currentYearInput}
+                setCurrentYearInput={setCurrentYearInput}
+                isLightCanvas={isLightCanvas}
+                isRoyal={isRoyal}
+                isVoyager={isVoyager}
+                onClose={() => setIsEditingCurrentYear(false)}
+                onSave={(yearNum) => handleSetCurrentYear(yearNum)}
+            />
         </div>
     );
 };

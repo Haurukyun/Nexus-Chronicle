@@ -142,7 +142,7 @@ const ThreadCard: React.FC<ThreadCardProps> = ({
 
             {/* Expanded Body */}
             {isExpanded && (
-                <div className="px-4 pb-4 space-y-4 border-t border-current/10 pt-3">
+                <div className={`px-4 pb-4 space-y-4 border-t pt-3 ${isRoyal ? 'border-[#c8a96e]/40' : 'border-slate-700/60'}`}>
                     {/* Description */}
                     <div>
                         <div className="flex items-center justify-between mb-1.5">

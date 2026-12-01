@@ -378,7 +378,7 @@ export const GazetteView: React.FC<Props> = ({ world, onNavigate }) => {
                             >
                                 <div className="space-y-3">
                                     {/* Article Tag & Datestamp */}
-                                    <div className="flex items-center justify-between border-b pb-2 border-current/10">
+                                    <div className={`flex items-center justify-between border-b pb-2 ${isRoyal ? 'border-[#c8a96e]/40' : 'border-slate-700/60'}`}>
                                         <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
                                             isBreaking
                                                 ? isRoyal ? 'bg-[#70121e] text-[#fff8e7]' : 'bg-red-600 text-white'
@@ -415,7 +415,7 @@ export const GazetteView: React.FC<Props> = ({ world, onNavigate }) => {
 
                                 {/* Linked Codex Entity Chips */}
                                 {article.linkedEntityIds.length > 0 && (
-                                    <div className="pt-4 mt-4 border-t border-current/10 flex items-center justify-between gap-2 flex-wrap">
+                                    <div className={`pt-4 mt-4 border-t flex items-center justify-between gap-2 flex-wrap ${isRoyal ? 'border-[#c8a96e]/40' : 'border-slate-700/60'}`}>
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             <span className="text-[9px] font-mono uppercase tracking-wider opacity-50">Related:</span>
                                             {article.linkedEntityIds.map(id => {

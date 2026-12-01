@@ -1,10 +1,11 @@
-import React from 'react';
-import { Eye, EyeOff, Globe, Sparkles, Cpu, MapPin, Skull, Tag, Plus, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Eye, EyeOff, Globe, Sparkles, Cpu, MapPin, Skull, Tag, Plus, X, Edit2, Check, Layers } from 'lucide-react';
 import { EntityType, WorldData } from '../../types';
 import { TYPE_LABELS } from '../../constants';
 import { CodexCheckbox } from '../ui';
 import { CONFIGURABLE_FIELDS, toggleFieldHidden } from '../../utils/fieldVisibilityUtils';
 import { GENRE_TEMPLATE_LIST, applyGenreTemplateToWorld, getActiveGenreTemplate } from '../../utils/genreTemplates';
+import { renameCustomAttributeAcrossWorld } from '../../utils/customAttributeUtils';
 
 interface CodexCustomizationSectionProps {
     world: WorldData;
@@ -44,6 +45,22 @@ export const CodexCustomizationSection: React.FC<CodexCustomizationSectionProps>
     onClearSuggestions,
 }) => {
     const isGrandVoyager = themeId === 'grand-voyager';
+    const [renamingAttrKey, setRenamingAttrKey] = useState<string | null>(null);
+    const [renameAttrDraft, setRenameAttrDraft] = useState('');
+
+    const realmAttrStats = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const e of world.entities || []) {
+            if (!e.customAttributes) continue;
+            for (const key of Object.keys(e.customAttributes)) {
+                counts.set(key, (counts.get(key) || 0) + 1);
+            }
+        }
+        return Array.from(counts.entries())
+            .map(([key, count]) => ({ key, count }))
+            .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+    }, [world.entities]);
+
     const cardSurface = isLight
         ? 'bg-[#ede2cb]/60 border-[#c8a96e]/35'
         : isGrandVoyager
@@ -430,6 +447,108 @@ export const CodexCustomizationSection: React.FC<CodexCustomizationSectionProps>
                         )}
                     </div>
                 </div>
+            </div>
+
+            {/* Realm-Wide Custom Attribute Schema Manager */}
+            <div className={`p-5 rounded-2xl border space-y-4 ${cardSurface}`}>
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <Layers size={14} className={isLight ? 'text-[#70121e]' : isGrandVoyager ? 'text-[#2dd4bf]' : 'text-amber-400'} />
+                            <span className={`text-[10px] font-black uppercase tracking-wider ${isLight ? 'text-[#70121e]' : isGrandVoyager ? 'text-[#2dd4bf]' : 'text-amber-300'}`}>
+                                Realm Custom Attribute Keys ({realmAttrStats.length})
+                            </span>
+                        </div>
+                        <p className="text-[11px] opacity-60 font-serif italic mt-1">
+                            Inspect every custom attribute key in use across this realm and bulk-rename keys across all entities in one pass.
+                        </p>
+                    </div>
+                </div>
+
+                {realmAttrStats.length === 0 ? (
+                    <p className="text-[11px] opacity-45 italic text-center py-2">
+                        No custom attribute keys recorded in this realm yet.
+                    </p>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1 no-scrollbar">
+                        {realmAttrStats.map(({ key, count }) => {
+                            const isRenaming = renamingAttrKey === key;
+                            return (
+                                <div
+                                    key={key}
+                                    className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${
+                                        isLight ? 'bg-white/60 border-[#c8a96e]/30' : 'bg-slate-900/60 border-slate-700/70'
+                                    }`}
+                                >
+                                    {isRenaming ? (
+                                        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                            <input
+                                                type="text"
+                                                value={renameAttrDraft}
+                                                onChange={(e) => setRenameAttrDraft(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' && renameAttrDraft.trim()) {
+                                                        setWorld(renameCustomAttributeAcrossWorld(world, key, renameAttrDraft.trim()));
+                                                        setRenamingAttrKey(null);
+                                                    } else if (e.key === 'Escape') {
+                                                        setRenamingAttrKey(null);
+                                                    }
+                                                }}
+                                                className={`flex-1 min-w-0 px-2 py-1 rounded text-xs outline-none border ${
+                                                    isLight
+                                                        ? 'bg-white border-[#c8a96e] text-[#2b1810]'
+                                                        : 'bg-black/40 border-amber-500/40 text-white'
+                                                }`}
+                                                autoFocus
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (renameAttrDraft.trim()) {
+                                                        setWorld(renameCustomAttributeAcrossWorld(world, key, renameAttrDraft.trim()));
+                                                    }
+                                                    setRenamingAttrKey(null);
+                                                }}
+                                                className="p-1 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
+                                                title="Apply bulk rename"
+                                            >
+                                                <Check size={12} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setRenamingAttrKey(null)}
+                                                className="p-1 rounded opacity-60 hover:opacity-100"
+                                                title="Cancel"
+                                            >
+                                                <X size={12} />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="text-xs font-serif font-semibold truncate">{key}</span>
+                                                <span className="text-[9px] font-mono opacity-55 shrink-0">
+                                                    {count} {count === 1 ? 'entry' : 'entries'}
+                                                </span>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setRenamingAttrKey(key);
+                                                    setRenameAttrDraft(key);
+                                                }}
+                                                className="p-1 rounded opacity-55 hover:opacity-100 transition-opacity shrink-0"
+                                                title={`Bulk rename "${key}" across all entities`}
+                                            >
+                                                <Edit2 size={12} />
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </>
     );

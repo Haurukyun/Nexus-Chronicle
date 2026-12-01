@@ -546,7 +546,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                         <div className="h-[1px] w-full bg-slate-800/40 my-2" />
                         <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-2">
                             {Object.entries(stats.byType).map(([type, count]) => (
-                                <div key={type} className={`flex flex-col p-2 rounded border ${isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-white/5'}`}>
+                                <div key={type} className={`flex flex-col p-2 rounded border ${isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-slate-700/60'}`}>
                                     <span className="text-[8px] uppercase font-black opacity-30">{TYPE_LABELS[type as EntityType] || type}</span>
                                     <span className="text-sm font-bold">{count as number}</span>
                                 </div>
@@ -573,7 +573,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                             ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/60 shadow-lg'
                                             : isLight
                                             ? 'bg-[#f7efe0] text-[#2b1810] border-[#c8a96e]/40 hover:border-[#c8a96e]'
-                                            : 'bg-black/20 text-slate-400 border-white/5 hover:border-white/20'
+                                            : 'bg-black/20 text-slate-400 border-slate-700/60 hover:border-slate-500'
                                     }`}
                                 >
                                     <div className="text-xs font-bold flex items-center gap-2">🌙 Sovereign</div>
@@ -586,7 +586,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                             ? 'bg-rose-500/20 text-rose-300 border-rose-500/60 shadow-lg'
                                             : isLight
                                             ? 'bg-[#f7efe0] text-[#2b1810] border-[#c8a96e]/40 hover:border-[#c8a96e]'
-                                            : 'bg-black/20 text-slate-400 border-white/5 hover:border-white/20'
+                                            : 'bg-black/20 text-slate-400 border-slate-700/60 hover:border-slate-500'
                                     }`}
                                 >
                                     <div className="text-xs font-bold flex items-center gap-2">📜 Wiki Mode</div>
@@ -599,7 +599,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                             ? 'bg-[#70121e] text-[#fff8e7] border-[#c8a96e] shadow-lg'
                                             : isLight
                                             ? 'bg-[#f7efe0] text-[#2b1810] border-[#c8a96e]/40 hover:border-[#c8a96e]'
-                                            : 'bg-black/20 text-slate-400 border-white/5 hover:border-white/20'
+                                            : 'bg-black/20 text-slate-400 border-slate-700/60 hover:border-slate-500'
                                     }`}
                                 >
                                     <div className="text-xs font-bold flex items-center gap-2">👑 Royal Codex</div>
@@ -612,7 +612,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                             ? 'bg-[#0d9488]/20 text-[#2dd4bf] border-[#2dd4bf]/70 shadow-lg shadow-teal-950/40'
                                             : isLight
                                             ? 'bg-[#f7efe0] text-[#2b1810] border-[#c8a96e]/40 hover:border-[#c8a96e]'
-                                            : 'bg-black/20 text-slate-400 border-white/5 hover:border-white/20'
+                                            : 'bg-black/20 text-slate-400 border-slate-700/60 hover:border-slate-500'
                                     }`}
                                 >
                                     <div className="text-xs font-bold flex items-center gap-2">🧭 Grand Voyager</div>
@@ -623,7 +623,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
 
                         {/* Realm Blueprints & Engine Modules (Approaches 2 & 7) */}
                         <div className={`p-6 rounded-2xl border space-y-6 ${
-                            isLight ? 'bg-[#f7efe0]/80 border-[#c8a96e]/40' : 'bg-black/30 border-white/10'
+                            isLight ? 'bg-[#f7efe0]/80 border-[#c8a96e]/40' : 'bg-black/30 border-slate-700/70'
                         }`}>
                             {/* Section Header */}
                             <div>
@@ -673,7 +673,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                                             : 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-md font-bold'
                                                         : isLight
                                                         ? 'bg-[#fdfbf6] text-[#2b1810] border-[#c8a96e]/30 hover:border-[#c8a96e] hover:bg-[#ede2cb]/60'
-                                                        : 'bg-white/5 text-slate-300 border-white/5 hover:border-white/20 hover:bg-white/10'
+                                                        : 'bg-white/5 text-slate-300 border-slate-700/60 hover:border-slate-500 hover:bg-white/10'
                                                 }`}
                                                 title={preset.description}
                                             >
@@ -723,10 +723,10 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                                     active
                                                         ? isLight
                                                             ? 'bg-[#f5ecda] border-[#c8a96e] text-[#2b1810]'
-                                                            : 'bg-white/10 border-white/20 text-white'
+                                                            : 'bg-white/10 border-slate-600 text-white'
                                                         : isLight
                                                         ? 'bg-black/5 border-dashed border-black/20 text-[#2b1810]/50 opacity-60 hover:opacity-100'
-                                                        : 'bg-black/20 border-dashed border-white/10 text-slate-500 opacity-60 hover:opacity-100'
+                                                        : 'bg-black/20 border-dashed border-slate-700/70 text-slate-500 opacity-60 hover:opacity-100'
                                                 }`}
                                             >
                                                 <div className={`p-1.5 rounded-lg mt-0.5 ${
@@ -781,10 +781,10 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                             <div
                                                 key={group.id}
                                                 className={`p-3.5 rounded-xl border space-y-2.5 ${
-                                                    isLight ? 'bg-[#fffdf9] border-[#c8a96e]/30' : 'bg-black/20 border-white/5'
+                                                    isLight ? 'bg-[#fffdf9] border-[#c8a96e]/30' : 'bg-black/20 border-slate-700/60'
                                                 }`}
                                             >
-                                                <div className="flex items-center justify-between border-b pb-1.5 border-current/10">
+                                                <div className={`flex items-center justify-between border-b pb-1.5 ${isLight ? 'border-[#c8a96e]/30' : 'border-slate-700/60'}`}>
                                                     <div className="flex items-center gap-1.5">
                                                         <group.icon size={12} className={isLight ? 'text-[#70121e]' : 'text-amber-400'} />
                                                         <span className="text-[10px] font-black uppercase tracking-wider font-serif">
@@ -831,10 +831,10 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                                                     isActive
                                                                         ? isLight
                                                                             ? 'bg-[#f7efe0] border-[#c8a96e]/60 text-[#2b1810]'
-                                                                            : 'bg-white/10 border-white/15 text-white'
+                                                                            : 'bg-white/10 border-slate-600 text-white'
                                                                         : isLight
                                                                         ? 'bg-black/5 border-dashed border-black/10 text-stone-400 opacity-50'
-                                                                        : 'bg-black/30 border-dashed border-white/5 text-slate-500 opacity-50'
+                                                                        : 'bg-black/30 border-dashed border-slate-700/60 text-slate-500 opacity-50'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-center gap-1.5 min-w-0">
@@ -862,7 +862,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
 
                             {/* Codex Document Defaults (Approach 6 Global Toggle) */}
                             <div className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
-                                isLight ? 'bg-[#fdfaf2] border-[#c8a96e]/30' : 'bg-black/25 border-white/5'
+                                isLight ? 'bg-[#fdfaf2] border-[#c8a96e]/30' : 'bg-black/25 border-slate-700/60'
                             }`}>
                                 <div className="space-y-0.5">
                                     <span className="text-[10px] font-black uppercase tracking-wider block">
@@ -882,7 +882,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                                 : 'bg-amber-500/20 text-amber-300 border-amber-500/60'
                                             : isLight
                                             ? 'bg-black/5 text-[#2b1810]/60 border-black/20'
-                                            : 'bg-white/5 text-slate-400 border-white/10'
+                                            : 'bg-white/5 text-slate-400 border-slate-700/70'
                                     }`}
                                 >
                                     {world.hideEmptyFieldsDefault ? '✓ Auto-Hide' : 'Show All'}
@@ -913,7 +913,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                         <div className="pt-2 space-y-4">
                             {/* Desktop Storage & Portable Vault (Choice 1 Architecture) */}
                             {isDesktopApp() && (
-                                <div className={`p-5 rounded-2xl border space-y-4 ${isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-white/5'}`}>
+                                <div className={`p-5 rounded-2xl border space-y-4 ${isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-slate-700/60'}`}>
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <div className="flex items-center gap-2">
@@ -935,7 +935,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                                     </div>
 
                                     {vaultInfo && (
-                                        <div className="text-[11px] font-mono p-2.5 rounded-xl bg-black/10 dark:bg-black/40 border border-current/10 truncate select-all" title={vaultInfo.vault_dir}>
+                                        <div className={`text-[11px] font-mono p-2.5 rounded-xl bg-black/10 dark:bg-black/40 border ${isLight ? 'border-[#c8a96e]/30' : 'border-slate-700/60'} truncate select-all`} title={vaultInfo.vault_dir}>
                                             📁 {vaultInfo.vault_dir}
                                         </div>
                                     )}
@@ -976,7 +976,7 @@ export const OptionsView = ({ world, setWorld }: OptionsViewProps) => {
                             )}
 
                             {/* Classic JSON Backups */}
-                            <div className={`p-5 rounded-2xl border space-y-4 ${isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-white/5'}`}>
+                            <div className={`p-5 rounded-2xl border space-y-4 ${isLight ? 'bg-[#ede2cb]/60 border-[#c8a96e]/30' : 'bg-black/20 border-slate-700/60'}`}>
                                 <div>
                                     <span className="text-[10px] font-black uppercase tracking-wider opacity-60 block">Lore Archive (JSON)</span>
                                     <p className="text-[11px] opacity-40 font-serif italic mt-0.5">Export realm lore as plain JSON — no media assets included.</p>

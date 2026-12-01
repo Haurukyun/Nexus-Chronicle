@@ -36,6 +36,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
     const isRoyal = themeId === 'royal-codex';
     const isWiki = layoutMode === 'wiki';
     const isVoyager = themeId === 'grand-voyager';
+    const themeDividerBorder = isRoyal ? 'border-[#c8a96e]/40' : isVoyager ? 'border-[#2dd4bf]/25' : isWiki ? 'border-[#d4c8af]' : 'border-slate-700/60';
+    const themeBoxBorder = isRoyal ? 'border-[#c8a96e]/50' : isVoyager ? 'border-[#2dd4bf]/30' : isWiki ? 'border-[#d4c8af]' : 'border-slate-700/70';
 
     const handleToggleEdit = useWorldStore(state => state.handleToggleEdit);
     const focusMapLocationId = useWorldStore(state => state.focusMapLocationId);
@@ -781,7 +783,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                 <div data-interactive-ui="true" className={`absolute top-24 right-8 z-[35] p-4 rounded-3xl border shadow-2xl space-y-3 w-72 animate-in slide-in-from-top-2 duration-200 ${
                     isRoyal ? 'bg-[#fbf8ef] border-2 border-[#c8a96e] text-[#2b1810]' : isWiki ? 'bg-white border-[#d4c8af] text-[#2b1810]' : 'bg-slate-900/95 border-slate-700 text-slate-100'
                 }`}>
-                    <div className="flex items-center justify-between border-b pb-2 border-current/15">
+                    <div className={`flex items-center justify-between border-b pb-2 ${themeDividerBorder}`}>
                         <span className="text-xs font-serif font-black uppercase tracking-wider flex items-center gap-1.5">
                             <Layers size={13} className={accent} /> Ley-Line Channels
                         </span>
@@ -825,7 +827,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                 <div data-interactive-ui="true" className={`absolute top-20 right-4 z-[35] p-4 rounded-3xl border shadow-2xl space-y-4 w-84 max-h-[85vh] overflow-y-auto animate-in slide-in-from-top-2 duration-200 ${
                     isRoyal ? 'bg-[#fbf8ef] border-2 border-[#c8a96e] text-[#2b1810]' : isWiki ? 'bg-white border-[#d4c8af] text-[#2b1810]' : 'bg-slate-900/95 border-slate-700 text-slate-100'
                 }`}>
-                    <div className="flex items-center justify-between border-b pb-2 border-current/15">
+                    <div className={`flex items-center justify-between border-b pb-2 ${themeDividerBorder}`}>
                         <span className="text-xs font-serif font-black uppercase tracking-wider flex items-center gap-1.5">
                             <Layers size={13} className={accent} /> Cartography Overlays
                         </span>
@@ -1414,15 +1416,15 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                     <div data-interactive-ui="true" className={`absolute top-6 left-6 z-[35] max-w-sm w-full p-5 rounded-3xl border shadow-2xl space-y-4 animate-in slide-in-from-left-4 duration-200 backdrop-blur-md pointer-events-auto ${
                         isRoyal ? 'bg-[#fbf8ef]/95 border-2 border-[#c8a96e] text-[#2b1810]' : isWiki ? 'bg-white/95 border-[#d4c8af] text-[#2b1810]' : 'bg-slate-900/95 border-slate-700 text-slate-100'
                     }`}>
-                        <div className="flex items-start justify-between gap-3 border-b pb-3 border-current/15">
+                        <div className={`flex items-start justify-between gap-3 border-b pb-3 ${themeDividerBorder}`}>
                             <div className="flex items-center gap-3">
                                 {dossierEntity.imageUri ? (
-                                    <div className="w-12 h-12 rounded-2xl overflow-hidden border border-current/20 shrink-0 shadow-md">
+                                    <div className={`w-12 h-12 rounded-2xl overflow-hidden border ${themeBoxBorder} shrink-0 shadow-md`}>
                                         <NexusImage src={dossierEntity.imageUri} className="w-full h-full object-cover" />
                                     </div>
                                 ) : (
                                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
-                                        isRoyal ? 'bg-[#ede2cc] text-[#70121e] border-[#c8a96e]/60' : 'bg-black/20 border-current/20'
+                                        isRoyal ? 'bg-[#ede2cc] text-[#70121e] border-[#c8a96e]/60' : `bg-black/20 ${themeBoxBorder}`
                                     }`}>
                                         <Compass size={22} />
                                     </div>
@@ -1455,13 +1457,13 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                         {/* Stats Readout */}
                         <div className="grid grid-cols-2 gap-2 text-xs">
                             {dossierEntity.population && (
-                                <div className="p-2.5 rounded-xl bg-current/5 border border-current/10">
+                                <div className={`p-2.5 rounded-xl bg-current/5 border ${themeDividerBorder}`}>
                                     <span className="text-[9px] uppercase tracking-wider opacity-60 block font-mono">Population</span>
                                     <span className="font-bold">{dossierEntity.population}</span>
                                 </div>
                             )}
                             {dossierEntity.size && (
-                                <div className="p-2.5 rounded-xl bg-current/5 border border-current/10">
+                                <div className={`p-2.5 rounded-xl bg-current/5 border ${themeDividerBorder}`}>
                                     <span className="text-[9px] uppercase tracking-wider opacity-60 block font-mono">Domain Size</span>
                                     <span className="font-bold">{dossierEntity.size}</span>
                                 </div>
@@ -1476,7 +1478,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                         )}
 
                         {/* Action Buttons */}
-                        <div className="flex items-center gap-2 pt-1 border-t border-current/15">
+                        <div className={`flex items-center gap-2 pt-1 border-t ${themeDividerBorder}`}>
                             <button
                                 type="button"
                                 onClick={() => onNavigate(dossierEntity.id)}
@@ -1493,7 +1495,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                             <button
                                 type="button"
                                 onClick={(e) => handlePinDoubleClick(dossierEntity, e)}
-                                className="p-2 rounded-xl border border-current/20 hover:bg-current/10 transition-colors flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider"
+                                className={`p-2 rounded-xl border ${themeBoxBorder} hover:bg-current/10 transition-colors flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider`}
                                 title="Relocate Anchor on Map"
                             >
                                 <Move size={13} />
@@ -1505,7 +1507,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                                     handleToggleEdit(dossierEntity.id);
                                     onNavigate(dossierEntity.id);
                                 }}
-                                className="p-2 rounded-xl border border-current/20 hover:bg-current/10 transition-colors"
+                                className={`p-2 rounded-xl border ${themeBoxBorder} hover:bg-current/10 transition-colors`}
                                 title="Edit in Studio"
                             >
                                 <Edit3 size={15} />
@@ -1541,7 +1543,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                         }`}
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between border-b pb-4 border-current/10">
+                        <div className={`flex items-center justify-between border-b pb-4 ${themeDividerBorder}`}>
                             <div className="flex items-center gap-3">
                                 <MapPin size={22} className={accent} />
                                 <div>
@@ -1716,7 +1718,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                     <div className={`w-full max-w-lg p-8 rounded-3xl border shadow-2xl space-y-6 ${
                         isRoyal ? 'bg-[#fbf8ef] border-2 border-[#c8a96e] text-[#2b1810]' : isWiki ? 'bg-[#fbf6ea] border-[#d4c8af] text-[#2b1810]' : 'bg-slate-900 border-[#c8a96e]/50 text-slate-100'
                     }`}>
-                        <div className="flex items-center justify-between border-b pb-4 border-current/15">
+                        <div className={`flex items-center justify-between border-b pb-4 ${themeDividerBorder}`}>
                             <div className="flex items-center gap-3">
                                 <Link2 size={22} className={accent} />
                                 <div>
@@ -1755,7 +1757,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                                                     : isWiki
                                                     ? 'bg-[#b91c1c]/10 border-[#b91c1c] ring-1 ring-[#b91c1c]'
                                                     : 'bg-slate-800 border-[#fef08a] ring-1 ring-[#fef08a]'
-                                                : 'border-current/10 hover:border-current/30 opacity-60 hover:opacity-100'
+                                                : `${themeDividerBorder} hover:opacity-100 opacity-60`
                                         }`}
                                     >
                                         <div className="flex items-center gap-2">
@@ -1801,7 +1803,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ world, setWorld, onNavigate 
                     <div className={`w-full max-w-md rounded-3xl border shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200 ${
                         isRoyal ? 'bg-[#fbf8ef] border-2 border-[#c8a96e] text-[#2b1810]' : isWiki ? 'bg-white border-[#d4c8af] text-[#2b1810]' : 'bg-slate-900 border-slate-700 text-slate-100'
                     }`}>
-                        <div className="flex items-center justify-between border-b pb-3 border-current/15">
+                        <div className={`flex items-center justify-between border-b pb-3 ${themeDividerBorder}`}>
                             <div className="flex items-center gap-2">
                                 <PenTool size={18} className={accent} />
                                 <h3 className="text-base font-serif font-black uppercase tracking-tight">

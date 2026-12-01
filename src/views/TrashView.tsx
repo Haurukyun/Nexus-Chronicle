@@ -11,7 +11,13 @@ interface TrashViewProps {
 }
 
 export const TrashView = ({ trash, setWorld }: TrashViewProps) => {
-    const { t } = useTheme();
+    const { t, themeId, layoutMode } = useTheme();
+    const isRoyal = themeId === 'royal-codex';
+    const isVoyager = themeId === 'grand-voyager';
+    const isWiki = layoutMode === 'wiki';
+    const isLight = isRoyal || isWiki;
+    const dividerCls = isRoyal ? 'border-[#c8a96e]/40' : isWiki ? 'border-[#d4c8af]' : isVoyager ? 'border-[#2dd4bf]/25' : 'border-slate-700/60';
+    const surfaceCls = isRoyal ? 'bg-[#fcf8ee] border-[#c8a96e]/50 text-[#2b1810]' : isWiki ? 'bg-[#f4efe4] border-[#d4c8af] text-[#2b1810]' : isVoyager ? 'bg-[#0d2225]/70 border-[#2dd4bf]/25 text-[#f5e9d0]' : 'bg-slate-900/60 border-slate-700/60 text-slate-200';
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [typeFilter, setTypeFilter] = useState<string>('all');
@@ -147,7 +153,7 @@ export const TrashView = ({ trash, setWorld }: TrashViewProps) => {
     return (
         <div className="p-10 lg:p-16 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-500">
             {/* Header & Stats */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+            <div className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b ${dividerCls} pb-6`}>
                 <div>
                     <h2 className={`text-5xl lg:text-6xl ${t.typography.heading} ${t.colors.textAccent}`}>Forgotten Depth</h2>
                     <p className={`text-xs uppercase tracking-widest mt-2 ${t.colors.textMuted}`}>
@@ -188,11 +194,11 @@ export const TrashView = ({ trash, setWorld }: TrashViewProps) => {
 
             {/* Filter and Selection Toolbar */}
             {trash.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-md">
+                <div className={`flex flex-wrap items-center justify-between gap-3 border rounded-2xl p-3.5 backdrop-blur-md ${surfaceCls}`}>
                     <div className="flex items-center gap-3">
                         <button
                             onClick={toggleSelectAll}
-                            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium hover:bg-white/10 transition-colors cursor-pointer text-slate-200"
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${isLight ? 'hover:bg-black/5 text-[#2b1810]' : 'hover:bg-white/10 text-slate-200'}`}
                             title={allFilteredSelected ? "Deselect all" : "Select all in view"}
                         >
                             {someFilteredSelected && !allFilteredSelected ? (
@@ -206,12 +212,12 @@ export const TrashView = ({ trash, setWorld }: TrashViewProps) => {
                         </button>
 
                         {/* Filter by Entity Type */}
-                        <div className="flex items-center gap-2 pl-3 border-l border-white/10">
-                            <Filter size={14} className="text-slate-400" />
+                        <div className={`flex items-center gap-2 pl-3 border-l ${dividerCls}`}>
+                            <Filter size={14} className={isLight ? 'text-[#7c5c3e]' : 'text-slate-400'} />
                             <select
                                 value={typeFilter}
                                 onChange={e => setTypeFilter(e.target.value)}
-                                className="bg-slate-900 border border-white/10 text-xs rounded-xl px-2.5 py-1.5 outline-none text-slate-200 cursor-pointer"
+                                className={`border text-xs rounded-xl px-2.5 py-1.5 outline-none cursor-pointer ${isLight ? 'bg-white border-[#c8a96e]/50 text-[#2b1810]' : isVoyager ? 'bg-[#061517] border-[#2dd4bf]/30 text-[#f5e9d0]' : 'bg-slate-900 border-slate-700/70 text-slate-200'}`}
                             >
                                 <option value="all">All Types ({trash.length})</option>
                                 {availableTypes.map(typ => (
@@ -270,12 +276,12 @@ export const TrashView = ({ trash, setWorld }: TrashViewProps) => {
             {/* Entity List */}
             <div className="space-y-3">
                 {trash.length === 0 && (
-                    <div className="p-12 text-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02]">
+                    <div className={`p-12 text-center rounded-2xl border border-dashed ${dividerCls} ${isLight ? 'bg-[#fcf8ee]/50' : 'bg-slate-900/30'}`}>
                         <p className="opacity-40 italic text-base">The archive is silent. No forgotten records reside here.</p>
                     </div>
                 )}
                 {trash.length > 0 && filteredTrash.length === 0 && (
-                    <div className="p-8 text-center rounded-2xl border border-white/10 bg-white/[0.02]">
+                    <div className={`p-8 text-center rounded-2xl border ${dividerCls} ${isLight ? 'bg-[#fcf8ee]/50' : 'bg-slate-900/30'}`}>
                         <p className="opacity-60 text-sm">No records matching type "{TYPE_LABELS[typeFilter as EntityType] || typeFilter}".</p>
                     </div>
                 )}

@@ -6,19 +6,27 @@ budget_tokens: 1000
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-30 (22:07)
+> Last updated: 2026-12-01 (03:36)
 
 ---
 
 ## 🔜 Next Quest
 
 Prioritized from `app_wide_audit_report.md`:
-- Decompose remaining monoliths (`TimelineView.tsx`, `WorldMap.tsx`, `Sidebar.tsx`) and lazy-load `EntityEditor` / modals
-- High-value additions: Global Command Palette (`Ctrl+K`), Automatic Backlinks ("Referenced By"), Spoiler-Free Presentation Mode
+- Continue monolith decomposition (`WorldMap.tsx`, `Sidebar.tsx`, remaining `TimelineView.tsx` canvas/toolbar subcomponents)
+- Remaining audit items (Track 3+: accessibility/keyboard polish, batch operations, or additional test coverage)
 
 ---
 
 ## ✅ Done
+
+- **feat: lazy-load modals, prose backlinks, spoiler-free mode & border polish (`App.tsx`, `Sidebar.tsx`, `EntityViewer.tsx`, `backlinkUtils.ts`, `useWorldStore.ts`, `CodexCustomizationSection.tsx`, `TimelineQuickModals.tsx`, `TimelineView.tsx`, `WorldMap.tsx`, `TrashView.tsx`, `OptionsView.tsx`, `FactionMatrixView.tsx`, `GazetteView.tsx`, `NexusGraphView.tsx`, `PlotThreadsView.tsx`, `SessionLogView.tsx`) (2026-12-01)**:
+  - **Bundle Code-Splitting**: Lazy-loaded `EntityEditor`, `KeybindsModal`, `CommandPalette`, `ScratchpadDrawer`, and `ContinuityAuditorModal` in `App.tsx`, and `CategoryManagerModal` in `Sidebar.tsx`, cutting the main bundle from `1,173.72 kB` down to `825.71 kB` (`207.83 kB` gzip). Updated Sidebar search placeholder with `(Ctrl+K)` hint.
+  - **Automatic Prose Backlinks**: Added `getProseMentionBacklinks()` in `backlinkUtils.ts` scanning `description`, `notes`, `privateNotes`, `spoilerNotes`, and `content` for `[[wiki-links]]`, rendered in `EntityViewer.tsx` under "Mentioned In (Prose Backlinks)".
+  - **Spoiler-Free Presentation Mode**: Added ephemeral `spoilerFreeMode` / `toggleSpoilerFreeMode` to `useWorldStore.ts`, a top-nav toggle in `App.tsx`, and conditional hiding of `privateNotes` and private prose backlinks in `EntityViewer.tsx`.
+  - **Realm Custom Attribute Schema Manager**: Added "Realm Custom Attribute Keys" panel in `CodexCustomizationSection.tsx` showing key usage counts and inline bulk-rename via `renameCustomAttributeAcrossWorld()`.
+  - **TimelineView Decomposition & Border Polish**: Extracted `ChronosQuickAddModal` and `PlayheadYearModal` into `src/components/timeline/TimelineQuickModals.tsx` with explicit 4-theme borders and `VectorFiligreeCorner` ornaments; replaced remaining `border-current/10` and `border-white/*` translucent borders across `FactionMatrixView.tsx`, `GazetteView.tsx`, `PlotThreadsView.tsx`, `SessionLogView.tsx`, `NexusGraphView.tsx`, `TimelineView.tsx`, `WorldMap.tsx`, `TrashView.tsx`, and `OptionsView.tsx`.
+  - Verified: `npm run typecheck` (0 errors), `npm test -- --run` (128/128 passing across 28 files), `npm run build` (clean).
 
 - **refactor: vault character sync, Fantasia legacy converter, dead-code removal & OptionsView split (`mairimashitaWorld.ts`, `useWorldStore.ts`, `portableVault.ts`, `fantasiaArchiveMigration.ts`, `types.ts`, `OptionsView.tsx`, `MultiverseRegistrySection.tsx`, `CodexCustomizationSection.tsx`, `SessionLogView.tsx`, `characterSheetUtils.ts`) (2026-11-30)**:
   - **Mairimashita Vault Sync & Expanded Character Lore**: Expanded multi-paragraph anime-only (Seasons 1–3) biographies, notes, and private notes across all 6 characters in `mairimashitaWorld.ts`, and added `syncMairimashitaShowcaseCharacters()` to both `useWorldStore.ts` (`onRehydrateStorage`) and `portableVault.ts` (`initPortableVault`) so already-persisted `localStorage` and `./data/codex.json` vaults automatically receive the enriched character records while preserving custom `imageUri` and `coordinates`.

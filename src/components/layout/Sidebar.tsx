@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
     Search, Plus, Trash2, BarChart3, History, GitMerge, 
@@ -15,7 +15,7 @@ import { getOrderedHierarchy, reorderGroups, DEFAULT_GROUP_ORDER } from '../../u
 import { useWorldStore } from '../../store/useWorldStore';
 import { useTheme } from '../../theme';
 import { RealmSwitcher } from './RealmSwitcher';
-import { CategoryManagerModal } from './CategoryManagerModal';
+const CategoryManagerModal = lazy(() => import('./CategoryManagerModal').then(m => ({ default: m.CategoryManagerModal })));
 import { VectorFiligreeCorner } from '../ui/VectorFiligreeCorner';
 import { CodexCheckbox } from '../ui/CodexCheckbox';
 import { generateEntityMarkdown, downloadTextFile } from '../../utils/exportUtils';
@@ -714,7 +714,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <Search className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${(themeId === 'grand-voyager') ? 'text-[#2dd4bf]/60' : (themeId === 'royal-codex') ? 'text-[#c8a96e]/50' : 'text-slate-500 group-focus-within:text-yellow-500'}`} size={13} />
                         <input
                             id="sidebar-search-input"
-                            placeholder="type:location tag:urban... (Ctrl+K)"
+                            placeholder="type:location attr:power>=80... (Ctrl+K)"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className={`w-full border rounded-xl py-2 pl-9 pr-8 text-xs focus:ring-1 outline-none transition-all ${
@@ -851,11 +851,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 )}
 
                 {/* Category & Blueprints Customization Modal */}
-                <CategoryManagerModal
-                    isOpen={showCategoryManager}
-                    onClose={() => setShowCategoryManager(false)}
-                    world={world}
-                />
+                {showCategoryManager && (
+                    <Suspense fallback={null}>
+                        <CategoryManagerModal
+                            isOpen={showCategoryManager}
+                            onClose={() => setShowCategoryManager(false)}
+                            world={world}
+                        />
+                    </Suspense>
+                )}
             </div>
 
             {/* Entity Nav */}

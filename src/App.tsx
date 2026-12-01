@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect, useState, lazy, Suspense } from 'react';
 import {
     Search, Plus, Globe, Trash2, Settings,
-    BookMarked, Compass, Eye, Edit3, BarChart3, History, GitMerge, Footprints, Keyboard,
+    BookMarked, Compass, Eye, EyeOff, Edit3, BarChart3, History, GitMerge, Footprints, Keyboard,
     Undo2, Redo2, BookOpen, Lightbulb, Swords, Newspaper, ChevronDown, AlertTriangle
 } from 'lucide-react';
 import { useWorldStore } from './store/useWorldStore';
@@ -20,14 +20,14 @@ const PlotThreadsView = lazy(() => import('./views/PlotThreadsView').then(m => (
 const FactionMatrixView = lazy(() => import('./views/FactionMatrixView').then(m => ({ default: m.FactionMatrixView })));
 const GazetteView = lazy(() => import('./views/GazetteView').then(m => ({ default: m.GazetteView })));
 import { EntityViewer } from './components/viewer/EntityViewer';
-import { EntityEditor } from './components/editor/EntityEditor';
+const EntityEditor = lazy(() => import('./components/editor/EntityEditor').then(m => ({ default: m.EntityEditor })));
 import { Sidebar } from './components/layout/Sidebar';
 import { ThemeSwitcher } from './components/ui/ThemeSwitcher';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
-import { KeybindsModal } from './components/ui/KeybindsModal';
-import { CommandPalette } from './components/ui/CommandPalette';
-import { ScratchpadDrawer } from './components/ui/ScratchpadDrawer';
-import { ContinuityAuditorModal } from './components/continuity/ContinuityAuditorModal';
+const KeybindsModal = lazy(() => import('./components/ui/KeybindsModal').then(m => ({ default: m.KeybindsModal })));
+const CommandPalette = lazy(() => import('./components/ui/CommandPalette').then(m => ({ default: m.CommandPalette })));
+const ScratchpadDrawer = lazy(() => import('./components/ui/ScratchpadDrawer').then(m => ({ default: m.ScratchpadDrawer })));
+const ContinuityAuditorModal = lazy(() => import('./components/continuity/ContinuityAuditorModal').then(m => ({ default: m.ContinuityAuditorModal })));
 import { detectContinuityIssues } from './utils/continuityDetector';
 import { initPortableVault } from './utils/portableVault';
 import { TropicalSceneBackground } from './components/ui/TropicalSceneBackground';
@@ -45,6 +45,7 @@ const App = () => {
         expandedCategories, setExpandedCategories,
         scratchpadNote, setScratchpadNote, exportWorld,
         historyPast, historyFuture, undo, redo,
+        spoilerFreeMode, toggleSpoilerFreeMode,
         handleOpenEntity, handleCloseTab, handleCreate,
         handleSaveDraft, handleToggleEdit, handleDeleteToTrash
     } = useWorldStore();
@@ -603,6 +604,20 @@ const App = () => {
                                     )}
                                 </button>
 
+                                {/* Spoiler-Free Presentation Toggle */}
+                                <button
+                                    onClick={toggleSpoilerFreeMode}
+                                    title={spoilerFreeMode ? 'Spoiler-Free Mode Active (click to show DM/spoiler notes)' : 'Enable Spoiler-Free Presentation Mode (hides DM & spoiler notes)'}
+                                    className={`h-7 inline-flex items-center gap-1.5 px-2 rounded-lg text-xs leading-none tracking-tight transition-colors duration-150 cursor-pointer shrink-0 ${actionToolBtnCls} ${
+                                        spoilerFreeMode ? 'ring-1 ring-emerald-400/70 text-emerald-300' : ''
+                                    }`}
+                                >
+                                    {spoilerFreeMode ? <EyeOff size={13} className="text-emerald-400 shrink-0" /> : <Eye size={13} className="opacity-80 shrink-0" />}
+                                    <span className="hidden xl:inline font-medium whitespace-nowrap">
+                                        {spoilerFreeMode ? 'Spoiler-Free' : 'Spoilers'}
+                                    </span>
+                                </button>
+
                                 {/* Sleek divider */}
                                 <div className="w-px h-3.5 mx-0.5 bg-current opacity-20 shrink-0" />
 
@@ -795,41 +810,51 @@ const App = () => {
             </div>
             </div>
 
-            <KeybindsModal
-                isOpen={showKeybindsModal}
-                onClose={() => setShowKeybindsModal(false)}
-            />
+            <Suspense fallback={null}>
+                {showKeybindsModal && (
+                    <KeybindsModal
+                        isOpen={showKeybindsModal}
+                        onClose={() => setShowKeybindsModal(false)}
+                    />
+                )}
 
-            <ContinuityAuditorModal
-                isOpen={showContinuityAuditor}
-                onClose={() => setShowContinuityAuditor(false)}
-                world={world}
-                onNavigate={handleOpenEntity}
-            />
+                {showContinuityAuditor && (
+                    <ContinuityAuditorModal
+                        isOpen={showContinuityAuditor}
+                        onClose={() => setShowContinuityAuditor(false)}
+                        world={world}
+                        onNavigate={handleOpenEntity}
+                    />
+                )}
 
-            <CommandPalette
-                isOpen={showCommandPalette}
-                onClose={() => setShowCommandPalette(false)}
-                world={world}
-                onNavigate={handleOpenEntity}
-                onNavigateSystem={(tabId) => setActiveTabId(tabId as any)}
-                onCreateEntity={(type) => handleCreate(type, undefined, true)}
-                onOpenScratchpad={() => setShowScratchpad(true)}
-                onOpenKeybinds={() => setShowKeybindsModal(true)}
-                onExportActiveRealm={() => exportWorld()}
-            />
+                {showCommandPalette && (
+                    <CommandPalette
+                        isOpen={showCommandPalette}
+                        onClose={() => setShowCommandPalette(false)}
+                        world={world}
+                        onNavigate={handleOpenEntity}
+                        onNavigateSystem={(tabId) => setActiveTabId(tabId as any)}
+                        onCreateEntity={(type) => handleCreate(type, undefined, true)}
+                        onOpenScratchpad={() => setShowScratchpad(true)}
+                        onOpenKeybinds={() => setShowKeybindsModal(true)}
+                        onExportActiveRealm={() => exportWorld()}
+                    />
+                )}
 
-            <ScratchpadDrawer
-                isOpen={showScratchpad}
-                onClose={() => setShowScratchpad(false)}
-                world={world}
-                scratchpadNote={scratchpadNote}
-                onUpdateNote={setScratchpadNote}
-                onNavigate={handleOpenEntity}
-                handleCreate={handleCreate}
-                drafts={drafts}
-                setDrafts={setDrafts}
-            />
+                {showScratchpad && (
+                    <ScratchpadDrawer
+                        isOpen={showScratchpad}
+                        onClose={() => setShowScratchpad(false)}
+                        world={world}
+                        scratchpadNote={scratchpadNote}
+                        onUpdateNote={setScratchpadNote}
+                        onNavigate={handleOpenEntity}
+                        handleCreate={handleCreate}
+                        drafts={drafts}
+                        setDrafts={setDrafts}
+                    />
+                )}
+            </Suspense>
         </div>
     );
 };

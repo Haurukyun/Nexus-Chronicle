@@ -114,6 +114,10 @@ interface WorldStore {
     // Faction Relations (Tension Matrix)
     upsertFactionRelation: (rel: Omit<FactionRelation, 'id' | 'lastUpdated'>) => void;
     deleteFactionRelation: (id: string) => void;
+
+    // Presentation / Spoiler-Free Mode (ephemeral)
+    spoilerFreeMode: boolean;
+    toggleSpoilerFreeMode: () => void;
 }
 
 const MAX_HISTORY = 30;
@@ -153,6 +157,8 @@ export const useWorldStore = create<WorldStore>()(
             world: defaultInitialRealm,
             historyPast: [],
             historyFuture: [],
+            spoilerFreeMode: false,
+            toggleSpoilerFreeMode: () => set((state) => ({ spoilerFreeMode: !state.spoilerFreeMode })),
 
             undo: () => {
                 const { historyPast, historyFuture, world } = get();

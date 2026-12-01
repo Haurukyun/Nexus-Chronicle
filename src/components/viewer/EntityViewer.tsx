@@ -13,7 +13,7 @@ import { FieldRow, LinksDisplay, MarkdownRenderer } from '../ui';
 import { NexusImage } from '../ui/NexusImage';
 import { EntityViewerProps, Character, EntityType, Location, Organization } from '../../types';
 import { TYPE_LABELS } from '../../constants';
-import { getCategorizedBacklinks } from '../../utils/backlinkUtils';
+import { getCategorizedBacklinks, getProseMentionBacklinks } from '../../utils/backlinkUtils';
 import { EntitySpecificsViewerRegistry } from './specifics/EntitySpecificsViewerRegistry';
 import { ViewerSectionCard } from './ViewerSectionCard';
 import { useWorldStore } from '../../store/useWorldStore';
@@ -33,6 +33,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
     const loc = entity as Location;
     const { layoutMode, themeId } = useTheme();
     const isWiki = layoutMode === 'wiki';
+    const spoilerFreeMode = useWorldStore((s) => s.spoilerFreeMode);
     const updateEntityLock = useWorldStore(state => state.updateEntityLock);
     const world = useWorldStore(state => state.world);
     const showCombatStats = isModuleActive(world, 'combatStats');
@@ -447,7 +448,15 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                 {(!(themeId === 'royal-codex') || activeTab === 'relations') && (
                     <div id="section-relations" className="space-y-4">
                         {isChar && (
-                            <div className="flex items-center justify-between p-3 rounded-2xl border border-current/15 bg-black/5 dark:bg-white/5 backdrop-blur-sm">
+                            <div className={`flex items-center justify-between p-3 rounded-2xl border ${
+                                themeId === 'royal-codex'
+                                    ? 'border-[#c8a96e]/40 bg-[#f0e5ce]/70'
+                                    : themeId === 'grand-voyager'
+                                    ? 'border-[#2dd4bf]/25 bg-[#061517]/60'
+                                    : themeId === 'wiki'
+                                    ? 'border-[#d4c8af] bg-[#f7f4e8]'
+                                    : 'border-slate-700/70 bg-slate-900/50'
+                            }`}>
                                 <span className={`text-xs font-bold uppercase tracking-wider opacity-70 ${themeId === 'royal-codex' ? 'font-serif text-[#2b1810]' : ''}`}>
                                     Interpersonal Web & Relations
                                 </span>
@@ -515,7 +524,7 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                     </div>
                 )}
 
-                {entity.privateNotes && (
+                {!spoilerFreeMode && entity.privateNotes && (
                     <div id="section-private-notes" className="bg-rose-500/5 border border-rose-900/20 p-8 rounded-2xl">
                         <h3 className="text-xs font-black uppercase mb-4 tracking-widest text-rose-500">DM Confidential Notes</h3>
                         <MarkdownRenderer
@@ -525,6 +534,21 @@ export const EntityViewer = ({ entity, allEntities, onEdit, onDelete, onNavigate
                         />
                     </div>
                 )}
+
+                {(() => {
+                    const proseMentions = getProseMentionBacklinks(entity, allEntities, { includePrivate: !spoilerFreeMode });
+                    if (proseMentions.length === 0) return null;
+                    return (
+                        <ViewerSectionCard id="section-backlinks" title="Mentioned In (Prose Backlinks)">
+                            <LinksDisplay
+                                label="Referenced By"
+                                ids={proseMentions}
+                                all={allEntities}
+                                onNav={onNavigate}
+                            />
+                        </ViewerSectionCard>
+                    );
+                })()}
 
                 {/* Custom Attributes — center column only, never in sidebar */}
                 {/* Characters: CharacterSpecificsViewer handles vitals/psychology/inventory/interpersonal/affiliations; render 'lore' here for characters and all non-'custom' categories for other types */}

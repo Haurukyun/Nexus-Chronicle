@@ -244,3 +244,44 @@ export function getCategorizedBacklinks(targetId: string, allEntities: WorldEnti
 
     return results;
 }
+
+/**
+ * Finds all other entities whose prose fields (`description`, `notes`, `privateNotes`,
+ * `spoilerNotes`, `content`) mention `targetEntity` via `[[Entity Name]]` or `[[entity-id]]`.
+ */
+export function getProseMentionBacklinks(
+    targetEntity: WorldEntity,
+    allEntities: WorldEntity[],
+    options?: { includePrivate?: boolean }
+): string[] {
+    if (!targetEntity || !Array.isArray(allEntities)) return [];
+    const targetName = (targetEntity.name || '').trim().toLowerCase();
+    const targetId = targetEntity.id;
+    const includePrivate = options?.includePrivate ?? true;
+    const mentions: string[] = [];
+    const wikiLinkRegex = /\[\[([^\]]+)\]\]/g;
+
+    for (const entity of allEntities) {
+        if (!entity || entity.id === targetId) continue;
+        const fields = [
+            entity.description,
+            entity.notes,
+            (entity as any).content,
+            ...(includePrivate ? [entity.privateNotes, entity.spoilerNotes] : [])
+        ];
+        const combined = fields.filter(f => typeof f === 'string' && f.trim().length > 0).join('\n');
+        if (!combined) continue;
+
+        wikiLinkRegex.lastIndex = 0;
+        let match: RegExpExecArray | null;
+        while ((match = wikiLinkRegex.exec(combined)) !== null) {
+            const rawRef = match[1].split('|')[0].trim();
+            if (rawRef === targetId || (targetName && rawRef.toLowerCase() === targetName)) {
+                mentions.push(entity.id);
+                break;
+            }
+        }
+    }
+
+    return [...new Set(mentions)];
+}

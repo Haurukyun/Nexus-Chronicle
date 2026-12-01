@@ -550,7 +550,7 @@ export const SessionLogView: React.FC<Props> = ({ world, onNavigate }) => {
                       </div>
                       <div className="space-y-1.5">
                         {log.milestones.map((m, i) => (
-                          <div key={i} className="flex items-start gap-2 text-xs p-2 rounded-lg bg-black/5 dark:bg-white/5 border border-current/10">
+                          <div key={i} className={`flex items-start gap-2 text-xs p-2 rounded-lg border ${pillCls}`}>
                             <Star size={12} className={`${accent} mt-0.5 shrink-0 fill-current`} />
                             <span className="font-medium">{m}</span>
                           </div>

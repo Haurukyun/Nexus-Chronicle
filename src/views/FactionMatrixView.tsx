@@ -126,7 +126,7 @@ const RelationRow: React.FC<RelationRowProps> = ({ rel, factionA, factionB, isRo
 
             {/* Expanded Detail */}
             {expanded && (
-                <div className="px-4 pb-4 space-y-3 border-t border-current/10 pt-3">
+                <div className={`px-4 pb-4 space-y-3 border-t pt-3 ${isRoyal ? 'border-[#c8a96e]/40' : 'border-slate-700/60'}`}>
                     {/* Tension Slider */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
@@ -372,7 +372,7 @@ export const FactionMatrixView: React.FC<Props> = ({ world, onNavigate }) => {
                                         return (
                                             <td key={colFaction.id} className="p-1 text-center">
                                                 <div
-                                                    className="w-16 h-9 mx-auto rounded-lg flex flex-col items-center justify-center cursor-pointer hover:scale-105 transition-transform border border-current/10"
+                                                    className="w-16 h-9 mx-auto rounded-lg flex flex-col items-center justify-center cursor-pointer hover:scale-105 transition-transform border"
                                                     style={{ backgroundColor: bg, borderColor: color + '30' }}
                                                     title={`${rowFaction.name} ↔ ${colFaction.name}: ${label}${t !== null ? ` (${t > 0 ? '+' : ''}${t})` : ''}`}
                                                     onClick={() => {

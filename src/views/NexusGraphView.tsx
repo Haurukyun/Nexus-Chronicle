@@ -918,14 +918,14 @@ export const NexusGraphView: React.FC<Props> = ({ world, onNavigate }) => {
 
             {/* Description snippet */}
             {description && (
-              <p className="opacity-70 text-[10px] leading-relaxed border-t border-current/10 pt-1.5 line-clamp-3">
+              <p className={`opacity-70 text-[10px] leading-relaxed border-t pt-1.5 line-clamp-3 ${isLight ? 'border-[#c8a96e]/40' : 'border-slate-700/60'}`}>
                 {description.length > 130 ? description.slice(0, 128) + '…' : description}
               </p>
             )}
 
             {/* Connections with relational notes */}
             {connections.length > 0 && (
-              <div className="border-t border-current/10 pt-1.5 space-y-1.5">
+              <div className={`border-t pt-1.5 space-y-1.5 ${isLight ? 'border-[#c8a96e]/40' : 'border-slate-700/60'}`}>
                 <p className="text-[9px] font-bold uppercase tracking-widest opacity-45 flex items-center gap-1">
                   <StickyNote size={9} /> {connEdges.length} Connection{connEdges.length !== 1 ? 's' : ''}
                 </p>
